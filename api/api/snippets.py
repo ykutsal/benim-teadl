@@ -32,5 +32,5 @@ def delete(user, id):
   snippet = db.snippets.find_one({'_id': ObjectId(id), 'user': user['_id']})
   if not snippet:
     raise util.errors.NotFound('Snippet not found')
-  db.snippets.remove({'_id': snippet['_id']})
+  db.snippets.delete_one({'_id': snippet['_id']})
   return {'deletedSnippet': snippet['_id'] }

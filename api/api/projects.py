@@ -99,7 +99,7 @@ def update(user, username, project_path, update):
   allowed_keys = ['name', 'description', 'path', 'visibility', 'openSource', 'groupVisibility']
   updater = util.build_updater(update, allowed_keys)
   if updater:
-    db.projects.update({'_id': project['_id']}, updater)
+    db.projects.update_one({'_id': project['_id']}, updater)
   return get(user, username, current_path)
 
 def delete(user, username, project_path):
@@ -107,8 +107,8 @@ def delete(user, username, project_path):
   project = get_by_username(username, project_path)
   if not util.can_edit_project(user, project):
     raise util.errors.Forbidden('Forbidden')
-  db.projects.remove({'_id': project['_id']})
-  db.objects.remove({'project': project['_id']})
+  db.projects.delete_one({'_id': project['_id']})
+  db.objects.delete_many({'project': project['_id']})
   return {'deletedProject': project['_id'] }
 
 def get_objects(user, username, path):
@@ -135,7 +135,7 @@ def create_object(user, username, path, data):
   db = database.get_db()
   project = get_by_username(username, path)
   if not util.can_edit_project(user, project): raise util.errors.Forbidden('Forbidden')
-  file_count = db.objects.find({'project': project['_id']}).count()
+  file_count = db.objects.count_documents({'project': project['_id']})
 
   if data['type'] == 'file':
     if not 'storedName' in data:

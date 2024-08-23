@@ -49,7 +49,7 @@ def update(user, id, update):
   if user['_id'] not in group.get('admins', []): raise util.errors.Forbidden('You\'re not a group admin')
   allowed_keys = ['name', 'description', 'closed']
   updater = util.build_updater(update, allowed_keys)
-  if updater: db.groups.update({'_id': id}, updater)
+  if updater: db.groups.update_one({'_id': id}, updater)
   return get_one(user, id)
 
 def delete(user, id):
@@ -58,9 +58,9 @@ def delete(user, id):
   group = db.groups.find_one({'_id': id}, {'admins': 1})
   if not group: raise util.errors.NotFound('Group not found')
   if user['_id'] not in group.get('admins', []): raise util.errors.Forbidden('You\'re not a group admin')
-  db.groups.remove({'_id': id})
-  db.groupEntries.remove({'group': id})
-  db.users.update({'groups': id}, {'$pull': {'groups': id}}, multi = True)
+  db.groups.delete_one({'_id': id})
+  db.groupEntries.delete_many({'group': id})
+  db.users.update_many({'groups': id}, {'$pull': {'groups': id}})
   return {'deletedGroup': id}
 
 def create_entry(user, id, data):
@@ -134,7 +134,7 @@ def delete_entry(user, id, entry_id):
   entry = db.groupEntries.find_one(entry_id, {'user': 1, 'group': 1})
   if not entry or entry['group'] != id: raise util.errors.NotFound('Entry not found')
   if entry['user'] != user['_id'] and user['_id'] not in group.get('admins', []): raise util.errors.Forbidden('You must own the entry or be an admin of the group')
-  db.groupEntries.remove({'$or': [{'_id': entry_id}, {'inReplyTo': entry_id}]})
+  db.groupEntries.delete_one({'$or': [{'_id': entry_id}, {'inReplyTo': entry_id}]})
   return {'deletedEntry': entry_id}
 
 def create_entry_reply(user, id, entry_id, data):
@@ -195,7 +195,7 @@ def delete_entry_reply(user, id, entry_id, reply_id):
   reply = db.groupEntries.find_one(reply_id)
   if not reply or reply.get('inReplyTo') != entry_id: raise util.errors.NotFound('Reply not found')
   if entry['user'] != user['_id'] and reply['user'] != user['_id'] and user['_id'] not in group.get('admins', []): raise util.errors.Forbidden('You must own the reply or entry or be an admin of the group')
-  db.groupEntries.remove({'_id': entry_id})
+  db.groupEntries.delete_one({'_id': entry_id})
   return {'deletedEntry': entry_id}
 
 def create_member(user, id, user_id, invited = False):
@@ -206,8 +206,8 @@ def create_member(user, id, user_id, invited = False):
   if not group: raise util.errors.NotFound('Group not found')
   if user_id != user['_id']: raise util.errors.Forbidden('Not allowed to add someone else to the group')
   if group.get('closed') and not invited and user['_id'] not in group.get('admins', []): raise util.errors.Forbidden('Not allowed to join a closed group')
-  db.users.update({'_id': user_id}, {'$addToSet': {'groups': id, 'subscriptions.email': 'groupFeed-' + str(id)}})
-  db.invitations.remove({'type': 'group', 'typeId': id, 'recipient': user_id})
+  db.users.update_one({'_id': user_id}, {'$addToSet': {'groups': id, 'subscriptions.email': 'groupFeed-' + str(id)}})
+  db.invitations.delete_many({'type': 'group', 'typeId': id, 'recipient': user_id})
   for admin in db.users.find({'_id': {'$in': group.get('admins', []), '$ne': user_id}, 'subscriptions.email': 'groups.joined'}, {'email': 1, 'username': 1}):
     mail.send({
       'to_user': admin,
@@ -244,8 +244,8 @@ def delete_member(user, id, user_id):
   if user_id != user['_id'] and user['_id'] not in group.get('admins', []): raise util.errors.Forbidden('You can\'t remove this user')
   if user_id in group.get('admins', []) and len(group['admins']) == 1:
     raise util.errors.Forbidden('There needs to be at least one admin in this group')
-  db.users.update({'_id': user_id}, {'$pull': {'groups': id, 'subscriptions.email': 'groupFeed-' + str(id)}})
-  db.groups.update({'_id': id}, {'$pull': {'admins': user_id}})
+  db.users.update_one({'_id': user_id}, {'$pull': {'groups': id, 'subscriptions.email': 'groupFeed-' + str(id)}})
+  db.groups.update_one({'_id': id}, {'$pull': {'admins': user_id}})
   return {'deletedMember': user_id}
 
 def get_projects(user, id):

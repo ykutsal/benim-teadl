@@ -85,7 +85,7 @@ def login(email, password):
 
 def logout(user):
   db = database.get_db()
-  db.users.update({'_id': user['_id']}, {'$pull': {'tokens.login': user['currentToken']}})
+  db.users.update_one({'_id': user['_id']}, {'$pull': {'tokens.login': user['currentToken']}})
   return {'loggedOut': True}
 
 def update_email(user, data):
@@ -126,7 +126,7 @@ def update_password(user, data):
       raise util.errors.BadRequest('Incorrect password')
   elif 'token' in data:
     try:
-      id = jwt.decode(data['token'], jwt_secret)['sub']
+      id = jwt.decode(data['token'], jwt_secret, algorithms='HS256')['sub']
       user = db.users.find_one({'_id': ObjectId(id), 'tokens.passwordReset': data['token']})
       if not user: raise Exception
     except Exception as e:
@@ -136,7 +136,7 @@ def update_password(user, data):
   if not user: raise util.errors.BadRequest('Unable to change your password')
 
   hashed_password = bcrypt.hashpw(data['newPassword'].encode("utf-8"), bcrypt.gensalt())
-  db.users.update({'_id': user['_id']}, {'$set': {'password': hashed_password}, '$unset': {'tokens.passwordReset': ''}})
+  db.users.update_one({'_id': user['_id']}, {'$set': {'password': hashed_password}, '$unset': {'tokens.passwordReset': ''}})
 
   mail.send({
     'to_user': user,
@@ -153,11 +153,11 @@ def delete(user, password):
     raise util.errors.BadRequest('Incorrect password')
   db = database.get_db()
   for project in db.projects.find({'user': user['_id']}):
-    db.objects.remove({'project': project['_id']})
-    db.projects.remove({'_id': project['_id']})
-  db.comments.remove({'user': user['_id']})
+    db.objects.delete_many({'project': project['_id']})
+    db.projects.delete_one({'_id': project['_id']})
+  db.comments.delete_many({'user': user['_id']})
   db.users.update_many({'following.user': user['_id']}, {'$pull': {'following': {'user': user['_id']}}})
-  db.users.remove({'_id': user['_id']})
+  db.users.delete_one({'_id': user['_id']})
   return {'deletedUser': user['_id']}
 
 def generate_access_token(user_id):
@@ -166,20 +166,20 @@ def generate_access_token(user_id):
     'iat': datetime.datetime.utcnow(),
     'sub': str(user_id)
   }
-  token = jwt.encode(payload, jwt_secret, algorithm='HS256').decode("utf-8")
+  token = jwt.encode(payload, jwt_secret, algorithm='HS256')
   db = database.get_db()
-  db.users.update({'_id': user_id}, {'$addToSet': {'tokens.login': token}})
+  db.users.update_one({'_id': user_id}, {'$addToSet': {'tokens.login': token}})
   return token
 
 def get_user_context(token):
   if not token: return None
   try:
-    payload = jwt.decode(token, jwt_secret)
+    payload = jwt.decode(token, jwt_secret, algorithms='HS256')
     id = payload['sub']
     if id:
       db = database.get_db()
       user = db.users.find_one({'_id': ObjectId(id), 'tokens.login': token})
-      db.users.update({'_id': user['_id']}, {'$set': {'lastSeenAt': datetime.datetime.now()}})
+      db.users.update_one({'_id': user['_id']}, {'$set': {'lastSeenAt': datetime.datetime.now()}})
       user['currentToken'] = token
       return user
   except Exception as e:
@@ -197,7 +197,7 @@ def reset_password(data):
       'iat': datetime.datetime.utcnow(),
       'sub': str(user['_id'])
     }
-    token = jwt.encode(payload, jwt_secret, algorithm='HS256').decode('utf-8')
+    token = jwt.encode(payload, jwt_secret, algorithm='HS256')
     mail.send({
       'to_user': user,
       'subject': 'Reset your password',
@@ -207,7 +207,7 @@ def reset_password(data):
         os.environ.get('APP_NAME'),
       )
     })
-    db.users.update({'_id': user['_id']}, {'$set': {'tokens.passwordReset': token}})
+    db.users.update_one({'_id': user['_id']}, {'$set': {'tokens.passwordReset': token}})
   return {'passwordResetEmailSent': True}
 
 def update_push_token(user, data):

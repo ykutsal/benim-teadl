@@ -1,15 +1,14 @@
-FROM python:3.9-slim-buster
+FROM python:3.12-slim-bullseye
 
 # set work directory
 WORKDIR /app
 
 # Install dependencies
 RUN pip install poetry
-
 COPY poetry.lock .
 COPY pyproject.toml .
-
-RUN poetry export --without-hashes -f requirements.txt | pip install -r /dev/stdin
+RUN poetry config virtualenvs.create false --local
+RUN poetry install
 
 # Add remaining files
 COPY . /app/

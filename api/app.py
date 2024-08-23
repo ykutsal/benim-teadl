@@ -10,7 +10,7 @@ from api import accounts, users, projects, objects, snippets, uploads, groups, s
 
 app = Flask(__name__)
 CORS(app)
-limiter = Limiter(app, default_limits=['20 per minute'], key_func=util.limit_by_user)
+limiter = Limiter(app, default_limits=['20 per minute'])
 
 if os.environ.get('SENTRY_DSN'):
   sentry_sdk.init(

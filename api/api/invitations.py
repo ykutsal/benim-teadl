@@ -42,20 +42,20 @@ def accept(user, id):
     if invite['recipient'] != user['_id']: raise util.errors.Forbidden('This invitation is not yours to accept')
     group = db.groups.find_one({'_id': invite['typeId']}, {'name': 1})
     if not group:
-      db.invitations.remove({'_id': id})
+      db.invitations.delete_one({'_id': id})
       return {'acceptedInvitation': id}
     groups.create_member(user, group['_id'], user['_id'], invited = True)
-    db.invitations.remove({'_id': id})
+    db.invitations.delete_one({'_id': id})
     return {'acceptedInvitation': id, 'group': group}
   if invite['type'] == 'groupJoinRequest':
     group = db.groups.find_one({'_id': invite['typeId']})
     if user['_id'] not in group.get('admins', []): raise util.errors.Forbidden('You need to be an admin of this group to accept this request')
     requester = db.users.find_one({'_id': invite['user']})
     if not group or not requester:
-      db.invitations.remove({'_id': id})
+      db.invitations.delete_one({'_id': id})
       return {'acceptedInvitation': id}
     groups.create_member(requester, group['_id'], requester['_id'], invited = True)
-    db.invitations.remove({'_id': id})
+    db.invitations.delete_one({'_id': id})
     return {'acceptedInvitation': id, 'group': group}
 
 def delete(user, id):
@@ -68,7 +68,7 @@ def delete(user, id):
   if invite['type'] == 'groupJoinRequest':
     group = db.groups.find_one({'_id': invite['typeId']})
     if user['_id'] not in group.get('admins', []): raise util.errors.Forbidden('You need to be an admin of this group to manage this request')
-  db.invitations.remove({'_id': id})
+  db.invitations.delete_one({'_id': id})
   return {'deletedInvitation': id}
 
 def create_group_invitation(user, group_id, data):
@@ -167,5 +167,5 @@ def delete_group_invitation(user, id, invite_id):
   if user['_id'] not in group.get('admins', []): raise util.errors.Forbidden('You need to be a group admin to see invitations')
   invite = db.invitations.find_one({'_id': invite_id})
   if not invite or invite['typeId'] != group_id: raise util.errors.NotFound('This invite could not be found')
-  db.invitations.remove({'_id': invite_id})
+  db.invitations.delete_one({'_id': invite_id})
   return {'deletedInvite': invite_id}

@@ -18,7 +18,7 @@ def me(user):
     'finishedTours': user.get('completedTours', []) + user.get('skippedTours', []),
     'isSilverSupporter': user.get('isSilverSupporter'),
     'isGoldSupporter': user.get('isGoldSupporter'),
-    'followerCount': db.users.find({'following.user': user['_id']}).count(),
+    'followerCount': db.users.count_documents({'following.user': user['_id']}),
   }
 
 def get(user, username):
@@ -57,7 +57,7 @@ def update(user, username, data):
   if 'username' in data:
     if not data.get('username') or len(data['username']) < 3:
       raise util.errors.BadRequest('New username is not valid')
-    if db.users.find({'username': data['username'].lower()}).count():
+    if db.users.count_documents({'username': data['username'].lower()}):
       raise util.errors.BadRequest('A user with this username already exists')
     data['username'] = data['username'].lower()
   if data.get('avatar') and len(data['avatar']) > 3: # Not a default avatar
@@ -68,7 +68,7 @@ def update(user, username, data):
   if updater:
     if 'avatar' in updater.get('$unset', {}): # Also unset blurhash if removing avatar
       updater['$unset']['avatarBlurHash'] = ''
-    db.users.update({'username': username}, updater)
+    db.users.update_one({'username': username}, updater)
   return get(user, data.get('username', username))
 
 def finish_tour(user, username, tour, status):
@@ -98,7 +98,7 @@ def create_email_subscription(user, username, subscription):
   db = database.get_db()
   if user['username'] != username: raise util.errors.Forbidden('Forbidden')
   u = db.users.find_one({'username': username})
-  db.users.update({'_id': u['_id']}, {'$addToSet': {'subscriptions.email': subscription}})
+  db.users.update_one({'_id': u['_id']}, {'$addToSet': {'subscriptions.email': subscription}})
   subs = db.users.find_one(u['_id'], {'subscriptions': 1})
   return {'subscriptions': subs.get('subscriptions', {})}
 
@@ -106,7 +106,7 @@ def delete_email_subscription(user, username, subscription):
   db = database.get_db()
   if user['username'] != username: raise util.errors.Forbidden('Forbidden')
   u = db.users.find_one({'username': username})
-  db.users.update({'_id': u['_id']}, {'$pull': {'subscriptions.email': subscription}})
+  db.users.update_one({'_id': u['_id']}, {'$pull': {'subscriptions.email': subscription}})
   subs = db.users.find_one(u['_id'], {'subscriptions': 1})
   return {'subscriptions': subs.get('subscriptions', {})}
 

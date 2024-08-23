@@ -31,5 +31,5 @@ def get_groups(user):
   if not util.is_root(user): raise util.errors.Forbidden('Not allowed')
   groups = list(db.groups.find({}))
   for group in groups:
-    group['memberCount'] = db.users.find({'groups': group['_id']}).count()
+    group['memberCount'] = db.users.count_documents({'groups': group['_id']})
   return {'groups': groups}

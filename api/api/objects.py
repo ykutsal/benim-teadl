@@ -17,7 +17,7 @@ def delete(user, id):
     raise util.errors.NotFound('Project not found')
   if not util.can_edit_project(user, project):
     raise util.errors.Forbidden('Forbidden', 403)
-  db.objects.remove(ObjectId(id))
+  db.objects.delete_one({'_id': ObjectId(id)})
   return {'deletedObject': id}
 
 def get(user, id):
@@ -124,7 +124,7 @@ def update(user, id, data):
 
   updater = util.build_updater(data, allowed_keys)
   if updater:
-    db.objects.update({'_id': ObjectId(id)}, updater)
+    db.objects.update_one({'_id': ObjectId(id)}, updater)
   return get(user, id)
 
 def create_comment(user, id, data):
@@ -194,6 +194,6 @@ def delete_comment(user, id, comment_id):
   if not comment or not obj or obj['_id'] != comment['object']: raise util.errors.NotFound('Comment not found')
   project = db.projects.find_one({'_id': obj['project']})
   if comment['user'] != user['_id'] and not util.can_edit_project(user, project): raise util.errors.Forbidden('You can\'t delete this comment')
-  db.comments.remove({'_id': comment['_id']})
+  db.comments.delete_one({'_id': comment['_id']})
   db.objects.update_one({'_id': ObjectId(id)}, {'$inc': {'commentCount': -1}})
   return {'deletedComment': comment['_id']}
