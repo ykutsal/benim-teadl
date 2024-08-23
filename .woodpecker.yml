@@ -29,6 +29,7 @@ pipeline:
       repo: wilw/treadl-api
       dockerfile: api/Dockerfile
       context: api
+      platforms: linux/amd64
       
   deployweb:
     image: alpine
