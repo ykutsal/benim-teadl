@@ -43,7 +43,7 @@ def trigger_error():
 @app.route('/accounts/register', methods=['POST'])
 def register():
   body = request.json
-  return util.jsonify(accounts.register(body.get('username'), body.get('email'), body.get('password')))
+  return util.jsonify(accounts.register(body.get('username'), body.get('email'), body.get('password'), body.get('howFindUs')))
 
 @limiter.limit('5 per minute', key_func=util.limit_by_client, methods=['POST'])
 @app.route('/accounts/login', methods=['POST'])

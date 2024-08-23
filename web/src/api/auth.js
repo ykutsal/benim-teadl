@@ -13,9 +13,9 @@ export const auth = {
     localStorage.removeItem('auth_token');
     success && success();
   },
-  register(username, email, password, start, success, fail) {
+  register(username, email, password, howFindUs, start, success, fail) {
     start();
-    api.unauthenticatedRequest('POST', '/accounts/register', { username, email, password }, (data) => {
+    api.unauthenticatedRequest('POST', '/accounts/register', { username, email, password, howFindUs }, (data) => {
       auth.localLogin(data.token, success)
     }, err => fail(err));
   },

@@ -6,7 +6,7 @@ from api import uploads
 jwt_secret = os.environ['JWT_SECRET']
 MIN_PASSWORD_LENGTH = 8
 
-def register(username, email, password):
+def register(username, email, password, how_find_us):
   if not username or len(username) < 4 or not email or len(email) < 6:
     raise util.errors.BadRequest('Your username or email is too short or invalid.')
   username = username.lower()
@@ -26,7 +26,7 @@ def register(username, email, password):
     mail.send({
       'to': os.environ.get('ADMIN_EMAIL'),
       'subject': '{} signup'.format(os.environ.get('APP_NAME')),
-      'text': 'A new user signed up with username {0} and email {1}'.format(username, email)
+      'text': 'A new user signed up with username {0} and email {1}, discovered from {2}'.format(username, email, how_find_us)
     })
     mail.send({
       'to': email,

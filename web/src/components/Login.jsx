@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  Message, Modal, Grid, Form, Input, Button,
+  Message, Modal, Grid, Form, Input, Button, Select
 } from 'semantic-ui-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -14,6 +14,7 @@ function Login({ open, authType, onClose }) {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [howFindUs, setHowFindUs] = useState();
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -42,11 +43,12 @@ function Login({ open, authType, onClose }) {
 
   const register = () => {
     setLoading(true);
-    api.auth.register(username, email, password, () => dispatch(actions.auth.requestLogin()), (data) => {
+    api.auth.register(username, email, password, howFindUs, () => dispatch(actions.auth.requestLogin()), (data) => {
       setLoading(false);
       setPassword('');
       setEmail('');
       setUsername('');
+      setHowFindUs('');
       dispatch(actions.auth.receiveLogin(data));
       onClose();
       if (location.pathname === '/') navigate('/projects');
@@ -124,6 +126,22 @@ function Login({ open, authType, onClose }) {
                       <small> (at least 6 characters)</small>
                     </label>
                     <Input size="large" fluid name="password" type="password" value={password} onChange={e => setPassword(e.target.value)} />
+                  </Form.Field>
+                  <Form.Field>
+                    <label>How did you find or hear about us?
+                      <small> (this is optional, but helps us understand how people find out about {utils.appName()}!)</small>
+                    </label>
+                    <Select placeholder='Please select one' value={howFindUs} onChange={(e, { value }) => setHowFindUs(value)} options={[
+                      { key: 'class', text: 'A class or workshop', value: 'class' },
+                      { key: 'friend', text: 'A friend or family member', value: 'friend' },
+                      { key: 'user', text: 'Someone who already uses Treadl', value: 'user' },
+                      { key: 'search', text: 'Web search (e.g. Google or Bing)', value: 'search' },
+                      { key: 'social', text: 'Social media (e.g. Facebook, Instagram, X)', value: 'social' },
+                      { key: 'linkSharing', text: 'Link sharing sites (e.g. Reddit, Pinterest)', value: 'linkSharing' },
+                      { key: 'website', text: 'Another website', value: 'website' },
+                      { key: 'other', text: 'Other', value: 'other' },
+                      { key: 'none', text: 'I don\'t want to say or can\'t remember', value: 'none' }
+                    ]} />
                   </Form.Field>
                   <div className="ui hidden divider" />
                   <p style={{ fontSize: 11, color: 'rgb(180,180,180)' }}>By signing-up, you agree to the {utils.appName()} <a href="/privacy" target="_blank">Privacy Policy</a> and <a href="terms-of-use" target="_blank">Terms of Use</a>.</p>
