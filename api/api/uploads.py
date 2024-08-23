@@ -2,7 +2,6 @@ import os, time, re
 from threading import Thread
 from bson.objectid import ObjectId
 import boto3
-from botocore.client import Config
 import blurhash
 from util import database, util
 
