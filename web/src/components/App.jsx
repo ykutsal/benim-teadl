@@ -62,7 +62,7 @@ function App() {
         <Outlet />
       </div>
       <Login open={isAuthenticating} authType={isAuthenticatingType} onClose={() => dispatch(actions.auth.closeAuthentication())} />
-      <ToastContainer position={toast.POSITION.BOTTOM_CENTER} hideProgressBar/>
+      <ToastContainer position="bottom-center" hideProgressBar/>
       <Divider hidden section />
       <Footer />
     </StyledContent>
