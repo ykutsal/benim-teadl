@@ -1167,13 +1167,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"asap@npm:~2.0.6":
-  version: 2.0.6
-  resolution: "asap@npm:2.0.6"
-  checksum: b296c92c4b969e973260e47523207cd5769abd27c245a68c26dc7a0fe8053c55bb04360237cb51cab1df52be939da77150ace99ad331fb7fb13b3423ed73ff3d
-  languageName: node
-  linkType: hard
-
 "balanced-match@npm:^1.0.0":
   version: 1.0.2
   resolution: "balanced-match@npm:1.0.2"
@@ -1385,13 +1378,6 @@ __metadata:
   version: 2.0.0
   resolution: "convert-source-map@npm:2.0.0"
   checksum: 63ae9933be5a2b8d4509daca5124e20c14d023c820258e484e32dc324d34c2754e71297c94a05784064ad27615037ef677e3f0c00469fb55f409d2bb21261035
-  languageName: node
-  linkType: hard
-
-"core-js@npm:2.6.4":
-  version: 2.6.4
-  resolution: "core-js@npm:2.6.4"
-  checksum: ac9ed1967f4389de4aa3764a9c8773416b50e4942f9194646643810d35b597377764819dc0365f41385215be6934aa8b0fda5b887e60a849e36fbaab62104e87
   languageName: node
   linkType: hard
 
@@ -1831,13 +1817,6 @@ __metadata:
   version: 2.0.2
   resolution: "estree-walker@npm:2.0.2"
   checksum: 6151e6f9828abe2259e57f5fd3761335bb0d2ebd76dc1a01048ccee22fabcfef3c0859300f6d83ff0d1927849368775ec5a6d265dde2f6de5a1be1721cd94efc
-  languageName: node
-  linkType: hard
-
-"eventlistener@npm:^0.0.1":
-  version: 0.0.1
-  resolution: "eventlistener@npm:0.0.1"
-  checksum: bf28b97f330931da8b771c26744b2d17e06851da76c727c73fdbd12b8f6f8fbdba8e6d87b4f5119f93896bcc09365a0735d0f7f3bc91255e2d39a7b5a351accb
   languageName: node
   linkType: hard
 
@@ -2573,7 +2552,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"object-assign@npm:4.1.1, object-assign@npm:^4.1.1":
+"object-assign@npm:^4.1.1":
   version: 4.1.1
   resolution: "object-assign@npm:4.1.1"
   checksum: fcc6e4ea8c7fe48abfbb552578b1c53e0d194086e2e6bbbf59e0a536381a292f39943c6e9628af05b5528aa5e3318bb30d6b2e53cadaf5b8fe9e12c4b69af23f
@@ -2623,13 +2602,6 @@ __metadata:
   version: 1.0.6
   resolution: "pell@npm:1.0.6"
   checksum: c9506672f2d38651df99f495d5ce47d603b25126a24dd7c0bfedbd622c40288bbf6866cdc4e1206d6586ab9ed27e6835e1593860ab4d95391d291593c37f7752
-  languageName: node
-  linkType: hard
-
-"performance-now@npm:^2.1.0":
-  version: 2.1.0
-  resolution: "performance-now@npm:2.1.0"
-  checksum: 534e641aa8f7cba160f0afec0599b6cecefbb516a2e837b512be0adbe6c1da5550e89c78059c7fabc5c9ffdf6627edabe23eb7c518c4500067a898fa65c2b550
   languageName: node
   linkType: hard
 
@@ -2718,15 +2690,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"promise@npm:8.0.2":
-  version: 8.0.2
-  resolution: "promise@npm:8.0.2"
-  dependencies:
-    asap: ~2.0.6
-  checksum: f4a867bb8d57d20c8becab346bcadfff9d39365db1dccd780ea7d20f6fcc91cd2821b4d6470a4f6d36f37ec7e5ea06ebca63aacc98e886749b474be7ae5be377
-  languageName: node
-  linkType: hard
-
 "prop-types@npm:^15.5.10, prop-types@npm:^15.6.2, prop-types@npm:^15.7.2":
   version: 15.7.2
   resolution: "prop-types@npm:15.7.2"
@@ -2735,15 +2698,6 @@ __metadata:
     object-assign: ^4.1.1
     react-is: ^16.8.1
   checksum: 5eef82fdda64252c7e75aa5c8cc28a24bbdece0f540adb60ce67c205cf978a5bd56b83e4f269f91c6e4dcfd80b36f2a2dec24d362e278913db2086ca9c6f9430
-  languageName: node
-  linkType: hard
-
-"raf@npm:3.4.1":
-  version: 3.4.1
-  resolution: "raf@npm:3.4.1"
-  dependencies:
-    performance-now: ^2.1.0
-  checksum: 50ba284e481c8185dbcf45fc4618ba3aec580bb50c9121385d5698cb6012fe516d2015b1df6dd407a7b7c58d44be8086108236affbce1861edd6b44637c8cd52
   languageName: node
   linkType: hard
 
@@ -2771,19 +2725,6 @@ __metadata:
     react: ">=16.9.0"
     react-dom: ">=16.9.0"
   checksum: 48c10afb5886aed86d1f5241883f972b2b16235b0cc4867a05d061324f107aa113260c34eeb13ad18f4b66d1264dbcb3baf725c8ea34fbdaa504410d4e71b3ce
-  languageName: node
-  linkType: hard
-
-"react-app-polyfill@npm:^0.2.0":
-  version: 0.2.2
-  resolution: "react-app-polyfill@npm:0.2.2"
-  dependencies:
-    core-js: 2.6.4
-    object-assign: 4.1.1
-    promise: 8.0.2
-    raf: 3.4.1
-    whatwg-fetch: 3.0.0
-  checksum: e98aaa252595b8249999e5e5ed5cc8867882d36c2ff787fa2587802214ac76646f60eedc16b353faeeef9ed9a4afc3d1ea779a754dbde512da9d93df4fd5cda7
   languageName: node
   linkType: hard
 
@@ -3422,12 +3363,10 @@ __metadata:
     "@vitejs/plugin-react": ^4.3.2
     blurhash: ^2.0.5
     boring-avatars: ^1.11.2
-    eventlistener: ^0.0.1
     moment: ^2.30.1
     pell: ^1.0.6
     rc-slider: ^11.1.6
     react: ^18.3.1
-    react-app-polyfill: ^0.2.0
     react-color: ^2.19.3
     react-confirm: ^0.3.0-7
     react-content-loader: ^7.0.2
@@ -3610,13 +3549,6 @@ __metadata:
   dependencies:
     loose-envify: ^1.0.0
   checksum: 4f2cb6a9575e4faf71ddad9ad1ae7a00d0a75d24521c193fa464f30e6b04027bd97aa5d9546b0e13d3a150ab402eda216d59c1d0f2d6ca60124d96cd40dfa35c
-  languageName: node
-  linkType: hard
-
-"whatwg-fetch@npm:3.0.0":
-  version: 3.0.0
-  resolution: "whatwg-fetch@npm:3.0.0"
-  checksum: dcb90ab919e742d275c32d397d7480f6981da4c1b49961f0d0a2fa6825325b553fee2d793bc38ed85b9bcc8c50de39802440e2480fe40243067b3dab228c52c3
   languageName: node
   linkType: hard
 

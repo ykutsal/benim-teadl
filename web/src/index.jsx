@@ -1,4 +1,3 @@
-import 'react-app-polyfill/ie9';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider, createBrowserRouter } from 'react-router-dom';

@@ -1,5 +1,4 @@
 import React from 'react';
-import eventListener from 'eventlistener';
 
 class ElementPan extends React.Component {
   constructor(props) {
@@ -21,10 +20,10 @@ class ElementPan extends React.Component {
     // We want to be able to pan around inside the container even when the
     // mouse is on the outside of the element (as long as the mouse button
     // is still being pressed) - this is why we're attaching to the window
-    eventListener.add(window, 'mousemove', this.onDragMove);
-    eventListener.add(window, 'touchmove', this.onDragMove);
-    eventListener.add(window, 'mouseup', this.onDragStop);
-    eventListener.add(window, 'touchend', this.onDragStop);
+    window.addEventListener('mousemove', this.onDragMove);
+    window.addEventListener('touchmove', this.onDragMove);
+    window.addEventListener('mouseup', this.onDragStop);
+    window.addEventListener('touchend', this.onDragStop);
 
     // If we have any child nodes, use the scroll[Height/Width]
     // If we have no child-nodes, use bounds to find size of inner content
@@ -96,10 +95,10 @@ class ElementPan extends React.Component {
   onDragStop() {
     this.setState({ dragging: false });
 
-    eventListener.remove(window, 'mousemove', this.onDragMove);
-    eventListener.remove(window, 'touchmove', this.onDragMove);
-    eventListener.remove(window, 'mouseup', this.onDragStop);
-    eventListener.remove(window, 'touchend', this.onDragStop);
+    window.removeEventListener('mousemove', this.onDragMove);
+    window.removeEventListener('touchmove', this.onDragMove);
+    window.removeEventListener('mouseup', this.onDragStop);
+    window.removeEventListener('touchend', this.onDragStop);
 
     if (this.props.onPanStop) {
       this.props.onPanStop({ x: this.el.scrollLeft, y: this.el.scrollTop });
