@@ -1,17 +1,17 @@
-import React from 'react';
-import { Icon, Divider, Card, Message } from 'semantic-ui-react';
-import { useSelector } from 'react-redux';
-import { useParams } from 'react-router-dom';
+import React from 'react'
+import { Icon, Divider, Card, Message } from 'semantic-ui-react'
+import { useSelector } from 'react-redux'
+import { useParams } from 'react-router-dom'
 
-import ProjectCard from '../../includes/ProjectCard';
+import ProjectCard from '../../includes/ProjectCard'
 
-function ProfileProjects() {
-  const { username } = useParams();
+function ProfileProjects () {
+  const { username } = useParams()
   const { profileUser } = useSelector(state => {
-    const users = state.users.users;
-    const profileUser = users.filter(u => u.username === username)[0];
-    return { profileUser };
-  });
+    const users = state.users.users
+    const profileUser = users.filter(u => u.username === username)[0]
+    return { profileUser }
+  })
 
   return (
     <div>
@@ -24,14 +24,14 @@ function ProfileProjects() {
               <ProjectCard key={proj._id} project={proj} />
             ))}
           </Card.Group>
-        )
+          )
         : (
           <Message>
-            <span role="img" aria-label="monkey hiding eyes">🙈</span> {profileUser.username} doesn't have any public projects.
+            <span role='img' aria-label='monkey hiding eyes'>🙈</span> {profileUser.username} doesn't have any public projects.
           </Message>
-        )
-    }
-    </div>);
+          )}
+    </div>
+  )
 }
 
-export default ProfileProjects;
+export default ProfileProjects

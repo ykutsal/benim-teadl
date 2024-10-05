@@ -4,16 +4,16 @@ export default {
   DISMISS: 'DISMISS',
   DISMISS_BY_GROUP: 'DISMISS_BY_GROUP',
 
-  receiveInvitations(invitations) {
-    return { type: this.RECEIVE_INVITATIONS, invitations };
+  receiveInvitations (invitations) {
+    return { type: this.RECEIVE_INVITATIONS, invitations }
   },
 
-  dismiss(id) {
-    return { type: this.DISMISS, id };
+  dismiss (id) {
+    return { type: this.DISMISS, id }
   },
 
-  dismissByGroup(groupId) {
-    return { type: this.DISMISS_BY_GROUP, groupId };
-  },
+  dismissByGroup (groupId) {
+    return { type: this.DISMISS_BY_GROUP, groupId }
+  }
 
-};
+}

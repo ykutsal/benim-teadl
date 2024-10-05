@@ -6,19 +6,19 @@ export default {
   UPDATE_SEARCH_RESULTS: 'UPDATE_SEARCH_RESULTS',
   UPDATE_SEARCHING: 'UPDATE_SEARCHING',
 
-  openHelpModal(open) {
-    return { type: this.OPEN_HELP_MODAL, open };
+  openHelpModal (open) {
+    return { type: this.OPEN_HELP_MODAL, open }
   },
-  updateSearchTerm(term) {
-    return { type: this.UPDATE_SEARCH_TERM, term };
+  updateSearchTerm (term) {
+    return { type: this.UPDATE_SEARCH_TERM, term }
   },
-  updateSearchResults(results) {
-    return { type: this.UPDATE_SEARCH_RESULTS, results };
+  updateSearchResults (results) {
+    return { type: this.UPDATE_SEARCH_RESULTS, results }
   },
-  updateSearching(searching) {
-    return { type: this.UPDATE_SEARCHING, searching};
+  updateSearching (searching) {
+    return { type: this.UPDATE_SEARCHING, searching }
   },
-  openSearchPopup(open) {
-    return { type: this.OPEN_SEARCH_POPUP, open };
-  },
-};
+  openSearchPopup (open) {
+    return { type: this.OPEN_SEARCH_POPUP, open }
+  }
+}

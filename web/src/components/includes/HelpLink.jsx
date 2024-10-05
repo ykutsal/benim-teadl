@@ -1,5 +1,5 @@
-import React from 'react';
-import styled from 'styled-components';
+import React from 'react'
+import styled from 'styled-components'
 
 export const LinkContainer = styled.span`
   display: inline-block;
@@ -14,11 +14,11 @@ export const LinkContainer = styled.span`
   .emoji{
     margin-right: 5px;
   }
-`;
-//export LinkContainer;
+`
+// export LinkContainer;
 
-function HelpLink({ className, text, link, marginTop, marginLeft, marginBottom, style }) {
-  if (!link) return null;
+function HelpLink ({ className, text, link, marginTop, marginLeft, marginBottom, style }) {
+  if (!link) return null
   return (
     <LinkContainer style={style} marginTop={marginTop} marginLeft={marginLeft} marginBottom={marginBottom}>
       <a className={className} href={link} target='_blank' rel='noopener noreferrer'>
@@ -26,7 +26,7 @@ function HelpLink({ className, text, link, marginTop, marginLeft, marginBottom, 
         {text || 'Get help with this page'}
       </a>
     </LinkContainer>
-  );
+  )
 }
 
-export default HelpLink;
+export default HelpLink

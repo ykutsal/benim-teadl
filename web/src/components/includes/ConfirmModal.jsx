@@ -1,40 +1,40 @@
-import React from 'react';
-import { confirmable } from 'react-confirm';
+import React from 'react'
+import { confirmable } from 'react-confirm'
 import {
-  Modal, Header, Button, Icon,
-} from 'semantic-ui-react';
+  Modal, Header, Button, Icon
+} from 'semantic-ui-react'
 
 class Dialog extends React.Component {
-  render() {
+  render () {
     const {
-      show, proceed, dismiss, cancel, title, confirmation,
-    } = this.props;
+      show, proceed, dismiss, cancel, title, confirmation
+    } = this.props
     return (
       <Modal
         open={show}
         onClose={dismiss}
         basic
-        size="small"
+        size='small'
       >
         <Header content={title} />
         <Modal.Content>
           {confirmation}
         </Modal.Content>
         <Modal.Actions>
-          <Button basic color="red" inverted onClick={cancel}>
-            <Icon name="remove" />
+          <Button basic color='red' inverted onClick={cancel}>
+            <Icon name='remove' />
             {' '}
-No
+            No
           </Button>
-          <Button color="green" inverted onClick={proceed}>
-            <Icon name="checkmark" />
+          <Button color='green' inverted onClick={proceed}>
+            <Icon name='checkmark' />
             {' '}
-Yes
+            Yes
           </Button>
         </Modal.Actions>
       </Modal>
-    );
+    )
   }
 }
 
-export default confirmable(Dialog);
+export default confirmable(Dialog)

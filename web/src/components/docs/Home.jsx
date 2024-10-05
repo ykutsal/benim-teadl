@@ -1,7 +1,7 @@
-import React from 'react';
-import utils from '../../utils/utils.js';
+import React from 'react'
+import utils from '../../utils/utils.js'
 
-function DocsHome() {
+function DocsHome () {
   return (
     <div>
       <h2>Support documentation</h2>
@@ -9,7 +9,7 @@ function DocsHome() {
 
       <p>If you need help, we recommend taking a look through these pages first to see if they can answer your question. If you're still stuck then reach out to us by emailing <a href={`mailTo:${import.meta.env.VITE_CONTACT_EMAIL}`}>{import.meta.env.VITE_CONTACT_EMAIL}.</a></p>
     </div>
-  );
+  )
 }
 
-export default DocsHome;
+export default DocsHome

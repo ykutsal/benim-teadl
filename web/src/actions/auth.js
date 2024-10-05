@@ -1,6 +1,6 @@
-import api from '../api';
-import actions from './';
-import { store } from '../index';
+import api from '../api'
+import actions from './'
+import { store } from '../index'
 
 export default {
 
@@ -13,35 +13,35 @@ export default {
   UPDATE_PLAN: 'UPDATE_PLAN',
   LOGOUT_SUCCESS: 'LOGOUT_SUCCESS',
 
-  openLogin() {
-    return { type: this.OPEN_LOGIN };
+  openLogin () {
+    return { type: this.OPEN_LOGIN }
   },
-  openRegister() {
-    return { type: this.OPEN_REGISTER };
+  openRegister () {
+    return { type: this.OPEN_REGISTER }
   },
-  closeAuthentication() {
-    return { type: this.CLOSE_AUTHENTICATION };
-  },
-
-  requestLogin() {
-    return { type: this.LOGIN_REQUEST };
+  closeAuthentication () {
+    return { type: this.CLOSE_AUTHENTICATION }
   },
 
-  receiveLogin(token) {
-    api.token = token;
-    api.users.me(user => store.dispatch(actions.users.receive(user)));
-    return { type: this.LOGIN_SUCCESS, token };
+  requestLogin () {
+    return { type: this.LOGIN_REQUEST }
   },
 
-  loginError(error) {
-    return { type: this.LOGIN_FAILURE, error };
+  receiveLogin (token) {
+    api.token = token
+    api.users.me(user => store.dispatch(actions.users.receive(user)))
+    return { type: this.LOGIN_SUCCESS, token }
   },
 
-  updatePlan(planId) {
-    return { type: this.UPDATE_PLAN, planId };
+  loginError (error) {
+    return { type: this.LOGIN_FAILURE, error }
   },
 
-  logout() {
-    return { type: this.LOGOUT_SUCCESS };
+  updatePlan (planId) {
+    return { type: this.UPDATE_PLAN, planId }
   },
-};
+
+  logout () {
+    return { type: this.LOGOUT_SUCCESS }
+  }
+}

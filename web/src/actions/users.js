@@ -1,5 +1,5 @@
-import actions from './';
-import { store } from '../index';
+import actions from './'
+import { store } from '../index'
 
 export default {
 
@@ -13,40 +13,40 @@ export default {
   LEAVE_GROUP: 'LEAVE_GROUP',
   UPDATE_SUBSCRIPTIONS: 'UPDATE_SUBSCRIPTIONS',
 
-  request() {
-    return { type: this.REQUEST_USERS };
+  request () {
+    return { type: this.REQUEST_USERS }
   },
 
-  requestFailed(error) {
-    return { type: this.REQUEST_FAILED, error };
+  requestFailed (error) {
+    return { type: this.REQUEST_FAILED, error }
   },
 
-  receive(user) {
-    return { type: this.RECEIVE_USER, user };
-  },
-  
-  receiveExplore(users) {
-    return { type: this.RECEIVE_EXPLORE, users };
+  receive (user) {
+    return { type: this.RECEIVE_USER, user }
   },
 
-  update(id, data) {
-    return { type: this.UPDATE_USER, id, data };
+  receiveExplore (users) {
+    return { type: this.RECEIVE_EXPLORE, users }
   },
 
-  updateUsername(id, username) {
-    return { type: this.UPDATE_USERNAME, id, username };
+  update (id, data) {
+    return { type: this.UPDATE_USER, id, data }
   },
 
-  joinGroup(id, groupId) {
-    store.dispatch(actions.invitations.dismissByGroup(groupId));
-    return { type: this.JOIN_GROUP, id, groupId };
+  updateUsername (id, username) {
+    return { type: this.UPDATE_USERNAME, id, username }
   },
 
-  leaveGroup(id, groupId) {
-    return { type: this.LEAVE_GROUP, id, groupId };
+  joinGroup (id, groupId) {
+    store.dispatch(actions.invitations.dismissByGroup(groupId))
+    return { type: this.JOIN_GROUP, id, groupId }
   },
 
-  updateSubscriptions(id, subscriptions) {
-    return { type: this.UPDATE_SUBSCRIPTIONS, id, subscriptions };
+  leaveGroup (id, groupId) {
+    return { type: this.LEAVE_GROUP, id, groupId }
   },
-};
+
+  updateSubscriptions (id, subscriptions) {
+    return { type: this.UPDATE_SUBSCRIPTIONS, id, subscriptions }
+  }
+}

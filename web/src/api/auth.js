@@ -1,39 +1,39 @@
-import api from '.';
+import api from '.'
 
 export const auth = {
-  autoLogin(success) {
-    const token = localStorage.getItem('auth_token');
-    if (token?.length && success) success(token);
+  autoLogin (success) {
+    const token = window.localStorage.getItem('auth_token')
+    if (token?.length && success) success(token)
   },
-  localLogin(token, success) {
-    localStorage.setItem('auth_token', token);
-    success && success(token);
+  localLogin (token, success) {
+    window.localStorage.setItem('auth_token', token)
+    success && success(token)
   },
-  localLogout(success) {
-    localStorage.removeItem('auth_token');
-    success && success();
+  localLogout (success) {
+    window.localStorage.removeItem('auth_token')
+    success && success()
   },
-  register(username, email, password, howFindUs, start, success, fail) {
-    start();
+  register (username, email, password, howFindUs, start, success, fail) {
+    start()
     api.unauthenticatedRequest('POST', '/accounts/register', { username, email, password, howFindUs }, (data) => {
       auth.localLogin(data.token, success)
-    }, err => fail(err));
+    }, err => fail(err))
   },
-  login(email, password, start, success, fail) {
-    start();
+  login (email, password, start, success, fail) {
+    start()
     api.unauthenticatedRequest('POST', '/accounts/login', { email, password }, (data) => {
-      auth.localLogin(data.token, success);
-    }, fail);
+      auth.localLogin(data.token, success)
+    }, fail)
   },
-  logout(success, fail) {
+  logout (success, fail) {
     api.authenticatedRequest('POST', '/accounts/logout', null, () => {
-      auth.localLogout(success);
-    }, fail);
+      auth.localLogout(success)
+    }, fail)
   },
-  sendPasswordResetEmail(email, success, fail) {
-    api.unauthenticatedRequest('POST', '/accounts/password/reset', { email }, success, fail);
+  sendPasswordResetEmail (email, success, fail) {
+    api.unauthenticatedRequest('POST', '/accounts/password/reset', { email }, success, fail)
   },
-  updatePasswordWithToken(token, newPassword, success, fail) {
-    api.authenticatedRequest('PUT', '/accounts/password', { token, newPassword }, success, fail);
-  },
-};
+  updatePasswordWithToken (token, newPassword, success, fail) {
+    api.authenticatedRequest('PUT', '/accounts/password', { token, newPassword }, success, fail)
+  }
+}

@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [
     react(),
     Markdown({
-      wrapperComponentName: 'ReactMarkdown',
-    }),
-  ],
+      wrapperComponentName: 'ReactMarkdown'
+    })
+  ]
 })

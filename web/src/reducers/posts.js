@@ -1,4 +1,4 @@
-import actions from '../actions';
+import actions from '../actions'
 
 const initialState = {
   loading: false,
@@ -6,40 +6,40 @@ const initialState = {
   attachments: [],
   attachmentUploading: false,
   posting: false,
-  replyingTo: '',
-};
+  replyingTo: ''
+}
 
-function posts(state = initialState, action) {
+function posts (state = initialState, action) {
   switch (action.type) {
     case actions.posts.UPDATE_POST:
-      return Object.assign({}, state, { post: action.content });
+      return Object.assign({}, state, { post: action.content })
 
     case actions.posts.ADD_ATTACHMENT: {
-      const newAttachments = Object.assign([], state.attachments);
-      newAttachments.push(action.attachment);
-      return Object.assign({}, state, { attachments: newAttachments });
+      const newAttachments = Object.assign([], state.attachments)
+      newAttachments.push(action.attachment)
+      return Object.assign({}, state, { attachments: newAttachments })
     }
 
     case actions.posts.DELETE_ATTACHMENT: {
-      const newAttachments = Object.assign([], state.attachments).filter(a => a.storedName !== action.attachment.storedName);
-      return Object.assign({}, state, { attachments: newAttachments });
+      const newAttachments = Object.assign([], state.attachments).filter(a => a.storedName !== action.attachment.storedName)
+      return Object.assign({}, state, { attachments: newAttachments })
     }
 
     case actions.posts.ATTACHMENT_UPLOADING:
-      return Object.assign({}, state, { attachmentUploading: action.isUploading });
+      return Object.assign({}, state, { attachmentUploading: action.isUploading })
 
     case actions.posts.CLEAR:
-      return Object.assign({}, state, { attachments: [], post: '' });
+      return Object.assign({}, state, { attachments: [], post: '' })
 
     case actions.posts.UPDATE_POSTING:
-      return Object.assign({}, state, { posting: action.posting });
+      return Object.assign({}, state, { posting: action.posting })
 
     case actions.posts.UPDATE_REPLYING_TO:
-      return Object.assign({}, state, { replyingTo: action.postId });
+      return Object.assign({}, state, { replyingTo: action.postId })
 
     default:
-      return state;
+      return state
   }
 }
 
-export default posts;
+export default posts

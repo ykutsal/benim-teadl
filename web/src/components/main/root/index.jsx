@@ -1,28 +1,28 @@
-import React, { useState, useEffect } from 'react';
-import { Table, Container } from 'semantic-ui-react';
-import { Link } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import moment from 'moment';
-import api from '../../../api';
+import React, { useState, useEffect } from 'react'
+import { Table, Container } from 'semantic-ui-react'
+import { Link } from 'react-router-dom'
+import { useSelector } from 'react-redux'
+import moment from 'moment'
+import api from '../../../api'
 
-function Root() {
-  const [users, setUsers] = useState([]);
+function Root () {
+  const [users, setUsers] = useState([])
 
   const { user } = useSelector(state => {
-    const user = state.users.users.filter(u => state.auth.currentUserId === u._id)[0];
-    return { user };
-  });
+    const user = state.users.users.filter(u => state.auth.currentUserId === u._id)[0]
+    return { user }
+  })
 
   useEffect(() => {
-    if (!(user?.roles?.indexOf('root') > -1)) return;
-    api.root.getUsers(({ users}) => {
-      setUsers(users);
-    });
-  }, [user]);
+    if (!(user?.roles?.indexOf('root') > -1)) return
+    api.root.getUsers(({ users }) => {
+      setUsers(users)
+    })
+  }, [user])
 
   const testSentry = () => {
-    const x = {};
-    console.log(x.y.z);
+    const x = {}
+    console.log(x.y.z)
   }
 
   return (
@@ -49,12 +49,12 @@ function Root() {
               <Table.Cell>{moment(u.lastSeenAt).format('DD/MM/YYYY HH:mm')}</Table.Cell>
               <Table.Cell>
                 {u.groupMemberships?.map(g =>
-                  <><Link key={g._id} to={`/groups/${g._id}`}>{g.name}</Link><br/></>
+                  <span key={g._id}><Link to={`/groups/${g._id}`}>{g.name}</Link><br /></span>
                 )}
               </Table.Cell>
               <Table.Cell>
                 {u.projects?.map(p =>
-                  <><Link key={p._id} to={`/${u.username}/${p.path}`}>{p.name}</Link><br/></>
+                  <span key={p._id}><Link to={`/${u.username}/${p.path}`}>{p.name}</Link><br /></span>
                 )}
               </Table.Cell>
             </Table.Row>
@@ -62,7 +62,7 @@ function Root() {
         </Table.Body>
       </Table>
     </Container>
-  );
+  )
 }
 
-export default Root;
+export default Root

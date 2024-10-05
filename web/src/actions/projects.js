@@ -8,31 +8,31 @@ export default {
   DELETE_PROJECT: 'DELETE_PROJECT',
   UPDATE_PROJECT: 'UPDATE_PROJECT',
 
-  request() {
-    return { type: this.REQUEST_PROJECTS };
+  request () {
+    return { type: this.REQUEST_PROJECTS }
   },
 
-  requestFailed(error) {
-    return { type: this.REQUEST_FAILED, error };
+  requestFailed (error) {
+    return { type: this.REQUEST_FAILED, error }
   },
 
-  editDescription(editingDescription) {
-    return { type: this.EDIT_DESCRIPTION, editingDescription };
+  editDescription (editingDescription) {
+    return { type: this.EDIT_DESCRIPTION, editingDescription }
   },
 
-  receiveProjects(projects) {
-    return { type: this.RECEIVE_PROJECTS, projects };
+  receiveProjects (projects) {
+    return { type: this.RECEIVE_PROJECTS, projects }
   },
 
-  receiveProject(project) {
-    return { type: this.RECEIVE_PROJECT, project };
+  receiveProject (project) {
+    return { type: this.RECEIVE_PROJECT, project }
   },
 
-  deleteProject(id) {
-    return { type: this.DELETE_PROJECT, id };
+  deleteProject (id) {
+    return { type: this.DELETE_PROJECT, id }
   },
 
-  updateProject(id, data) {
-    return { type: this.UPDATE_PROJECT, id, data };
-  },
-};
+  updateProject (id, data) {
+    return { type: this.UPDATE_PROJECT, id, data }
+  }
+}

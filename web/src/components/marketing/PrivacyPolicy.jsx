@@ -1,11 +1,11 @@
-import React from 'react';
-import { Helmet } from 'react-helmet';
-import { Container } from 'semantic-ui-react';
-import utils from '../../utils/utils.js';
+import React from 'react'
+import { Helmet } from 'react-helmet'
+import { Container } from 'semantic-ui-react'
+import utils from '../../utils/utils.js'
 
-function PrivacyPolicy() {
-  const APP_NAME = utils.appName();
-  const EMAIL = import.meta.env.VITE_CONTACT_EMAIL;
+function PrivacyPolicy () {
+  const APP_NAME = utils.appName()
+  const EMAIL = import.meta.env.VITE_CONTACT_EMAIL
   return (
     <Container style={{ marginTop: 50, marginBottom: 50 }}>
       <Helmet title='Privacy Policy' />
@@ -71,7 +71,7 @@ function PrivacyPolicy() {
       <h3>Rights related to automated decision making including profiling</h3>
       <p>We do not use personal data for automated decision making, and does not use such data for profiling users. Additionally, any processing done for analytics and reporting is done on an entirely anonymous basis. For more information or if you have any concerns, please email us.</p>
     </Container>
-  );
+  )
 }
 
-export default PrivacyPolicy;
+export default PrivacyPolicy

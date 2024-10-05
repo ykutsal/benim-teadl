@@ -1,20 +1,19 @@
-import React from 'react';
-import { Card, Icon } from 'semantic-ui-react';
-import { Link } from 'react-router-dom';
-import UserChip from './UserChip';
+import React from 'react'
+import { Card, Icon } from 'semantic-ui-react'
+import { Link } from 'react-router-dom'
+import UserChip from './UserChip'
 
-function ProjectCard({ project }) {
-
+function ProjectCard ({ project }) {
   const shorten = description => {
-    if (!description) return '';
-    if (description.length < 80) return description;
-    return description.substring(0, 77) + '...';
+    if (!description) return ''
+    if (description.length < 80) return description
+    return description.substring(0, 77) + '...'
   }
 
   return (
-    <Card raised as={Link} to={{ pathname: `/${project.fullName}`, state: { prevPath: window.location.pathname }}}>
+    <Card raised as={Link} to={{ pathname: `/${project.fullName}`, state: { prevPath: window.location.pathname } }}>
       <Card.Content>
-        <Card.Header><Link to={{ pathname: `/${project.fullName}`, state: { prevPath: window.location.pathname }}}>{project.name}</Link></Card.Header>
+        <Card.Header><Link to={{ pathname: `/${project.fullName}`, state: { prevPath: window.location.pathname } }}>{project.name}</Link></Card.Header>
         <Card.Meta>{shorten(project.description)}</Card.Meta>
       </Card.Content>
       <Card.Content extra>
@@ -22,16 +21,15 @@ function ProjectCard({ project }) {
           <UserChip user={project.owner} />
           {project.visibility === 'private'
             ? (
-              <div><Icon name="lock" /> Private</div>
-            )
+              <div><Icon name='lock' /> Private</div>
+              )
             : (
-              <div><Icon name="unlock" /> Public</div>
-            )
-          }
+              <div><Icon name='unlock' /> Public</div>
+              )}
         </div>
       </Card.Content>
     </Card>
-  );
+  )
 }
 
-export default ProjectCard;
+export default ProjectCard

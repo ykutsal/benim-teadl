@@ -21,82 +21,82 @@ export default {
   UPDATE_REPLYING_TO_ENTRY: 'UPDATE_REPLYING_TO_ENTRY',
   UPDATE_PROJECT_FILTER: 'UPDATE_PROJECT_FILTER',
 
-  updateNewGroupName(name) {
-    return { type: this.UPDATE_NEW_GROUP_NAME, name };
+  updateNewGroupName (name) {
+    return { type: this.UPDATE_NEW_GROUP_NAME, name }
   },
-  updateNewGroupDescription(description) {
-    return { type: this.UPDATE_NEW_GROUP_DESCRIPTION, description };
+  updateNewGroupDescription (description) {
+    return { type: this.UPDATE_NEW_GROUP_DESCRIPTION, description }
   },
-  updateNewGroupClosed(closed) {
-    return { type: this.UPDATE_NEW_GROUP_CLOSED, closed };
-  },
-
-  request(loading) {
-    return { type: this.REQUEST_GROUPS, loading };
+  updateNewGroupClosed (closed) {
+    return { type: this.UPDATE_NEW_GROUP_CLOSED, closed }
   },
 
-  requestFailed(error) {
-    return { type: this.REQUEST_FAILED, error };
+  request (loading) {
+    return { type: this.REQUEST_GROUPS, loading }
   },
 
-  receiveGroups(groups) {
-    return { type: this.RECEIVE_GROUPS, groups };
+  requestFailed (error) {
+    return { type: this.REQUEST_FAILED, error }
   },
 
-  receiveGroup(group) {
-    return { type: this.RECEIVE_GROUP, group };
+  receiveGroups (groups) {
+    return { type: this.RECEIVE_GROUPS, groups }
   },
 
-  deleteGroup(id) {
-    return { type: this.DELETE_GROUP, id };
+  receiveGroup (group) {
+    return { type: this.RECEIVE_GROUP, group }
   },
 
-  updateGroup(id, data) {
-    return { type: this.UPDATE_GROUP, id, data };
+  deleteGroup (id) {
+    return { type: this.DELETE_GROUP, id }
   },
 
-  updateLoadingEntries(loadingEntries) {
-    return { type: this.UPDATE_LOADING_ENTRIES, loadingEntries };
+  updateGroup (id, data) {
+    return { type: this.UPDATE_GROUP, id, data }
   },
 
-  updateNewEntry(content) {
-    return { type: this.UPDATE_NEW_ENTRY, content };
+  updateLoadingEntries (loadingEntries) {
+    return { type: this.UPDATE_LOADING_ENTRIES, loadingEntries }
   },
 
-  addNewEntryAttachment(attachment) {
-    return { type: this.ADD_NEW_ENTRY_ATTACHMENT, attachment };
+  updateNewEntry (content) {
+    return { type: this.UPDATE_NEW_ENTRY, content }
   },
 
-  deleteNewEntryAttachment(attachment) {
-    return { type: this.DELETE_NEW_ENTRY_ATTACHMENT, attachment };
+  addNewEntryAttachment (attachment) {
+    return { type: this.ADD_NEW_ENTRY_ATTACHMENT, attachment }
   },
 
-  clearNewEntry() {
-    return { type: this.CLEAR_NEW_ENTRY };
+  deleteNewEntryAttachment (attachment) {
+    return { type: this.DELETE_NEW_ENTRY_ATTACHMENT, attachment }
   },
 
-  updateNewEntryAttachmentUploading(isUploading) {
-    return { type: this.NEW_ENTRY_ATTACHMENT_UPLOADING, isUploading };
+  clearNewEntry () {
+    return { type: this.CLEAR_NEW_ENTRY }
   },
 
-  updateNewEntryPosting(newEntryPosting) {
-    return { type: this.UPDATE_NEW_ENTRY_POSTING, newEntryPosting };
+  updateNewEntryAttachmentUploading (isUploading) {
+    return { type: this.NEW_ENTRY_ATTACHMENT_UPLOADING, isUploading }
   },
 
-  receiveEntry(entry) {
-    return { type: this.RECEIVE_ENTRY, entry };
+  updateNewEntryPosting (newEntryPosting) {
+    return { type: this.UPDATE_NEW_ENTRY_POSTING, newEntryPosting }
   },
 
-  deleteEntry(entryId) {
-    return { type: this.DELETE_ENTRY, entryId };
+  receiveEntry (entry) {
+    return { type: this.RECEIVE_ENTRY, entry }
   },
 
-  updateReplyingToEntry(entryId) {
-    return { type: this.UPDATE_REPLYING_TO_ENTRY, entryId };
+  deleteEntry (entryId) {
+    return { type: this.DELETE_ENTRY, entryId }
   },
 
-  updateProjectFilter(projectFilter) {
-    return { type: this.UPDATE_PROJECT_FILTER, projectFilter };
+  updateReplyingToEntry (entryId) {
+    return { type: this.UPDATE_REPLYING_TO_ENTRY, entryId }
   },
 
-};
+  updateProjectFilter (projectFilter) {
+    return { type: this.UPDATE_PROJECT_FILTER, projectFilter }
+  }
+
+}

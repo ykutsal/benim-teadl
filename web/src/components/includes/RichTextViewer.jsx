@@ -1,11 +1,11 @@
-import React from 'react';
-import sanitizeHtml from 'sanitize-html';
+import React from 'react'
+import sanitizeHtml from 'sanitize-html'
 
-function RichTextViewer({ content, style, className }) {
-  if (!content) return null;
+function RichTextViewer ({ content, style, className }) {
+  if (!content) return null
   return (
     <p
-      style={Object.assign({}, { breakLines: 'pre-line'}, style)}
+      style={Object.assign({}, { breakLines: 'pre-line' }, style)}
       className={className}
       dangerouslySetInnerHTML={{
         __html:
@@ -13,12 +13,12 @@ function RichTextViewer({ content, style, className }) {
         allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'u']),
         allowedAttributes: {
           a: ['href', 'name', 'target'],
-          img: ['src'],
-        },
-      }),
+          img: ['src']
+        }
+      })
       }}
     />
-  );
+  )
 }
 
-export default RichTextViewer;
+export default RichTextViewer

@@ -1,11 +1,11 @@
-import React from 'react';
-import { Helmet } from 'react-helmet';
-import { Container } from 'semantic-ui-react';
-import utils from '../../utils/utils.js';
+import React from 'react'
+import { Helmet } from 'react-helmet'
+import { Container } from 'semantic-ui-react'
+import utils from '../../utils/utils.js'
 
-function TermsOfUse() {
-  const APP_NAME = utils.appName();
-  const EMAIL = import.meta.env.VITE_CONTACT_EMAIL;
+function TermsOfUse () {
+  const APP_NAME = utils.appName()
+  const EMAIL = import.meta.env.VITE_CONTACT_EMAIL
   return (
     <Container style={{ marginTop: 50, marginBottom: 50 }}>
       <Helmet title='Terms of Use' />
@@ -39,7 +39,7 @@ function TermsOfUse() {
       </ul>
 
     </Container>
-  );
+  )
 }
 
-export default TermsOfUse;
+export default TermsOfUse

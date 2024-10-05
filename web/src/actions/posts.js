@@ -9,32 +9,32 @@ export default {
   UPDATE_POSTING: 'UPDATE_POSTING',
   UPDATE_REPLYING_TO: 'UPDATE_REPLYING_TO',
 
-  updatePost(content) {
-    return { type: this.UPDATE_POST, content };
+  updatePost (content) {
+    return { type: this.UPDATE_POST, content }
   },
 
-  addAttachment(attachment) {
-    return { type: this.ADD_ATTACHMENT, attachment };
+  addAttachment (attachment) {
+    return { type: this.ADD_ATTACHMENT, attachment }
   },
 
-  deleteAttachment(attachment) {
-    return { type: this.DELETE_ATTACHMENT, attachment };
+  deleteAttachment (attachment) {
+    return { type: this.DELETE_ATTACHMENT, attachment }
   },
 
-  clear() {
-    return { type: this.CLEAR };
+  clear () {
+    return { type: this.CLEAR }
   },
 
-  updateAttachmentUploading(isUploading) {
-    return { type: this.ATTACHMENT_UPLOADING, isUploading };
+  updateAttachmentUploading (isUploading) {
+    return { type: this.ATTACHMENT_UPLOADING, isUploading }
   },
 
-  updatePosting(posting) {
-    return { type: this.UPDATE_POSTING, posting };
+  updatePosting (posting) {
+    return { type: this.UPDATE_POSTING, posting }
   },
 
-  updateReplyingTo(postId) {
-    return { type: this.UPDATE_REPLYING_TO, postId };
-  },
+  updateReplyingTo (postId) {
+    return { type: this.UPDATE_REPLYING_TO, postId }
+  }
 
-};
+}

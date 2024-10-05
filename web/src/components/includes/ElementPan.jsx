@@ -1,44 +1,44 @@
-import React from 'react';
+import React from 'react'
 
 class ElementPan extends React.Component {
-  constructor(props) {
-    super(props);
+  constructor (props) {
+    super(props)
 
-    this.onDragStart = this.onDragStart.bind(this);
-    this.onDragMove = this.onDragMove.bind(this);
-    this.onDragStop = this.onDragStop.bind(this);
-    this.onDragStart = this.onDragStart.bind(this);
+    this.onDragStart = this.onDragStart.bind(this)
+    this.onDragMove = this.onDragMove.bind(this)
+    this.onDragStop = this.onDragStop.bind(this)
+    this.onDragStart = this.onDragStart.bind(this)
 
-    this.state = { dragging: false };
+    this.state = { dragging: false }
   }
 
-  onDragStart(evt) {
+  onDragStart (evt) {
     if (this.props.disabled) {
-      return;
+      return
     }
 
     // We want to be able to pan around inside the container even when the
     // mouse is on the outside of the element (as long as the mouse button
     // is still being pressed) - this is why we're attaching to the window
-    window.addEventListener('mousemove', this.onDragMove);
-    window.addEventListener('touchmove', this.onDragMove);
-    window.addEventListener('mouseup', this.onDragStop);
-    window.addEventListener('touchend', this.onDragStop);
+    window.addEventListener('mousemove', this.onDragMove)
+    window.addEventListener('touchmove', this.onDragMove)
+    window.addEventListener('mouseup', this.onDragStop)
+    window.addEventListener('touchend', this.onDragStop)
 
     // If we have any child nodes, use the scroll[Height/Width]
     // If we have no child-nodes, use bounds to find size of inner content
-    const target = evt.currentTarget || evt.target;
-    let bounds;
+    const target = evt.currentTarget || evt.target
+    let bounds
 
     if (target.childNodes.length > 0) {
-      bounds = { width: target.scrollWidth, height: target.scrollHeight };
+      bounds = { width: target.scrollWidth, height: target.scrollHeight }
     } else {
-      bounds = evt.target.getBoundingClientRect();
+      bounds = evt.target.getBoundingClientRect()
     }
 
     // Find start position of drag based on touch/mouse coordinates
-    const startX = typeof evt.clientX === 'undefined' ? evt.changedTouches[0].clientX : evt.clientX;
-    const startY = typeof evt.clientY === 'undefined' ? evt.changedTouches[0].clientY : evt.clientY;
+    const startX = typeof evt.clientX === 'undefined' ? evt.changedTouches[0].clientX : evt.clientX
+    const startY = typeof evt.clientY === 'undefined' ? evt.changedTouches[0].clientY : evt.clientY
 
     const state = {
       dragging: true,
@@ -53,25 +53,25 @@ class ElementPan extends React.Component {
       scrollY: this.el.scrollTop,
 
       maxX: bounds.width,
-      maxY: bounds.height,
-    };
+      maxY: bounds.height
+    }
 
-    this.setState(state);
+    this.setState(state)
 
     if (this.props.onPanStart) {
-      this.props.onPanStart(state);
+      this.props.onPanStart(state)
     }
   }
 
-  onDragMove(evt) {
-    evt.preventDefault();
+  onDragMove (evt) {
+    evt.preventDefault()
 
     if (!this.state.dragging) {
-      return;
+      return
     }
 
-    const x = typeof evt.clientX === 'undefined' ? evt.changedTouches[0].clientX : evt.clientX;
-    const y = typeof evt.clientY === 'undefined' ? evt.changedTouches[0].clientY : evt.clientY;
+    const x = typeof evt.clientX === 'undefined' ? evt.changedTouches[0].clientX : evt.clientX
+    const y = typeof evt.clientY === 'undefined' ? evt.changedTouches[0].clientY : evt.clientY
 
     // Letting the browser automatically stop on scrollHeight
     // gives weird bugs where some extra pixels are showing.
@@ -79,82 +79,84 @@ class ElementPan extends React.Component {
     // inner content seems to do the trick.
     this.el.scrollLeft = Math.min(
       this.state.maxX - this.state.elWidth,
-      this.state.scrollX - (x - this.state.startX),
-    );
+      this.state.scrollX - (x - this.state.startX)
+    )
 
     this.el.scrollTop = Math.min(
       this.state.maxY - this.state.elHeight,
-      this.state.scrollY - (y - this.state.startY),
-    );
+      this.state.scrollY - (y - this.state.startY)
+    )
 
     if (this.props.onPan) {
-      this.props.onPan({ x: this.el.scrollLeft, y: this.el.scrollTop });
+      this.props.onPan({ x: this.el.scrollLeft, y: this.el.scrollTop })
     }
   }
 
-  onDragStop() {
-    this.setState({ dragging: false });
+  onDragStop () {
+    this.setState({ dragging: false })
 
-    window.removeEventListener('mousemove', this.onDragMove);
-    window.removeEventListener('touchmove', this.onDragMove);
-    window.removeEventListener('mouseup', this.onDragStop);
-    window.removeEventListener('touchend', this.onDragStop);
+    window.removeEventListener('mousemove', this.onDragMove)
+    window.removeEventListener('touchmove', this.onDragMove)
+    window.removeEventListener('mouseup', this.onDragStop)
+    window.removeEventListener('touchend', this.onDragStop)
 
     if (this.props.onPanStop) {
-      this.props.onPanStop({ x: this.el.scrollLeft, y: this.el.scrollTop });
+      this.props.onPanStop({ x: this.el.scrollLeft, y: this.el.scrollTop })
     }
   }
 
-  getContainerStyles() {
+  getContainerStyles () {
     const style = {
       overflow: 'hidden',
-      cursor: this.props.disabled ? null : 'move',
-    };
+      cursor: this.props.disabled ? null : 'move'
+    }
 
     if (this.props.width) {
-      style.width = this.props.width;
+      style.width = this.props.width
     }
 
     if (this.props.height) {
-      style.height = this.props.height;
+      style.height = this.props.height
     }
 
     if (this.props.style) {
-      Object.assign(style, this.props.style);
+      Object.assign(style, this.props.style)
     }
 
-    return style;
+    return style
   }
 
-  componentDidMount() {
+  componentDidMount () {
     // Cached for faster lookup
-    this.el = this.refs.container;
+    this.el = this.container
 
     if (this.props.startX) {
-      this.el.scrollLeft = this.props.startX;
+      this.el.scrollLeft = this.props.startX
     }
 
     if (this.props.startY) {
-      this.el.scrollTop = this.props.startY;
+      this.el.scrollTop = this.props.startY
     }
   }
 
-  render() {
+  render () {
     const newProps = {
-      ref: 'container',
+      ref: c => {
+        this.container = c
+      },
       className: this.props.className ? this.props.className : 'element-pan',
       style: this.getContainerStyles(),
       onMouseDown: this.onDragStart,
-      onTouchStart: this.onDragStart,
-    };
+      onTouchStart: this.onDragStart
+    }
 
-    return React.createElement(this.props.nodeName, newProps, this.props.children);
+    return React.createElement(this.props.nodeName, newProps, this.props.children)
   }
 }
 
 ElementPan.defaultProps = {
   className: 'element-pan',
-  nodeName: 'div',
-};
+  nodeName: 'div'
+}
 
-export default ElementPan;
+export default ElementPan
