@@ -7,7 +7,7 @@ from api import uploads
 
 def all(user, params):
     if not params or "query" not in params:
-        raise util.errors.BadRequest("Username parameter needed")
+        raise util.errors.BadRequest("Query parameter needed")
     expression = re.compile(params["query"], re.IGNORECASE)
     db = database.get_db()
 
