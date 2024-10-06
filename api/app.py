@@ -117,7 +117,7 @@ def register(args):
 @limiter.limit("5 per minute", key_func=util.limit_by_client, methods=["POST"])
 @app.route("/accounts/login", methods=["POST"])
 @use_args({
-    "email": fields.Email(required=True),
+    "email": fields.Str(required=True), # Can be username
     "password": fields.Str(required=True),
 })
 def login(args):
@@ -175,13 +175,19 @@ def set_push_token(args):
 
 
 @app.route("/uploads/file/request", methods=["GET"])
-def file_request():
-    params = request.args
-    file_name = params.get("name")
-    file_size = params.get("size")
-    file_type = params.get("type")
-    for_type = params.get("forType")
-    for_id = params.get("forId")
+@use_args({
+    "name": fields.Str(required=True),
+    "size": fields.Int(required=True),
+    "type": fields.Str(required=True),
+    "forType": fields.Str(required=True),
+    "forId": fields.Str(required=True),
+}, location="query")
+def file_request(args):
+    file_name = args.get("name")
+    file_size = args.get("size")
+    file_type = args.get("type")
+    for_type = args.get("forType")
+    for_id = args.get("forId")
     return util.jsonify(
         uploads.generate_file_upload_request(
             util.get_user(), file_name, file_size, file_type, for_type, for_id
@@ -197,12 +203,24 @@ def users_me():
     return util.jsonify(users.me(util.get_user()))
 
 
-@app.route("/users/<username>", methods=["GET", "PUT"])
-def users_username(username):
-    if request.method == "GET":
-        return util.jsonify(users.get(util.get_user(required=False), username))
-    if request.method == "PUT":
-        return util.jsonify(users.update(util.get_user(), username, request.json))
+@app.route("/users/<username>", methods=["GET"])
+def users_username_get(username):
+    return util.jsonify(users.get(util.get_user(required=False), username))
+
+@app.route("/users/<username>", methods=["PUT"])
+@use_args({
+    "username": fields.Str(validate=validate.Length(min=3)),
+    "avatar": fields.Str(),
+    "bio": fields.Str(),
+    "location": fields.Str(),
+    "website": fields.Str(),
+    "twitter": fields.Str(),
+    "facebook": fields.Str(),
+    "linkedIn": fields.Str(),
+    "instagram": fields.Str(),
+})
+def users_username_put(args, username):
+    return util.jsonify(users.update(util.get_user(), username, args))
 
 
 @app.route("/users/<username>/feed", methods=["GET"])
@@ -220,8 +238,11 @@ def users_followers(username):
 
 
 @app.route("/users/<username>/tours/<tour>", methods=["PUT"])
-def users_tour(username, tour):
-    status = request.args.get("status", "completed")
+@use_args({
+    "status": fields.Str(required=True, validate=validate.OneOf(["completed", "skipped"])),
+}, location="query")
+def users_tour(args, username, tour):
+    status = args.get("status", "completed")
     return util.jsonify(users.finish_tour(util.get_user(), username, tour, status))
 
 
@@ -249,41 +270,64 @@ def user_email_subscription(username, subscription):
 
 
 @app.route("/projects", methods=["POST"])
-def projects_route():
-    return util.jsonify(projects.create(util.get_user(), request.json))
+@use_args({
+    "name": fields.Str(required=True),
+    "description": fields.Str(),
+    "visibility": fields.Str(validate=validate.OneOf(["public", "private"])),
+    "openSource": fields.Bool(),
+    "groupVisibility": fields.List(fields.Str()),
+})
+def projects_route(args):
+    return util.jsonify(projects.create(util.get_user(), args))
 
 
-@app.route("/projects/<username>/<project_path>/objects", methods=["GET", "POST"])
+@app.route("/projects/<username>/<project_path>/objects", methods=["GET"])
 def project_objects_get(username, project_path):
-    if request.method == "GET":
-        return util.jsonify(
-            {
-                "objects": projects.get_objects(
-                    util.get_user(required=False), username, project_path
-                )
-            }
-        )
-    if request.method == "POST":
-        return util.jsonify(
-            projects.create_object(
-                util.get_user(), username, project_path, request.json
+    return util.jsonify(
+        {
+            "objects": projects.get_objects(
+                util.get_user(required=False), username, project_path
             )
+        }
+    )
+
+@app.route("/projects/<username>/<project_path>/objects", methods=["POST"])
+@use_args({
+    "name": fields.Str(),
+    "storedName": fields.Str(),
+    "wif": fields.Str(),
+    "type": fields.Str(required=True, validate=validate.OneOf(["file", "pattern"])),
+})
+def project_objects_post(args, username, project_path):
+    return util.jsonify(
+        projects.create_object(
+            util.get_user(), username, project_path, args
         )
+    )
 
 
-@app.route("/projects/<username>/<project_path>", methods=["GET", "PUT", "DELETE"])
+@app.route("/projects/<username>/<project_path>", methods=["GET", "DELETE"])
 def project_by_path(username, project_path):
     if request.method == "GET":
         return util.jsonify(
             projects.get(util.get_user(required=False), username, project_path)
         )
-    if request.method == "PUT":
-        return util.jsonify(
-            projects.update(util.get_user(), username, project_path, request.json)
-        )
     if request.method == "DELETE":
         return util.jsonify(projects.delete(util.get_user(), username, project_path))
 
+@app.route("/projects/<username>/<project_path>", methods=["PUT"])
+@use_args({
+    "name": fields.Str(), 
+    "description": fields.Str(),
+    "visibility": fields.Str(validate=validate.OneOf(["public", "private"])),
+    "openSource": fields.Bool(),
+    "groupVisibility": fields.List(fields.Str()),
+})
+def project_by_path_put(args, username, project_path):
+    return util.jsonify(
+        projects.update(util.get_user(), username, project_path, args)
+    )
+    
 
 # OBJECTS
 

@@ -20,7 +20,7 @@ function ProjectSettings () {
   const [name, setName] = useState(project.name)
   const [visibility, setVisibility] = useState(project.visibility || 'public')
   const [groupVisibility, setGroupVisibility] = useState(project.groupVisibility || [])
-  const [openSource, setOpenSource] = useState(project.openSource || true)
+  const [openSource, setOpenSource] = useState(project.openSource ?? false)
   const navigate = useNavigate()
   const dispatch = useDispatch()
 
