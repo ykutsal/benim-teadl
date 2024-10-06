@@ -63,6 +63,7 @@ def handle_forbidden(e):
 def handle_not_found(e):
     return jsonify({"message": e.description}), 404
 
+
 @app.errorhandler(werkzeug.exceptions.UnprocessableEntity)
 def handle_unprocessable_entity(e):
     validation_errors = e.data.get("messages")
@@ -88,6 +89,7 @@ def handle_unprocessable_entity(e):
         }
     ), 422
 
+
 @app.route("/debug-sentry")
 def trigger_error():
     division_by_zero = 1 / 0  # noqa: F841
@@ -95,14 +97,17 @@ def trigger_error():
 
 # ACCOUNTS
 
+
 @limiter.limit("5 per minute", key_func=util.limit_by_client, methods=["POST"])
 @app.route("/accounts/register", methods=["POST"])
-@use_args({
-    "username": fields.Str(required=True, validate=validate.Length(min=3)),
-    "email": fields.Email(required=True),
-    "password": fields.Str(required=True, validate=validate.Length(min=8)),
-    "howFindUs": fields.Str(required=False),
-})
+@use_args(
+    {
+        "username": fields.Str(required=True, validate=validate.Length(min=3)),
+        "email": fields.Email(required=True),
+        "password": fields.Str(required=True, validate=validate.Length(min=8)),
+        "howFindUs": fields.Str(required=False),
+    }
+)
 def register(args):
     return util.jsonify(
         accounts.register(
@@ -116,10 +121,12 @@ def register(args):
 
 @limiter.limit("5 per minute", key_func=util.limit_by_client, methods=["POST"])
 @app.route("/accounts/login", methods=["POST"])
-@use_args({
-    "email": fields.Str(required=True), # Can be username
-    "password": fields.Str(required=True),
-})
+@use_args(
+    {
+        "email": fields.Str(required=True),  # Can be username
+        "password": fields.Str(required=True),
+    }
+)
 def login(args):
     return util.jsonify(accounts.login(args["email"], args["password"]))
 
@@ -130,43 +137,55 @@ def logout():
 
 
 @app.route("/accounts", methods=["DELETE"])
-def delete_account():
-    body = request.json
-    return util.jsonify(accounts.delete(util.get_user(), body.get("password")))
+@use_args(
+    {
+        "password": fields.Str(required=True),
+    }
+)
+def delete_account(args):
+    return util.jsonify(accounts.delete(util.get_user(), args.get("password")))
 
 
 @app.route("/accounts/email", methods=["PUT"])
-@use_args({
-    "email": fields.Email(required=True),
-})
+@use_args(
+    {
+        "email": fields.Email(required=True),
+    }
+)
 def email_address(args):
     return util.jsonify(accounts.update_email(util.get_user(), args))
 
 
 @limiter.limit("5 per minute", key_func=util.limit_by_user, methods=["POST"])
 @app.route("/accounts/password", methods=["PUT"])
-@use_args({
-    "newPassword": fields.Str(required=True, validate=validate.Length(min=8)),
-    "currentPassword": fields.Str(),
-    "token": fields.Str(),
-})
+@use_args(
+    {
+        "newPassword": fields.Str(required=True, validate=validate.Length(min=8)),
+        "currentPassword": fields.Str(),
+        "token": fields.Str(),
+    }
+)
 def password(args):
     return util.jsonify(accounts.update_password(util.get_user(required=False), args))
 
 
 @limiter.limit("5 per minute", key_func=util.limit_by_client, methods=["POST"])
 @app.route("/accounts/password/reset", methods=["POST"])
-@use_args({
-    "email": fields.Email(required=True),
-})
+@use_args(
+    {
+        "email": fields.Email(required=True),
+    }
+)
 def reset_password(args):
     return util.jsonify(accounts.reset_password(args))
 
 
 @app.route("/accounts/pushToken", methods=["PUT"])
-@use_args({
-    "pushToken": fields.Str(required=True),
-})
+@use_args(
+    {
+        "pushToken": fields.Str(required=True),
+    }
+)
 def set_push_token(args):
     return util.jsonify(accounts.update_push_token(util.get_user(), args))
 
@@ -175,13 +194,16 @@ def set_push_token(args):
 
 
 @app.route("/uploads/file/request", methods=["GET"])
-@use_args({
-    "name": fields.Str(required=True),
-    "size": fields.Int(required=True),
-    "type": fields.Str(required=True),
-    "forType": fields.Str(required=True),
-    "forId": fields.Str(required=True),
-}, location="query")
+@use_args(
+    {
+        "name": fields.Str(required=True),
+        "size": fields.Int(required=True),
+        "type": fields.Str(required=True),
+        "forType": fields.Str(required=True),
+        "forId": fields.Str(required=True),
+    },
+    location="query",
+)
 def file_request(args):
     file_name = args.get("name")
     file_size = args.get("size")
@@ -207,26 +229,28 @@ def users_me():
 def users_username_get(username):
     return util.jsonify(users.get(util.get_user(required=False), username))
 
+
 @app.route("/users/<username>", methods=["PUT"])
-@use_args({
-    "username": fields.Str(validate=validate.Length(min=3)),
-    "avatar": fields.Str(),
-    "bio": fields.Str(),
-    "location": fields.Str(),
-    "website": fields.Str(),
-    "twitter": fields.Str(),
-    "facebook": fields.Str(),
-    "linkedIn": fields.Str(),
-    "instagram": fields.Str(),
-})
+@use_args(
+    {
+        "username": fields.Str(validate=validate.Length(min=3)),
+        "avatar": fields.Str(),
+        "bio": fields.Str(),
+        "location": fields.Str(),
+        "website": fields.Str(),
+        "twitter": fields.Str(),
+        "facebook": fields.Str(),
+        "linkedIn": fields.Str(),
+        "instagram": fields.Str(),
+    }
+)
 def users_username_put(args, username):
     return util.jsonify(users.update(util.get_user(), username, args))
 
 
 @app.route("/users/<username>/feed", methods=["GET"])
 def users_feed(username):
-    if request.method == "GET":
-        return util.jsonify(users.get_feed(util.get_user(), username))
+    return util.jsonify(users.get_feed(util.get_user(), username))
 
 
 @app.route("/users/<username>/followers", methods=["POST", "DELETE"])
@@ -238,9 +262,14 @@ def users_followers(username):
 
 
 @app.route("/users/<username>/tours/<tour>", methods=["PUT"])
-@use_args({
-    "status": fields.Str(required=True, validate=validate.OneOf(["completed", "skipped"])),
-}, location="query")
+@use_args(
+    {
+        "status": fields.Str(
+            required=True, validate=validate.OneOf(["completed", "skipped"])
+        ),
+    },
+    location="query",
+)
 def users_tour(args, username, tour):
     status = args.get("status", "completed")
     return util.jsonify(users.finish_tour(util.get_user(), username, tour, status))
@@ -270,13 +299,15 @@ def user_email_subscription(username, subscription):
 
 
 @app.route("/projects", methods=["POST"])
-@use_args({
-    "name": fields.Str(required=True),
-    "description": fields.Str(),
-    "visibility": fields.Str(validate=validate.OneOf(["public", "private"])),
-    "openSource": fields.Bool(),
-    "groupVisibility": fields.List(fields.Str()),
-})
+@use_args(
+    {
+        "name": fields.Str(required=True),
+        "description": fields.Str(),
+        "visibility": fields.Str(validate=validate.OneOf(["public", "private"])),
+        "openSource": fields.Bool(),
+        "groupVisibility": fields.List(fields.Str()),
+    }
+)
 def projects_route(args):
     return util.jsonify(projects.create(util.get_user(), args))
 
@@ -291,18 +322,19 @@ def project_objects_get(username, project_path):
         }
     )
 
+
 @app.route("/projects/<username>/<project_path>/objects", methods=["POST"])
-@use_args({
-    "name": fields.Str(),
-    "storedName": fields.Str(),
-    "wif": fields.Str(),
-    "type": fields.Str(required=True, validate=validate.OneOf(["file", "pattern"])),
-})
+@use_args(
+    {
+        "name": fields.Str(),
+        "storedName": fields.Str(),
+        "wif": fields.Str(),
+        "type": fields.Str(required=True, validate=validate.OneOf(["file", "pattern"])),
+    }
+)
 def project_objects_post(args, username, project_path):
     return util.jsonify(
-        projects.create_object(
-            util.get_user(), username, project_path, args
-        )
+        projects.create_object(util.get_user(), username, project_path, args)
     )
 
 
@@ -315,19 +347,20 @@ def project_by_path(username, project_path):
     if request.method == "DELETE":
         return util.jsonify(projects.delete(util.get_user(), username, project_path))
 
+
 @app.route("/projects/<username>/<project_path>", methods=["PUT"])
-@use_args({
-    "name": fields.Str(), 
-    "description": fields.Str(),
-    "visibility": fields.Str(validate=validate.OneOf(["public", "private"])),
-    "openSource": fields.Bool(),
-    "groupVisibility": fields.List(fields.Str()),
-})
+@use_args(
+    {
+        "name": fields.Str(),
+        "description": fields.Str(),
+        "visibility": fields.Str(validate=validate.OneOf(["public", "private"])),
+        "openSource": fields.Bool(),
+        "groupVisibility": fields.List(fields.Str()),
+    }
+)
 def project_by_path_put(args, username, project_path):
-    return util.jsonify(
-        projects.update(util.get_user(), username, project_path, args)
-    )
-    
+    return util.jsonify(projects.update(util.get_user(), username, project_path, args))
+
 
 # OBJECTS
 
@@ -339,14 +372,18 @@ def objects_route(id):
     if request.method == "DELETE":
         return util.jsonify({"_id": objects.delete(util.get_user(), id)})
 
+
 @app.route("/objects/<id>", methods=["PUT"])
-@use_args({
-    "name": fields.Str(),
-    "description": fields.Str(),
-    "pattern": fields.Dict(),
-})
+@use_args(
+    {
+        "name": fields.Str(),
+        "description": fields.Str(),
+        "pattern": fields.Dict(),
+    }
+)
 def objects_route_put(args, id):
     return util.jsonify(objects.update(util.get_user(), id, args))
+
 
 @app.route("/objects/<id>/projects/<project_id>", methods=["PUT"])
 def copy_object_route(id, project_id):
@@ -355,8 +392,7 @@ def copy_object_route(id, project_id):
 
 @app.route("/objects/<id>/wif", methods=["GET"])
 def objects_get_wif(id):
-    if request.method == "GET":
-        return util.jsonify(objects.get_wif(util.get_user(required=False), id))
+    return util.jsonify(objects.get_wif(util.get_user(required=False), id))
 
 
 @app.route("/objects/<id>/pdf", methods=["GET"])
@@ -368,12 +404,16 @@ def objects_get_pdf(id):
 def object_comments_get(id):
     return util.jsonify(objects.get_comments(util.get_user(required=False), id))
 
+
 @app.route("/objects/<id>/comments", methods=["POST"])
-@use_args({
-    "content": fields.Str(required=True, validate=validate.Length(min=1)),
-})
+@use_args(
+    {
+        "content": fields.Str(required=True, validate=validate.Length(min=1)),
+    }
+)
 def object_comments_post(args, id):
     return util.jsonify(objects.create_comment(util.get_user(), id, args))
+
 
 @app.route("/objects/<id>/comments/<comment_id>", methods=["DELETE"])
 def object_comment(id, comment_id):
@@ -381,67 +421,100 @@ def object_comment(id, comment_id):
 
 
 # SNIPPETS
-@app.route("/snippets", methods=["POST", "GET"])
-def snippets_route():
-    if request.method == "POST":
-        return util.jsonify(snippets.create(util.get_user(), request.json))
-    if request.method == "GET":
-        return util.jsonify(snippets.list_for_user(util.get_user()))
+@app.route("/snippets", methods=["GET"])
+def snippets_route_get():
+    return util.jsonify(snippets.list_for_user(util.get_user()))
+
+
+@app.route("/snippets", methods=["POST"])
+@use_args(
+    {
+        "name": fields.Str(required=True, validate=validate.Length(min=3)),
+        "type": fields.Str(required=True, validate=validate.OneOf(["warp", "weft"])),
+        "threading": fields.List(fields.Dict(), allow_none=True),
+        "treadling": fields.List(fields.Dict(), allow_none=True),
+    }
+)
+def snippets_route_post(args):
+    return util.jsonify(snippets.create(util.get_user(), args))
 
 
 @app.route("/snippets/<id>", methods=["DELETE"])
 def snippet_route(id):
-    if request.method == "DELETE":
-        return util.jsonify(snippets.delete(util.get_user(), id))
+    return util.jsonify(snippets.delete(util.get_user(), id))
 
 
 # GROUPS
 
 
-@app.route("/groups", methods=["POST", "GET"])
-def groups_route():
-    if request.method == "GET":
-        return util.jsonify(groups.get(util.get_user(required=True)))
-    if request.method == "POST":
-        return util.jsonify(groups.create(util.get_user(required=True), request.json))
+@app.route("/groups", methods=["GET"])
+def groups_route_get():
+    return util.jsonify(groups.get(util.get_user(required=True)))
 
 
-@app.route("/groups/<id>", methods=["GET", "PUT", "DELETE"])
+@app.route("/groups", methods=["POST"])
+@use_args(
+    {
+        "name": fields.Str(required=True, validate=validate.Length(min=3)),
+        "description": fields.Str(),
+        "closed": fields.Bool(),
+    }
+)
+def groups_route_post(args):
+    return util.jsonify(groups.create(util.get_user(required=True), args))
+
+
+@app.route("/groups/<id>", methods=["GET", "DELETE"])
 def group_route(id):
     if request.method == "GET":
         return util.jsonify(groups.get_one(util.get_user(required=False), id))
-    if request.method == "PUT":
-        return util.jsonify(
-            groups.update(util.get_user(required=True), id, request.json)
-        )
     if request.method == "DELETE":
         return util.jsonify(groups.delete(util.get_user(required=True), id))
 
 
+@app.route("/groups/<id>", methods=["PUT"])
+@use_args(
+    {
+        "name": fields.Str(),
+        "description": fields.Str(),
+        "closed": fields.Bool(),
+    }
+)
+def group_route_put(args, id):
+    return util.jsonify(groups.update(util.get_user(required=True), id, args))
+
+
+@app.route("/groups/<id>/entries", methods=["GET"])
+def group_entries_route_get(id):
+    return util.jsonify(groups.get_entries(util.get_user(required=True), id))
+
+
 @app.route("/groups/<id>/entries", methods=["GET", "POST"])
-def group_entries_route(id):
-    if request.method == "GET":
-        return util.jsonify(groups.get_entries(util.get_user(required=True), id))
-    if request.method == "POST":
-        return util.jsonify(
-            groups.create_entry(util.get_user(required=True), id, request.json)
-        )
+@use_args(
+    {
+        "content": fields.Str(required=True, validate=validate.Length(min=1)),
+        "attachments": fields.List(fields.Dict()),
+    }
+)
+def group_entries_route_post(args, id):
+    return util.jsonify(groups.create_entry(util.get_user(required=True), id, args))
 
 
 @app.route("/groups/<id>/entries/<entry_id>", methods=["DELETE"])
 def group_entry_route(id, entry_id):
-    if request.method == "DELETE":
-        return util.jsonify(
-            groups.delete_entry(util.get_user(required=True), id, entry_id)
-        )
+    return util.jsonify(groups.delete_entry(util.get_user(required=True), id, entry_id))
 
 
 @app.route("/groups/<id>/entries/<entry_id>/replies", methods=["POST"])
-def group_entry_replies_route(id, entry_id):
+@use_args(
+    {
+        "content": fields.Str(required=True, validate=validate.Length(min=1)),
+        "attachments": fields.List(fields.Dict()),
+    }
+)
+def group_entry_replies_route(args, id, entry_id):
     return util.jsonify(
-        groups.create_entry_reply(
-            util.get_user(required=True), id, entry_id, request.json
-        )
+        groups.create_entry_reply(util.get_user(required=True), id, entry_id, args)
     )
 
 
@@ -454,8 +527,7 @@ def group_entry_reply_route(id, entry_id, reply_id):
 
 @app.route("/groups/<id>/members", methods=["GET"])
 def group_members_route(id):
-    if request.method == "GET":
-        return util.jsonify(groups.get_members(util.get_user(required=True), id))
+    return util.jsonify(groups.get_members(util.get_user(required=True), id))
 
 
 @app.route("/groups/<id>/members/<user_id>", methods=["PUT", "DELETE"])
@@ -472,22 +544,26 @@ def group_member_route(id, user_id):
 
 @app.route("/groups/<id>/projects", methods=["GET"])
 def group_projects_route(id):
-    if request.method == "GET":
-        return util.jsonify(groups.get_projects(util.get_user(required=True), id))
+    return util.jsonify(groups.get_projects(util.get_user(required=True), id))
 
 
-@app.route("/groups/<id>/invitations", methods=["POST", "GET"])
-def group_invites_route(id):
-    if request.method == "POST":
-        return util.jsonify(
-            invitations.create_group_invitation(
-                util.get_user(required=True), id, request.json
-            )
-        )
-    if request.method == "GET":
-        return util.jsonify(
-            invitations.get_group_invitations(util.get_user(required=True), id)
-        )
+@app.route("/groups/<id>/invitations", methods=["GET"])
+def group_invites_route_get(id):
+    return util.jsonify(
+        invitations.get_group_invitations(util.get_user(required=True), id)
+    )
+
+
+@app.route("/groups/<id>/invitations", methods=["POST"])
+@use_args(
+    {
+        "user": fields.Str(required=True),
+    }
+)
+def group_invites_route(args, id):
+    return util.jsonify(
+        invitations.create_group_invitation(util.get_user(required=True), id, args)
+    )
 
 
 @app.route("/groups/<id>/invitations/<invite_id>", methods=["DELETE"])
@@ -513,28 +589,50 @@ def group_requests_route(id):
 
 
 @app.route("/search", methods=["GET"])
-def search_all():
-    params = request.args
-    return util.jsonify(search.all(util.get_user(required=True), params))
+@use_args(
+    {
+        "query": fields.Str(required=True),
+    },
+    location="query",
+)
+def search_all(args):
+    return util.jsonify(search.all(util.get_user(required=True), args))
 
 
 @app.route("/search/users", methods=["GET"])
-def search_users():
-    params = request.args
-    return util.jsonify(search.users(util.get_user(required=True), params))
+@use_args(
+    {
+        "username": fields.Str(required=True),
+    },
+    location="query",
+)
+def search_users(args):
+    return util.jsonify(search.users(util.get_user(required=True), args))
 
 
 @app.route("/search/discover", methods=["GET"])
-def search_discover():
-    count = request.args.get("count", 3)
+@use_args(
+    {
+        "count": fields.Int(),
+    },
+    location="query",
+)
+def search_discover(args):
+    count = args.get("count", 3)
     if count:
         count = int(count)
     return util.jsonify(search.discover(util.get_user(required=False), count=count))
 
 
 @app.route("/search/explore", methods=["GET"])
-def search_explore():
-    page = request.args.get("page", 1)
+@use_args(
+    {
+        "page": fields.Int(),
+    },
+    location="query",
+)
+def search_explore(args):
+    page = args.get("page", 1)
     if page:
         page = int(page)
     return util.jsonify(search.explore(page=page))
@@ -573,8 +671,14 @@ def root_groups():
 
 
 @app.route("/.well-known/webfinger", methods=["GET"])
-def webfinger():
-    resource = request.args.get("resource")
+@use_args(
+    {
+        "resource": fields.Str(required=True),
+    },
+    location="query",
+)
+def webfinger(args):
+    resource = args.get("resource")
     return util.jsonify(activitypub.webfinger(resource))
 
 
@@ -587,10 +691,18 @@ def ap_user(username):
 
 
 @app.route("/u/<username>/outbox", methods=["GET"])
-def ap_user_outbox(username):
-    page = request.args.get("page")
-    min_id = request.args.get("min_id")
-    max_id = request.args.get("max_id")
+@use_args(
+    {
+        "page": fields.Int(),
+        "min_id": fields.Str(),
+        "max_id": fields.Str(),
+    },
+    location="query",
+)
+def ap_user_outbox(args, username):
+    page = args.get("page")
+    min_id = args.get("min_id")
+    max_id = args.get("max_id")
     resp_data = activitypub.outbox(username, page, min_id, max_id)
     resp = Response(json.dumps(resp_data))
     resp.headers["Content-Type"] = "application/activity+json"
