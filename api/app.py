@@ -5,7 +5,6 @@ from flask_limiter import Limiter
 from flask_cors import CORS
 import werkzeug
 import sentry_sdk
-from sentry_sdk.integrations.flask import FlaskIntegration
 from util import util
 from api import (
     accounts,
@@ -28,8 +27,8 @@ limiter = Limiter(app, default_limits=["20 per minute"])
 if os.environ.get("SENTRY_DSN"):
     sentry_sdk.init(
         dsn=os.environ["SENTRY_DSN"],
-        integrations=[FlaskIntegration()],
         traces_sample_rate=1.0,
+        profiles_sample_rate=0.1,
     )
 
 
