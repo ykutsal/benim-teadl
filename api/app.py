@@ -4,6 +4,8 @@ from flask import Flask, request, Response, jsonify
 from flask_limiter import Limiter
 from flask_cors import CORS
 import werkzeug
+from webargs import fields, validate
+from webargs.flaskparser import use_args
 import sentry_sdk
 from util import util
 from api import (
@@ -61,6 +63,30 @@ def handle_forbidden(e):
 def handle_not_found(e):
     return jsonify({"message": e.description}), 404
 
+@app.errorhandler(werkzeug.exceptions.UnprocessableEntity)
+def handle_unprocessable_entity(e):
+    validation_errors = e.data.get("messages")
+    message = ""
+
+    def build_message(message, d):
+        if not d:
+            return message
+        for key in d:
+            if isinstance(d[key], dict):
+                message += f"""{str(key)}: """
+                return build_message(message, d[key])
+            elif isinstance(d[key], list):
+                message += f"""{str(key)}: {',\n '.join(d[key])}\n"""
+        return message
+
+    if validation_errors:
+        message = build_message("", validation_errors.get("json"))
+    return jsonify(
+        {
+            "message": message,
+            "validations": validation_errors,
+        }
+    ), 422
 
 @app.route("/debug-sentry")
 def trigger_error():
@@ -68,25 +94,34 @@ def trigger_error():
 
 
 # ACCOUNTS
+
 @limiter.limit("5 per minute", key_func=util.limit_by_client, methods=["POST"])
 @app.route("/accounts/register", methods=["POST"])
-def register():
-    body = request.json
+@use_args({
+    "username": fields.Str(required=True, validate=validate.Length(min=3)),
+    "email": fields.Email(required=True),
+    "password": fields.Str(required=True, validate=validate.Length(min=8)),
+    "howFindUs": fields.Str(required=False),
+})
+def register(args):
     return util.jsonify(
         accounts.register(
-            body.get("username"),
-            body.get("email"),
-            body.get("password"),
-            body.get("howFindUs"),
+            args["username"],
+            args["email"],
+            args["password"],
+            args.get("howFindUs"),
         )
     )
 
 
 @limiter.limit("5 per minute", key_func=util.limit_by_client, methods=["POST"])
 @app.route("/accounts/login", methods=["POST"])
-def login():
-    body = request.json
-    return util.jsonify(accounts.login(body.get("email"), body.get("password")))
+@use_args({
+    "email": fields.Email(required=True),
+    "password": fields.Str(required=True),
+})
+def login(args):
+    return util.jsonify(accounts.login(args["email"], args["password"]))
 
 
 @app.route("/accounts/logout", methods=["POST"])
@@ -101,28 +136,39 @@ def delete_account():
 
 
 @app.route("/accounts/email", methods=["PUT"])
-def email_address():
-    body = request.json
-    return util.jsonify(accounts.update_email(util.get_user(), body))
+@use_args({
+    "email": fields.Email(required=True),
+})
+def email_address(args):
+    return util.jsonify(accounts.update_email(util.get_user(), args))
 
 
 @limiter.limit("5 per minute", key_func=util.limit_by_user, methods=["POST"])
 @app.route("/accounts/password", methods=["PUT"])
-def password():
-    body = request.json
-    return util.jsonify(accounts.update_password(util.get_user(required=False), body))
+@use_args({
+    "newPassword": fields.Str(required=True, validate=validate.Length(min=8)),
+    "currentPassword": fields.Str(),
+    "token": fields.Str(),
+})
+def password(args):
+    return util.jsonify(accounts.update_password(util.get_user(required=False), args))
 
 
 @limiter.limit("5 per minute", key_func=util.limit_by_client, methods=["POST"])
 @app.route("/accounts/password/reset", methods=["POST"])
-def reset_password():
-    body = request.json
-    return util.jsonify(accounts.reset_password(body))
+@use_args({
+    "email": fields.Email(required=True),
+})
+def reset_password(args):
+    return util.jsonify(accounts.reset_password(args))
 
 
 @app.route("/accounts/pushToken", methods=["PUT"])
-def set_push_token():
-    return util.jsonify(accounts.update_push_token(util.get_user(), request.json))
+@use_args({
+    "pushToken": fields.Str(required=True),
+})
+def set_push_token(args):
+    return util.jsonify(accounts.update_push_token(util.get_user(), args))
 
 
 # UPLOADS

@@ -20,6 +20,7 @@ blurhash-python = "^1.2.2"
 gunicorn = "^23.0.0"
 sentry-sdk = {extras = ["flask"], version = "^2.15.0"}
 pyOpenSSL = "^24.2.1"
+webargs = "^8.6.0"
 
 [tool.poetry.dev-dependencies]
 
