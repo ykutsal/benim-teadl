@@ -34,14 +34,13 @@ def get(user):
         invite["recipient"] = user["_id"]
         if invite["type"] in ["group", "groupJoinRequest"]:
             invite["group"] = db.groups.find_one({"_id": invite["typeId"]}, {"name": 1})
-        for u in inviters:
-            if u["_id"] == invite["user"]:
-                if "avatar" in u:
-                    u["avatarUrl"] = uploads.get_presigned_url(
-                        "users/{0}/{1}".format(u["_id"], u["avatar"])
-                    )
-                invite["invitedBy"] = u
-                break
+        inviter = next((u for u in inviters if u["_id"] == invite["user"]), None)
+        if inviter:
+            if "avatar" in inviter:
+                inviter["avatarUrl"] = uploads.get_presigned_url(
+                    "users/{0}/{1}".format(inviter["_id"], inviter["avatar"])
+                )
+            invite["invitedBy"] = inviter
     sent_invites = list(db.invitations.find({"user": user["_id"]}))
     recipients = list(
         db.users.find(
@@ -52,14 +51,15 @@ def get(user):
     for invite in sent_invites:
         if invite["type"] in ["group", "groupJoinRequest"]:
             invite["group"] = db.groups.find_one({"_id": invite["typeId"]}, {"name": 1})
-        for u in recipients:
-            if u["_id"] == invite.get("recipient"):
-                if "avatar" in u:
-                    u["avatarUrl"] = uploads.get_presigned_url(
-                        "users/{0}/{1}".format(u["_id"], u["avatar"])
-                    )
-                invite["invitedBy"] = u
-                break
+        recipient = next(
+            (u for u in recipients if u["_id"] == invite.get("recipient")), None
+        )
+        if recipient:
+            if "avatar" in recipient:
+                recipient["avatarUrl"] = uploads.get_presigned_url(
+                    "users/{0}/{1}".format(recipient["_id"], recipient["avatar"])
+                )
+            invite["invitedBy"] = recipient
     return {"invitations": invites, "sentInvitations": sent_invites}
 
 

@@ -73,9 +73,9 @@ function Home () {
                 <UserChip user={i.invitedBy} />
                 <div style={{ marginTop: 5 }} />
                 {i.type === 'group' &&
-                  <p>{i.invitedBy.username} has invited you to join the group <Link to={`/groups/${i.typeId}`}>{i.group && i.group.name}</Link>.</p>}
+                  <p>{i.invitedBy?.username} has invited you to join the group <Link to={`/groups/${i.typeId}`}>{i.group && i.group.name}</Link>.</p>}
                 {i.type === 'groupJoinRequest' &&
-                  <p>{i.invitedBy.username} is requesting to join the group <Link to={`/groups/${i.typeId}`}>{i.group?.name}</Link>.</p>}
+                  <p>{i.invitedBy?.username} is requesting to join the group <Link to={`/groups/${i.typeId}`}>{i.group?.name}</Link>.</p>}
               </Card.Content>
               <Card.Content>
                 <Button.Group fluid>
