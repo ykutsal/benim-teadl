@@ -81,7 +81,7 @@ function Draft () {
     setSaving(true)
     const newObject = Object.assign({}, object)
     newObject.pattern = pattern
-    api.objects.update(objectId, newObject, (o) => {
+    api.objects.update(objectId, { name: newObject.name, pattern: newObject.pattern }, (o) => {
       toast.success('Pattern saved')
       dispatch(actions.objects.receive(o))
       setUnsaved(false)

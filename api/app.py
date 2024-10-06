@@ -332,21 +332,25 @@ def project_by_path_put(args, username, project_path):
 # OBJECTS
 
 
-@app.route("/objects/<id>", methods=["GET", "DELETE", "PUT"])
+@app.route("/objects/<id>", methods=["GET", "DELETE"])
 def objects_route(id):
     if request.method == "GET":
         return util.jsonify(objects.get(util.get_user(required=False), id))
     if request.method == "DELETE":
         return util.jsonify({"_id": objects.delete(util.get_user(), id)})
-    if request.method == "PUT":
-        body = request.json
-        return util.jsonify(objects.update(util.get_user(), id, body))
 
+@app.route("/objects/<id>", methods=["PUT"])
+@use_args({
+    "name": fields.Str(),
+    "description": fields.Str(),
+    "pattern": fields.Dict(),
+})
+def objects_route_put(args, id):
+    return util.jsonify(objects.update(util.get_user(), id, args))
 
 @app.route("/objects/<id>/projects/<project_id>", methods=["PUT"])
 def copy_object_route(id, project_id):
-    if request.method == "PUT":
-        return util.jsonify(objects.copy_to_project(util.get_user(), id, project_id))
+    return util.jsonify(objects.copy_to_project(util.get_user(), id, project_id))
 
 
 @app.route("/objects/<id>/wif", methods=["GET"])
@@ -360,13 +364,16 @@ def objects_get_pdf(id):
     return util.jsonify(objects.get_pdf(util.get_user(required=False), id))
 
 
-@app.route("/objects/<id>/comments", methods=["GET", "POST"])
-def object_comments(id):
-    if request.method == "GET":
-        return util.jsonify(objects.get_comments(util.get_user(required=False), id))
-    if request.method == "POST":
-        return util.jsonify(objects.create_comment(util.get_user(), id, request.json))
+@app.route("/objects/<id>/comments", methods=["GET"])
+def object_comments_get(id):
+    return util.jsonify(objects.get_comments(util.get_user(required=False), id))
 
+@app.route("/objects/<id>/comments", methods=["POST"])
+@use_args({
+    "content": fields.Str(required=True, validate=validate.Length(min=1)),
+})
+def object_comments_post(args, id):
+    return util.jsonify(objects.create_comment(util.get_user(), id, args))
 
 @app.route("/objects/<id>/comments/<comment_id>", methods=["DELETE"])
 def object_comment(id, comment_id):
