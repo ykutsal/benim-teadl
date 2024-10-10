@@ -20,7 +20,7 @@ const StyledHero = styled.div`
   padding-top: 50px;
 `
 
-function MarketingHome ({ onRegisterClicked }) {
+function MarketingHome () {
   const dispatch = useDispatch()
   const { objects } = useSelector(state => {
     return { objects: state.objects.exploreObjects }
@@ -197,7 +197,7 @@ function MarketingHome ({ onRegisterClicked }) {
             <h2>Ready to get started?</h2>
             <p>See what it's all about. Signing-up only takes a few seconds, and we'd love to hear your feedback.</p>
             <Divider hidden />
-            <Button size='large' color='teal' fluid onClick={onRegisterClicked}>Join us</Button>
+            <Button size='large' color='teal' fluid onClick={() => dispatch(actions.auth.openRegister())}>Join us</Button>
           </Grid.Column>
         </Grid>
       </Container>
