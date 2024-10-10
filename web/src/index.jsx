@@ -9,6 +9,8 @@ import 'pell/dist/pell.min.css'
 
 import reducers from './reducers'
 
+import ErrorElement from './components/includes/ErrorElement'
+
 import App from './components/App'
 import Home from './components/main/Home'
 
@@ -69,6 +71,7 @@ const router = createBrowserRouter([
   {
     path: '/',
     element: <App />,
+    errorElement: <ErrorElement />,
     children: [
       { path: '', element: <MarketingHome /> },
       { path: 'root', element: <Root /> },
@@ -80,11 +83,12 @@ const router = createBrowserRouter([
       {
         path: 'settings',
         element: <Settings />,
+        errorElement: <ErrorElement />,
         children: [
-          { path: 'identity', element: <SettingsIdentity /> },
-          { path: 'notifications', element: <SettingsNotification /> },
-          { path: 'account', element: <SettingsAccount /> },
-          { path: '', element: <SettingsIdentity /> }
+          { path: 'identity', element: <SettingsIdentity />, errorElement: <ErrorElement /> },
+          { path: 'notifications', element: <SettingsNotification />, errorElement: <ErrorElement /> },
+          { path: 'account', element: <SettingsAccount />, errorElement: <ErrorElement /> },
+          { path: '', element: <SettingsIdentity />, errorElement: <ErrorElement /> }
         ]
       },
       { path: 'projects/new', element: <NewProject /> },
@@ -94,11 +98,11 @@ const router = createBrowserRouter([
         path: 'groups/:id',
         element: <Group />,
         children: [
-          { path: 'feed', element: <GroupFeed /> },
-          { path: 'members', element: <GroupMembers /> },
-          { path: 'projects', element: <GroupProjects /> },
-          { path: 'settings', element: <GroupSettings /> },
-          { path: '', element: <GroupFeed /> }
+          { path: 'feed', element: <GroupFeed />, errorElement: <ErrorElement /> },
+          { path: 'members', element: <GroupMembers />, errorElement: <ErrorElement /> },
+          { path: 'projects', element: <GroupProjects />, errorElement: <ErrorElement /> },
+          { path: 'settings', element: <GroupSettings />, errorElement: <ErrorElement /> },
+          { path: '', element: <GroupFeed />, errorElement: <ErrorElement /> }
         ]
       },
       {
@@ -113,10 +117,10 @@ const router = createBrowserRouter([
         path: ':username/:projectPath',
         element: <Project />,
         children: [
-          { path: 'settings', element: <ProjectSettings /> },
-          { path: ':objectId/edit', element: <ObjectDraft /> },
-          { path: ':objectId', element: <ProjectObjects /> },
-          { path: '', element: <ObjectList /> }
+          { path: 'settings', element: <ProjectSettings />, errorElement: <ErrorElement /> },
+          { path: ':objectId/edit', element: <ObjectDraft />, errorElement: <ErrorElement /> },
+          { path: ':objectId', element: <ProjectObjects />, errorElement: <ErrorElement /> },
+          { path: '', element: <ObjectList />, errorElement: <ErrorElement /> }
         ]
       },
       {
