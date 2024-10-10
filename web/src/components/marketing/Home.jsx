@@ -2,9 +2,10 @@ import React from 'react'
 import { Helmet } from 'react-helmet'
 import { Divider, Grid, Button, Container, Card } from 'semantic-ui-react'
 import { Link } from 'react-router-dom'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import styled from 'styled-components'
 import utils from '../../utils/utils.js'
+import actions from '../../actions'
 
 import PatternCard from '../includes/PatternCard'
 import PatternLoader from '../includes/PatternLoader'
@@ -20,6 +21,7 @@ const StyledHero = styled.div`
 `
 
 function MarketingHome ({ onRegisterClicked }) {
+  const dispatch = useDispatch()
   const { objects } = useSelector(state => {
     return { objects: state.objects.exploreObjects }
   })
@@ -38,7 +40,7 @@ function MarketingHome ({ onRegisterClicked }) {
 
               <h2 style={{ marginBottom: 0 }}>Get started today</h2>
               <p>It takes less than 30 seconds to sign-up.</p>
-              <Button size='large' color='teal' onClick={onRegisterClicked} style={{ marginBottom: '20px' }}>Create your free account</Button>
+              <Button size='large' color='teal' onClick={() => dispatch(actions.auth.openRegister())} style={{ marginBottom: '20px' }}>Create your free account</Button>
               <div style={{
                 borderRadius: 4, boxShadow: 'inset 0px 0px 5px rgba(0,0,0,0.1)', backgroundColor: 'rgba(250,250,250,0.1)', padding: 10
               }}
