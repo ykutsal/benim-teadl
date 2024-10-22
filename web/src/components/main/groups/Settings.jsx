@@ -6,6 +6,7 @@ import { toast } from 'react-toastify'
 import utils from '../../../utils/utils.js'
 import actions from '../../../actions'
 import api from '../../../api'
+import FileChooser from '../../includes/FileChooser'
 
 const PERMISSIONS = [
   { name: 'viewMembers', label: 'Allow members to view other members' },
@@ -37,6 +38,7 @@ function Settings () {
       dispatch(actions.groups.request(false))
     })
   }
+
   const savePermission = (permissionName, enabled) => {
     const permissions = group.memberPermissions || []
     const index = permissions.indexOf(permissionName)
@@ -51,6 +53,7 @@ function Settings () {
       toast.error(err.message)
     })
   }
+
   const deleteGroup = () => {
     utils.confirm('Really delete this group?', 'You\'ll lose all entries in the group feed and anything else you\'ve added to it.').then(() => {
       api.groups.delete(group._id, () => {
@@ -59,6 +62,16 @@ function Settings () {
         navigate('/')
       }, err => toast.error(err.message))
     }, () => {})
+  }
+
+  const updatePicture = (image) => {
+    api.groups.update(group._id, { image }, g => {
+      if (!image) { // Needed to ensure the avatar is immediately unset
+        g.image = null
+        g.imageUrl = null
+      }
+      dispatch(actions.groups.updateGroup(group._id, { image: g.image, imageUrl: g.imageUrl }))
+    })
   }
 
   return (
@@ -76,6 +89,25 @@ function Settings () {
           <Divider hidden />
           <Form.Button loading={loading} color='teal' icon='check' content='Save changes' onClick={saveGroup} />
         </Form>
+
+        <Header>Group picture</Header>
+        <p>Upload a picture to represent your group. This will be shown on the group page and may be viewable to both members and non-members.</p>
+        {group.imageUrl &&
+          <div style={{ marginBottom: 10 }}>
+            <img src={group.imageUrl} alt='Group' style={{ maxWidth: 200, borderRadius: 5 }} />
+          </div>
+        }
+
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          {group.imageUrl &&
+            <Button basic color='gray' icon='times' content='Remove image' onClick={() => updatePicture(null)} />
+          }
+          <FileChooser
+            forType='group' forObject={group}
+            trigger={<Button basic color='yellow' icon='image' content='Choose an image' />}
+            accept='image/*' onComplete={f => updatePicture(f.storedName)}
+          />
+        </div>
       </Segment>
 
       <Segment color='blue'>

@@ -478,6 +478,8 @@ def group_route(id):
         "name": fields.Str(),
         "description": fields.Str(),
         "closed": fields.Bool(),
+        "memberPermissions": fields.List(fields.Str()),
+        "image": fields.Str(allow_none=True),
     }
 )
 def group_route_put(args, id):

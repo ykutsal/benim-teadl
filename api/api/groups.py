@@ -24,6 +24,7 @@ def create(user, data):
         "name": data["name"],
         "description": data.get("description", ""),
         "closed": data.get("closed", False),
+        "memberPermissions": ["viewMembers", "viewNoticeboard", "postNoticeboard", "viewProjects", "postProjects"],
     }
     result = db.groups.insert_one(group)
     group["_id"] = result.inserted_id
@@ -43,6 +44,10 @@ def get_one(user, id):
     group = db.groups.find_one({"_id": id})
     if not group:
         raise util.errors.NotFound("Group not found")
+    if group.get("image"):
+        group["imageUrl"] = uploads.get_presigned_url(
+            "groups/{0}/{1}".format(id, group["image"])
+        )
     group["adminUsers"] = list(
         db.users.find(
             {"_id": {"$in": group.get("admins", [])}}, {"username": 1, "avatar": 1}
@@ -64,7 +69,7 @@ def update(user, id, update):
         raise util.errors.NotFound("Group not found")
     if user["_id"] not in group.get("admins", []):
         raise util.errors.Forbidden("You're not a group admin")
-    allowed_keys = ["name", "description", "closed"]
+    allowed_keys = ["name", "description", "closed", "memberPermissions", "image"]
     updater = util.build_updater(update, allowed_keys)
     if updater:
         db.groups.update_one({"_id": id}, updater)
