@@ -14,6 +14,7 @@ import UserSearch from '../../includes/UserSearch'
 
 function Members () {
   const [invitations, setInvitations] = useState([])
+  const [search, setSearch] = useState('')
   const joinLinkRef = useRef(null)
   const { id } = useParams()
   const dispatch = useDispatch()
@@ -81,6 +82,9 @@ function Members () {
       err => toast.error(err.message))
   }
 
+  const memberList = search ? members.filter(m => m?.username?.toLowerCase().includes(search.trim().toLowerCase())) : members
+  const invitationList = search ? invitations.filter(i => i?.recipientUser?.username?.toLowerCase().includes(search.trim().toLowerCase())) : invitations
+
   return (
     <div>
       {loading && (!members || !members.length) && <Loader active inline='centered' />}
@@ -126,9 +130,11 @@ function Members () {
           </Table>
         </Segment>}
 
+      <Input style={{ marginBottom:20 }} placeholder="Search by username..." value={search} onChange={e => setSearch(e.target.value)} />
+
       <Card.Group itemsPerRow={3} doubling stackable>
-        {invitations && invitations.map(i =>
-          <Card key={i._id}>
+        {invitationList?.map(i =>
+          <Card key={i._id} style={{ opacity: 0.6 }}>
             <Card.Content>
               <UserChip user={i.recipientUser} />
             </Card.Content>
@@ -145,7 +151,7 @@ function Members () {
             </Card.Content>
           </Card>
         )}
-        {members && members.map(m =>
+        {memberList?.map(m =>
           <Card key={m._id}>
             <Card.Content>
               <UserChip user={m} />

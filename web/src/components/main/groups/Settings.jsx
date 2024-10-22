@@ -1,11 +1,19 @@
 import React from 'react'
-import { Header, Button, Divider, Segment, Form } from 'semantic-ui-react'
+import { Header, Button, Divider, Segment, Form, Checkbox } from 'semantic-ui-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { toast } from 'react-toastify'
 import utils from '../../../utils/utils.js'
 import actions from '../../../actions'
 import api from '../../../api'
+
+const PERMISSIONS = [
+  { name: 'viewMembers', label: 'Allow members to view other members' },
+  { name: 'viewNoticeboard', label: 'Allow members to view the noticeboard' },
+  { name: 'postNoticeboard', label: 'Allow members to post to the noticeboard' },
+  { name: 'viewProjects', label: 'Allow members to view projects linked to the group' },
+  { name: 'postProjects', label: 'Allow members to link projects to the group' }
+]
 
 function Settings () {
   const navigate = useNavigate()
@@ -29,6 +37,20 @@ function Settings () {
       dispatch(actions.groups.request(false))
     })
   }
+  const savePermission = (permissionName, enabled) => {
+    const permissions = group.memberPermissions || []
+    const index = permissions.indexOf(permissionName)
+    if (enabled && index === -1) {
+      permissions.push(permissionName)
+    } else if (!enabled && index !== -1) {
+      permissions.splice(index, 1)
+    }
+    api.groups.update(group._id, { memberPermissions: permissions }, g => {
+      dispatch(actions.groups.updateGroup(group._id, { memberPermissions: g.memberPermissions }))
+    }, err => {
+      toast.error(err.message)
+    })
+  }
   const deleteGroup = () => {
     utils.confirm('Really delete this group?', 'You\'ll lose all entries in the group feed and anything else you\'ve added to it.').then(() => {
       api.groups.delete(group._id, () => {
@@ -48,12 +70,23 @@ function Settings () {
           <Form.TextArea label='Group description' value={group.description} onChange={e => dispatch(actions.groups.updateGroup(group._id, { description: e.target.value }))} />
           <Form.Checkbox toggle checked={group.closed} label='Closed group' onChange={(e, c) => dispatch(actions.groups.updateGroup(group._id, { closed: c.checked }))} />
           <div style={{ marginLeft: 63, color: 'rgb(150,150,150)' }}>
-            <p>Closed groups are more restrictive and new members must be invited or approved to join. Members can join non-closed groups without being invited.</p>
+            <p>In a closed group, new members must be invited or approved to join.</p>
           </div>
 
           <Divider hidden />
           <Form.Button loading={loading} color='teal' icon='check' content='Save changes' onClick={saveGroup} />
         </Form>
+      </Segment>
+
+      <Segment color='blue'>
+        <Header>Permissions</Header>
+        <p>Group admins can always perform all group actions.</p>
+
+        {PERMISSIONS.map(p => (
+          <div key={p.name} style={{ marginBottom: 10 }}>
+            <Checkbox toggle label={p.label} onChange={(e, c) => savePermission(p.name, c.checked)} checked={group.memberPermissions?.includes(p.name)} />
+          </div>
+        ))}
       </Segment>
 
       <Segment color='red'>
