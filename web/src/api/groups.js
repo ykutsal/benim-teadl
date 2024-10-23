@@ -63,5 +63,5 @@ export const groups = {
   },
   deleteAdmin (id, userId, success, fail) {
     api.authenticatedRequest('DELETE', `/groups/${id}/admins/${userId}`, null, success, fail)
-  },
+  }
 }

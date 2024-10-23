@@ -2,6 +2,7 @@ import React, { useEffect } from 'react'
 import { Loader, Button, Segment } from 'semantic-ui-react'
 import { useSelector, useDispatch } from 'react-redux'
 import { useParams } from 'react-router-dom'
+import { toast } from 'react-toastify'
 import utils from '../../../utils/utils.js'
 import actions from '../../../actions'
 import api from '../../../api'
@@ -44,7 +45,7 @@ function Feed () {
     <div>
       {utils.hasGroupPermission(user, group, 'viewNoticeboard') &&
         <>
-          <div style={{ display: 'flex', justifyContent: 'end', marginBottom: 10 }}> 
+          <div style={{ display: 'flex', justifyContent: 'end', marginBottom: 10 }}>
             {utils.hasEmailSubscription(user, `groupFeed-${group._id}`)
               ? <Button color='blue' basic size='tiny' icon='check' content='Subscribed to email updates' onClick={e => toggleEmailSub(`groupFeed-${group._id}`, false)} />
               : <Button color='blue' size='tiny' icon='rss' content='Subscribe to updates' onClick={e => toggleEmailSub(`groupFeed-${group._id}`, true)} />}
@@ -62,14 +63,14 @@ function Feed () {
               <Loader inline='centered' active />
               <p style={{ marginTop: 20 }}><strong>Loading the notice board. Hold tight...</strong></p>
             </div>}
-        
+
           {!loadingEntries && !mainEntries?.length &&
             <Segment placeholder textAlign='center'>
               <img src={MessagesImage} alt='Messages' style={{ display: 'block', margin: '0px auto', maxWidth: 300 }} />
               <h2>No posts yet</h2>
               <p>Be the first here by writing a new post.</p>
             </Segment>}
-        
+
           {mainEntries?.map(e =>
             <FeedMessage key={e._id} user={user} forType='group' group={group} post={e} replies={entries.filter(r => r.inReplyTo === e._id)} onDeleted={id => dispatch(actions.groups.deleteEntry(id))} onReplyPosted={e => dispatch(actions.groups.receiveEntry(e))} />
           )}

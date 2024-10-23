@@ -12,7 +12,7 @@ const PERMISSIONS = [
   { name: 'viewMembers', label: 'Allow members to view other members' },
   { name: 'viewNoticeboard', label: 'Allow members to view the noticeboard' },
   { name: 'postNoticeboard', label: 'Allow members to post to the noticeboard' },
-  { name: 'viewProjects', label: 'Allow members to view projects linked to the group' },
+  { name: 'viewProjects', label: 'Allow members to view projects linked to the group' }
 ]
 
 function Settings () {
@@ -94,13 +94,11 @@ function Settings () {
         {group.imageUrl &&
           <div style={{ marginBottom: 10 }}>
             <img src={group.imageUrl} alt='Group' style={{ maxWidth: 200, borderRadius: 5 }} />
-          </div>
-        }
+          </div>}
 
         <div style={{ display: 'flex', alignItems: 'center' }}>
           {group.imageUrl &&
-            <Button basic color='gray' icon='times' content='Remove image' onClick={() => updatePicture(null)} />
-          }
+            <Button basic color='gray' icon='times' content='Remove image' onClick={() => updatePicture(null)} />}
           <FileChooser
             forType='group' forObject={group}
             trigger={<Button basic color='yellow' icon='image' content='Choose an image' />}

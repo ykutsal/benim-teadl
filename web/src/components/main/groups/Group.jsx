@@ -117,16 +117,16 @@ function Group () {
                       {utils.hasGroupPermission(user, group, 'viewProjects') &&
                         <Menu.Item active={utils.activePath('projects')} as={Link} to={`/groups/${group._id}/projects`} icon='book' content='Projects' />}
                       {utils.isGroupAdmin(user, group) &&
-                          <Menu.Item active={utils.activePath('settings')} as={Link} to={`/groups/${group._id}/settings`} icon='settings' content='Settings' />}
+                        <Menu.Item active={utils.activePath('settings')} as={Link} to={`/groups/${group._id}/settings`} icon='settings' content='Settings' />}
                     </>}
                 </Menu>}
-                
+
               <Card fluid color='yellow'>
                 <Card.Content>
                   <h3>Admins</h3>
                   <div style={{ flexWrap: 'wrap', display: 'flex' }}>
                     {group?.adminUsers?.map(a =>
-                      <div style={{ marginRight: 8, marginBottom: 4 }}><UserChip user={a} key={a._id} /></div>
+                      <div style={{ marginRight: 8, marginBottom: 4 }} key={a._id}><UserChip user={a} /></div>
                     )}
                   </div>
                 </Card.Content>

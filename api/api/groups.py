@@ -9,12 +9,13 @@ from api import uploads
 APP_NAME = os.environ.get("APP_NAME")
 APP_URL = os.environ.get("APP_URL")
 
-def has_group_permission(user, group, permission = None):
+
+def has_group_permission(user, group, permission=None):
     if not user or not group:
         return False
     if user["_id"] in group.get("admins", []):
         return True
-    if group['_id'] not in user.get("groups", []):
+    if group["_id"] not in user.get("groups", []):
         return False
     if permission:
         return permission in group.get("memberPermissions", [])
@@ -35,7 +36,13 @@ def create(user, data):
         "name": data["name"],
         "description": data.get("description", ""),
         "closed": data.get("closed", False),
-        "memberPermissions": ["viewMembers", "viewNoticeboard", "postNoticeboard", "viewProjects", "postProjects"],
+        "memberPermissions": [
+            "viewMembers",
+            "viewNoticeboard",
+            "postNoticeboard",
+            "viewProjects",
+            "postProjects",
+        ],
     }
     result = db.groups.insert_one(group)
     group["_id"] = result.inserted_id
@@ -408,6 +415,7 @@ def delete_member(user, id, user_id):
     db.groups.update_one({"_id": id}, {"$pull": {"admins": user_id}})
     return {"deletedMember": user_id}
 
+
 def create_admin(user, id, user_id):
     id = ObjectId(id)
     user_id = ObjectId(user_id)
@@ -421,6 +429,7 @@ def create_admin(user, id, user_id):
         raise util.errors.Forbidden("This user is already an admin")
     db.groups.update_one({"_id": id}, {"$addToSet": {"admins": user_id}})
     return {"createdAdmin": user_id}
+
 
 def delete_admin(user, id, user_id):
     id = ObjectId(id)
@@ -440,6 +449,7 @@ def delete_admin(user, id, user_id):
     db.groups.update_one({"_id": id}, {"$pull": {"admins": user_id}})
     return {"deletedAdmin": user_id}
 
+
 def get_projects(user, id):
     db = database.get_db()
     id = ObjectId(id)
@@ -449,7 +459,9 @@ def get_projects(user, id):
     if id not in user.get("groups", []):
         raise util.errors.Forbidden("You need to be a member to see the project list")
     if not has_group_permission(user, group, "viewProjects"):
-        raise util.errors.Forbidden("You don't have permission to view the project list")
+        raise util.errors.Forbidden(
+            "You don't have permission to view the project list"
+        )
     projects = list(
         db.projects.find(
             {"groupVisibility": id},
