@@ -1,4 +1,5 @@
 import datetime
+import re
 from bson.objectid import ObjectId
 from util import database, util
 from api import uploads
@@ -99,6 +100,10 @@ def update(user, username, data):
     if "username" in data:
         if not data.get("username") or len(data["username"]) < 3:
             raise util.errors.BadRequest("New username is not valid")
+        if not re.match("^[a-z0-9_]+$", data["username"]):
+            raise util.errors.BadRequest(
+                "Usernames can only contain letters, numbers, and underscores"
+            )
         if db.users.count_documents({"username": data["username"].lower()}):
             raise util.errors.BadRequest("A user with this username already exists")
         data["username"] = data["username"].lower()
