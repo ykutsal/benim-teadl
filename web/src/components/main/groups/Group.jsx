@@ -44,9 +44,6 @@ function Group () {
       }, err => toast.error(err.message))
     }, () => {})
   }
-  const toggleEmailSub = (key, enable) => {
-    if (enable) { api.users.createEmailSubscription(user.username, key, ({ subscriptions }) => dispatch(actions.users.updateSubscriptions(user._id, subscriptions)), err => toast.error(err.message)) } else { api.users.deleteEmailSubscription(user.username, key, ({ subscriptions }) => dispatch(actions.users.updateSubscriptions(user._id, subscriptions)), err => toast.error(err.message)) }
-  }
 
   const requestToJoin = () => {
     api.groups.createJoinRequest(group._id, invitation => {
@@ -95,47 +92,46 @@ function Group () {
                   <Card.Content>{group.description}</Card.Content>}
                 {group.closed &&
                   <Card.Content>
+                    {utils.isInGroup(user, group._id) &&
+                      <div>
+                        <Button color='yellow' basic size='tiny' fluid icon='check' content='Member' onClick={leave} style={{ marginBottom: 5 }} />
+                      </div>}
+                    {!utils.isInGroup(user, group._id) &&
+                      (group.closed
+                        ? <Button disabled={myRequests?.length > 0} color='yellow' size='tiny' fluid icon='user plus' content='Request to join' onClick={requestToJoin} />
+                        : <Button color='yellow' size='tiny' fluid icon='user plus' content='Join group' onClick={join} />
+                      )}
                     <Card.Meta>
-                      <h4 style={{ marginBottom: 2 }}><Icon name='user secret' /> This is a closed group</h4>
-                      <p>Members can only join if they are approved or invited by an admin.</p>
                       {requests?.length > 0 && utils.isGroupAdmin(user, group) &&
                         <Button as={Link} to={`/groups/${group._id}/members`} size='tiny' fluid color='teal' icon='user plus' content='Manage join requests' />}
                       {utils.isGroupAdmin(user, group) && !utils.hasSubscription(user, 'groups.joinRequested') &&
                         <Button as={Link} to='/settings/notifications' icon='envelope' size='tiny' fluid basic content='Email me join requests' />}
                     </Card.Meta>
                   </Card.Content>}
-                <Card.Content>
-                  <h3>Admins</h3>
-                  {group.adminUsers && group.adminUsers.map(a =>
-                    <UserChip user={a} key={a._id} />
-                  )}
-                </Card.Content>
-                <Card.Content extra>
-                  {utils.isInGroup(user, group._id) &&
-                    <div>
-                      <Button color='yellow' basic size='tiny' fluid icon='check' content='Member' onClick={leave} style={{ marginBottom: 5 }} />
-                      {utils.hasEmailSubscription(user, `groupFeed-${group._id}`)
-                        ? <Button color='blue' basic size='tiny' fluid icon='rss' content='Subscribed' onClick={e => toggleEmailSub(`groupFeed-${group._id}`, false)} data-tooltip="We'll send you emails when people post in this group" />
-                        : <Button color='blue' size='tiny' fluid icon='rss' content='Subscribe to updates' onClick={e => toggleEmailSub(`groupFeed-${group._id}`, true)} />}
-                    </div>}
-                  {!utils.isInGroup(user, group._id) &&
-                    (group.closed
-                      ? <Button disabled={myRequests?.length > 0} color='yellow' size='tiny' fluid icon='user plus' content='Request to join' onClick={requestToJoin} />
-                      : <Button color='yellow' size='tiny' fluid icon='user plus' content='Join group' onClick={join} />
-                    )}
-                </Card.Content>
               </Card>
 
               {utils.isInGroup(user, group._id) &&
                 <Menu fluid vertical>
                   <Menu.Item active={utils.activePath('^/groups/[a-zA-Z0-9]+$')} as={Link} to={`/groups/${group._id}`} icon='chat' content='Notice Board' />
                   {utils.isInGroup(user, group._id) &&
-                    <Menu.Item active={utils.activePath('members')} as={Link} to={`/groups/${group._id}/members`} icon='user' content='Members' label='3' />}
-                  {utils.isInGroup(user, group._id) &&
-                    <Menu.Item active={utils.activePath('projects')} as={Link} to={`/groups/${group._id}/projects`} icon='book' content='Projects' />}
-                  {utils.isGroupAdmin(user, group) &&
-                    <Menu.Item active={utils.activePath('settings')} as={Link} to={`/groups/${group._id}/settings`} icon='settings' content='Settings' />}
+                    <>
+                      {utils.hasGroupPermission(user, group, 'viewMembers') &&
+                        <Menu.Item active={utils.activePath('members')} as={Link} to={`/groups/${group._id}/members`} icon='user' content='Members' />}
+                      {utils.hasGroupPermission(user, group, 'viewProjects') &&
+                        <Menu.Item active={utils.activePath('projects')} as={Link} to={`/groups/${group._id}/projects`} icon='book' content='Projects' />}
+                      {utils.isGroupAdmin(user, group) &&
+                          <Menu.Item active={utils.activePath('settings')} as={Link} to={`/groups/${group._id}/settings`} icon='settings' content='Settings' />}
+                    </>}
                 </Menu>}
+                
+              <Card fluid color='yellow'>
+                <Card.Content>
+                  <h3>Admins</h3>
+                  {group.adminUsers && group.adminUsers.map(a =>
+                    <UserChip user={a} key={a._id} />
+                  )}
+                </Card.Content>
+              </Card>
 
               <HelpLink link='/docs/groups#a-tour-around-your-new-group' />
 

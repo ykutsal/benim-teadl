@@ -35,6 +35,9 @@ const utils = {
   isGroupAdmin (user, group) {
     return group?.admins?.indexOf(user?._id) > -1 || user?.roles?.indexOf('root') > -1
   },
+  hasGroupPermission (user, group, permission) {
+    return utils.isInGroup(user, group._id) && (utils.isGroupAdmin(user, group) || group?.memberPermissions?.indexOf(permission) > -1)
+  },
   ensureHttp (s) {
     if (s && s.toLowerCase().indexOf('http') === -1) return `http://${s}`
     return s

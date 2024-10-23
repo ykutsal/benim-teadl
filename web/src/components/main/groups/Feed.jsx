@@ -34,26 +34,42 @@ function Feed () {
     })
   }, [dispatch, id, myGroups.length])
 
+  const toggleEmailSub = (key, enable) => {
+    if (enable) { api.users.createEmailSubscription(user.username, key, ({ subscriptions }) => dispatch(actions.users.updateSubscriptions(user._id, subscriptions)), err => toast.error(err.message)) } else { api.users.deleteEmailSubscription(user.username, key, ({ subscriptions }) => dispatch(actions.users.updateSubscriptions(user._id, subscriptions)), err => toast.error(err.message)) }
+  }
+
   const mainEntries = entries && entries.filter(e => !e.inReplyTo)
 
   return (
     <div>
-      {utils.isInGroup(user, group._id) &&
+      {utils.hasGroupPermission(user, group, 'viewNoticeboard') &&
         <>
-          {replyingTo
-            ? <Button style={{ marginBottom: 20 }} color='teal' content='Write a new post' onClick={() => dispatch(actions.posts.updateReplyingTo(null))} />
-            : <NewFeedMessage user={user} group={group} forType='group' onPosted={e => dispatch(actions.groups.receiveEntry(e))} />}
+          <div style={{ display: 'flex', justifyContent: 'end', marginBottom: 10 }}> 
+            {utils.hasEmailSubscription(user, `groupFeed-${group._id}`)
+              ? <Button color='blue' basic size='tiny' icon='check' content='Subscribed to email updates' onClick={e => toggleEmailSub(`groupFeed-${group._id}`, false)} />
+              : <Button color='blue' size='tiny' icon='rss' content='Subscribe to updates' onClick={e => toggleEmailSub(`groupFeed-${group._id}`, true)} />}
+          </div>
+
+          {utils.hasGroupPermission(user, group, 'postNoticeboard') &&
+            <>
+              {replyingTo
+                ? <Button style={{ marginBottom: 20 }} color='teal' content='Write a new post' onClick={() => dispatch(actions.posts.updateReplyingTo(null))} />
+                : <NewFeedMessage user={user} group={group} forType='group' onPosted={e => dispatch(actions.groups.receiveEntry(e))} />}
+            </>}
+
           {loadingEntries && !mainEntries?.length &&
             <div style={{ textAlign: 'center' }}>
               <Loader inline='centered' active />
               <p style={{ marginTop: 20 }}><strong>Loading the notice board. Hold tight...</strong></p>
             </div>}
+        
           {!loadingEntries && !mainEntries?.length &&
             <Segment placeholder textAlign='center'>
               <img src={MessagesImage} alt='Messages' style={{ display: 'block', margin: '0px auto', maxWidth: 300 }} />
               <h2>No posts yet</h2>
               <p>Be the first here by writing a new post.</p>
             </Segment>}
+        
           {mainEntries?.map(e =>
             <FeedMessage key={e._id} user={user} forType='group' group={group} post={e} replies={entries.filter(r => r.inReplyTo === e._id)} onDeleted={id => dispatch(actions.groups.deleteEntry(id))} onReplyPosted={e => dispatch(actions.groups.receiveEntry(e))} />
           )}

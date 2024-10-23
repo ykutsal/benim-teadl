@@ -84,7 +84,7 @@ const FeedMessage = connect(
             </div>}
           {!post.inReplyTo &&
             <div style={{ padding: 10 }}>
-              {replyingTo !== post._id && !post.inReplyTo && onReplyPosted &&
+              {utils.hasGroupPermission(user, group, 'postNoticeboard') && replyingTo !== post._id && !post.inReplyTo && onReplyPosted &&
                 <Button size='mini' basic primary icon='reply' content='Write a reply' onClick={() => updateReplyingTo(post._id)} />}
               {post.user === user?._id && !utils.hasSubscription(user, 'messages.replied') && onReplyPosted &&
                 <Button size='mini' basic icon='envelope' content='Get notified if someone replies' as={Link} to='/settings/notifications' />}

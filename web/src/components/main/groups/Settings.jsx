@@ -13,7 +13,6 @@ const PERMISSIONS = [
   { name: 'viewNoticeboard', label: 'Allow members to view the noticeboard' },
   { name: 'postNoticeboard', label: 'Allow members to post to the noticeboard' },
   { name: 'viewProjects', label: 'Allow members to view projects linked to the group' },
-  { name: 'postProjects', label: 'Allow members to link projects to the group' }
 ]
 
 function Settings () {

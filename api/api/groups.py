@@ -9,6 +9,17 @@ from api import uploads
 APP_NAME = os.environ.get("APP_NAME")
 APP_URL = os.environ.get("APP_URL")
 
+def has_group_permission(user, group, permission = None):
+    if not user or not group:
+        return False
+    if user["_id"] in group.get("admins", []):
+        return True
+    if group['_id'] not in user.get("groups", []):
+        return False
+    if permission:
+        return permission in group.get("memberPermissions", [])
+    return False
+
 
 def create(user, data):
     if not data:
@@ -95,11 +106,13 @@ def create_entry(user, id, data):
         raise util.errors.BadRequest("Invalid request")
     db = database.get_db()
     id = ObjectId(id)
-    group = db.groups.find_one({"_id": id}, {"admins": 1, "name": 1})
+    group = db.groups.find_one({"_id": id})
     if not group:
         raise util.errors.NotFound("Group not found")
     if group["_id"] not in user.get("groups", []):
         raise util.errors.Forbidden("You must be a member to write in the feed")
+    if not has_group_permission(user, group, "postNoticeboard"):
+        raise util.errors.Forbidden("You don't have permission to post in the feed")
     entry = {
         "createdAt": datetime.datetime.now(),
         "group": id,
@@ -163,11 +176,13 @@ def create_entry(user, id, data):
 def get_entries(user, id):
     db = database.get_db()
     id = ObjectId(id)
-    group = db.groups.find_one({"_id": id}, {"admins": 1})
+    group = db.groups.find_one({"_id": id})
     if not group:
         raise util.errors.NotFound("Group not found")
     if id not in user.get("groups", []):
         raise util.errors.BadRequest("You're not a member of this group")
+    if not has_group_permission(user, group, "viewNoticeboard"):
+        raise util.errors.Forbidden("You don't have permission to view the feed")
     entries = list(
         db.groupEntries.find({"group": id}).sort("createdAt", pymongo.DESCENDING)
     )
@@ -216,7 +231,7 @@ def create_entry_reply(user, id, entry_id, data):
     db = database.get_db()
     id = ObjectId(id)
     entry_id = ObjectId(entry_id)
-    group = db.groups.find_one({"_id": id}, {"admins": 1, "name": 1})
+    group = db.groups.find_one({"_id": id})
     if not group:
         raise util.errors.NotFound("Group not found")
     entry = db.groupEntries.find_one({"_id": entry_id})
@@ -224,6 +239,8 @@ def create_entry_reply(user, id, entry_id, data):
         raise util.errors.NotFound("Entry to reply to not found")
     if group["_id"] not in user.get("groups", []):
         raise util.errors.Forbidden("You must be a member to write in the feed")
+    if not has_group_permission(user, group, "postNoticeboard"):
+        raise util.errors.Forbidden("You don't have permission to post in the feed")
     reply = {
         "createdAt": datetime.datetime.now(),
         "group": id,
@@ -351,11 +368,13 @@ def create_member(user, id, user_id, invited=False):
 def get_members(user, id):
     db = database.get_db()
     id = ObjectId(id)
-    group = db.groups.find_one({"_id": id}, {"admins": 1})
+    group = db.groups.find_one({"_id": id})
     if not group:
         raise util.errors.NotFound("Group not found")
     if id not in user.get("groups", []) and "root" not in user.get("roles", []):
         raise util.errors.Forbidden("You need to be a member to see the member list")
+    if not has_group_permission(user, group, "viewMembers"):
+        raise util.errors.Forbidden("You don't have permission to view the member list")
     members = list(
         db.users.find(
             {"groups": id}, {"username": 1, "avatar": 1, "bio": 1, "groups": 1}
@@ -393,11 +412,13 @@ def delete_member(user, id, user_id):
 def get_projects(user, id):
     db = database.get_db()
     id = ObjectId(id)
-    group = db.groups.find_one({"_id": id}, {"admins": 1})
+    group = db.groups.find_one({"_id": id})
     if not group:
         raise util.errors.NotFound("Group not found")
     if id not in user.get("groups", []):
         raise util.errors.Forbidden("You need to be a member to see the project list")
+    if not has_group_permission(user, group, "viewProjects"):
+        raise util.errors.Forbidden("You don't have permission to view the project list")
     projects = list(
         db.projects.find(
             {"groupVisibility": id},
