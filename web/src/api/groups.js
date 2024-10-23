@@ -57,5 +57,11 @@ export const groups = {
   },
   deleteInvitation (id, inviteId, success, fail) {
     api.authenticatedRequest('DELETE', `/groups/${id}/invitations/${inviteId}`, null, success, fail)
-  }
+  },
+  createAdmin (id, userId, success, fail) {
+    api.authenticatedRequest('PUT', `/groups/${id}/admins/${userId}`, null, success, fail)
+  },
+  deleteAdmin (id, userId, success, fail) {
+    api.authenticatedRequest('DELETE', `/groups/${id}/admins/${userId}`, null, success, fail)
+  },
 }

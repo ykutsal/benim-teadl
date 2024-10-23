@@ -15,10 +15,7 @@ function Group () {
   const { id } = useParams()
   const dispatch = useDispatch()
   const { user, group, loading, errorMessage, requests, myRequests, invitations } = useSelector(state => {
-    let group
-    state.groups.groups.forEach((g) => {
-      if (g._id === id) group = g
-    })
+    const group = state.groups.groups.filter(g => g._id === id)[0]
     const user = state.users.users.filter(u => state.auth.currentUserId === u._id)[0]
     const requests = state.invitations.invitations.filter(i => i.recipientGroup === group?._id)
     const myRequests = state.invitations.invitations.filter(i => i.recipientGroup === group?._id && i.user === user?._id)
@@ -127,9 +124,11 @@ function Group () {
               <Card fluid color='yellow'>
                 <Card.Content>
                   <h3>Admins</h3>
-                  {group.adminUsers && group.adminUsers.map(a =>
-                    <UserChip user={a} key={a._id} />
-                  )}
+                  <div style={{ flexWrap: 'wrap', display: 'flex' }}>
+                    {group?.adminUsers?.map(a =>
+                      <div style={{ marginRight: 8, marginBottom: 4 }}><UserChip user={a} key={a._id} /></div>
+                    )}
+                  </div>
                 </Card.Content>
               </Card>
 

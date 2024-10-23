@@ -55,6 +55,18 @@ function Members () {
       }, err => toast.error(err.message))
     }, () => {})
   }
+  const makeUserAdmin = (member, promoting) => {
+    if (promoting)
+      api.groups.createAdmin(group._id, member._id, () => {
+        toast.success('User is now an admin')
+        dispatch(actions.groups.updateGroup(group._id, { admins: group.admins.concat(member._id), adminUsers: group.adminUsers.concat(member) }))
+      }, err => toast.error(err.message))
+    else
+      api.groups.deleteAdmin(group._id, member._id, () => {
+        toast.success('Admin status revoked')
+        dispatch(actions.groups.updateGroup(group._id, { admins: group.admins.filter(a => a !== member._id), adminUsers: group.adminUsers.filter(a => a._id !== member._id) }))
+      }, err => toast.error(err.message))
+  }
   const sendInvitation = (user) => {
     api.groups.createInvitation(group._id, user._id, invitation => {
       const newInvitations = Object.assign([], invitations)
@@ -164,7 +176,11 @@ function Members () {
                 {utils.isGroupAdmin(user, group) && user._id !== m._id &&
                   <Dropdown text='Options'>
                     <Dropdown.Menu>
-                      <Dropdown.Item icon='ban' content='Kick' onClick={e => kickUser(m._id)} />
+                      <Dropdown.Item icon='ban' content='Remove from group' onClick={e => kickUser(m._id)} />
+                      {!utils.isGroupAdmin(m, group) &&
+                        <Dropdown.Item icon='rocket' content='Make admin' onClick={e => makeUserAdmin(m, true)} />}
+                      {utils.isGroupAdmin(m, group) &&
+                          <Dropdown.Item icon='ban' content='Revoke admin' onClick={e => makeUserAdmin(m, false)} />}
                     </Dropdown.Menu>
                   </Dropdown>}
               </div>

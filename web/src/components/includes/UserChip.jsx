@@ -29,8 +29,8 @@ const Badge = styled.div`
   left: -8px;
 `
 const Username = styled.span`
-  font-size: ${props => props.compact ? 10 : 12}px;
-  margin-left: 5px;
+  font-size: ${props => props.compact ? 12 : 14}px;
+  margin-left: 3px;
   color: black;
 `
 

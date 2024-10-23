@@ -543,6 +543,16 @@ def group_member_route(id, user_id):
             groups.create_member(util.get_user(required=True), id, user_id)
         )
 
+@app.route("/groups/<id>/admins/<user_id>", methods=["PUT", "DELETE"])
+def group_admin_route(id, user_id):
+    if request.method == "DELETE":
+        return util.jsonify(
+            groups.delete_admin(util.get_user(required=True), id, user_id)
+        )
+    if request.method == "PUT":
+        return util.jsonify(
+            groups.create_admin(util.get_user(required=True), id, user_id)
+        )
 
 @app.route("/groups/<id>/projects", methods=["GET"])
 def group_projects_route(id):
