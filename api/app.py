@@ -598,6 +598,32 @@ def group_requests_route(id):
             invitations.get_group_requests(util.get_user(required=True), id)
         )
 
+@app.route("/groups/<id>/topics", methods=["GET"])
+def group_topics_route(id):
+    return util.jsonify(groups.get_forum_topics(util.get_user(required=True), id))
+
+@app.route("/groups/<id>/topics", methods=["POST"])
+@use_args(
+    {
+        "title": fields.Str(required=True, validate=validate.Length(min=3)),
+        "description": fields.Str(),
+    }
+)
+def group_topics_route_post(args, id):
+    return util.jsonify(groups.create_forum_topic(util.get_user(required=True), id, args))
+
+@app.route("/groups/<id>/topics/<topic_id>/replies", methods=["GET"])
+def group_topic_replies_route(id, topic_id):
+    return util.jsonify(groups.get_forum_topic_replies(util.get_user(required=True), id, topic_id))
+
+@app.route("/groups/<id>/topics/<topic_id>/replies", methods=["POST"])
+@use_args(
+    {
+        "content": fields.Str(required=True, validate=validate.Length(min=1)),
+    }
+)
+def group_topic_replies_route_post(args, id, topic_id):
+    return util.jsonify(groups.create_forum_topic_reply(util.get_user(required=True), id, topic_id, args))
 
 # SEARCH
 

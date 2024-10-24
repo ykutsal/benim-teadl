@@ -63,5 +63,17 @@ export const groups = {
   },
   deleteAdmin (id, userId, success, fail) {
     api.authenticatedRequest('DELETE', `/groups/${id}/admins/${userId}`, null, success, fail)
-  }
+  },
+  getForumTopics (id, success, fail) {
+    api.authenticatedRequest('GET', `/groups/${id}/topics`, null, data => success && success(data.topics), fail)
+  },
+  createForumTopic (id, data, success, fail) {
+    api.authenticatedRequest('POST', `/groups/${id}/topics`, data, success, fail)
+  },
+  getForumTopicReplies (id, topicId, success, fail) {
+    api.authenticatedRequest('GET', `/groups/${id}/topics/${topicId}/replies`, null, data => success && success(data.replies), fail)
+  },
+  createForumTopicReply (id, topicId, data, success, fail) {
+    api.authenticatedRequest('POST', `/groups/${id}/topics/${topicId}/replies`, data, success, fail)
+  },
 }
