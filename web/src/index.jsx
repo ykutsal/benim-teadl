@@ -40,6 +40,8 @@ import ObjectList from './components/main/projects/ObjectList'
 import NewGroup from './components/main/groups/New'
 import Group from './components/main/groups/Group'
 import GroupFeed from './components/main/groups/Feed'
+import GroupForum from './components/main/groups/Forum'
+import GroupForumTopic from './components/main/groups/ForumTopic'
 import GroupMembers from './components/main/groups/Members'
 import GroupProjects from './components/main/groups/Projects'
 import GroupSettings from './components/main/groups/Settings'
@@ -99,6 +101,9 @@ const router = createBrowserRouter([
         element: <Group />,
         children: [
           { path: 'feed', element: <GroupFeed />, errorElement: <ErrorElement /> },
+          { path: 'forum', element: <GroupForum />, errorElement: <ErrorElement />, children: [
+            { path: 'topics/:topic', element: <GroupForumTopic /> },
+          ] },
           { path: 'members', element: <GroupMembers />, errorElement: <ErrorElement /> },
           { path: 'projects', element: <GroupProjects />, errorElement: <ErrorElement /> },
           { path: 'settings', element: <GroupSettings />, errorElement: <ErrorElement /> },

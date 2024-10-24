@@ -20,6 +20,10 @@ export default {
   DELETE_ENTRY: 'DELETE_ENTRY',
   UPDATE_REPLYING_TO_ENTRY: 'UPDATE_REPLYING_TO_ENTRY',
   UPDATE_PROJECT_FILTER: 'UPDATE_PROJECT_FILTER',
+  RECEIVE_TOPICS: 'RECEIVE_TOPICS',
+  DELETE_TOPIC: 'DELETE_TOPIC',
+  RECEIVE_TOPIC_REPLIES: 'RECEIVE_TOPIC_REPLIES',
+  DELETE_TOPIC_REPLY: 'DELETE_TOPIC_REPLY',
 
   updateNewGroupName (name) {
     return { type: this.UPDATE_NEW_GROUP_NAME, name }
@@ -97,6 +101,22 @@ export default {
 
   updateProjectFilter (projectFilter) {
     return { type: this.UPDATE_PROJECT_FILTER, projectFilter }
+  },
+
+  receiveTopics (topics) {
+    return { type: this.RECEIVE_TOPICS, topics }
+  },
+
+  deleteTopic (topicId) {
+    return { type: this.DELETE_TOPIC, topicId }
+  },
+
+  receiveTopicReplies (replies) {
+    return { type: this.RECEIVE_TOPIC_REPLIES, replies }
+  },
+
+  deleteTopicReply (replyId) {
+    return { type: this.DELETE_TOPIC_REPLY, replyId }
   }
 
 }

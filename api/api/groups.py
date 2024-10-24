@@ -42,6 +42,9 @@ def create(user, data):
             "postNoticeboard",
             "viewProjects",
             "postProjects",
+            "viewForumTopics",
+            "postForumTopics",
+            "postForumTopicReplies",
         ],
     }
     result = db.groups.insert_one(group)
@@ -495,7 +498,7 @@ def create_forum_topic(user, id, data):
     group = db.groups.find_one({"_id": id})
     if not group:
         raise util.errors.NotFound("Group not found")
-    if not has_group_permission(user, group, "createForumTopics"):
+    if not has_group_permission(user, group, "postForumTopics"):
         raise util.errors.Forbidden("You don't have permission to create a topic")
     topic = {
         "createdAt": datetime.datetime.now(),
@@ -528,7 +531,7 @@ def crete_forum_topic_reply(user, id, topic_id, data):
     topic = db.groupForumTopics.find_one({"_id": topic_id})
     if not topic or topic.get("group") != id:
         raise util.errors.NotFound("Topic not found")
-    if not has_group_permission(user, group, "createForumTopicReplies"):
+    if not has_group_permission(user, group, "postForumTopicReplies"):
         raise util.errors.Forbidden("You don't have permission to create a reply")
     reply = {
         "createdAt": datetime.datetime.now(),

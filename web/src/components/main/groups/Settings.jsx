@@ -12,7 +12,10 @@ const PERMISSIONS = [
   { name: 'viewMembers', label: 'Allow members to view other members' },
   { name: 'viewNoticeboard', label: 'Allow members to view the noticeboard' },
   { name: 'postNoticeboard', label: 'Allow members to post to the noticeboard' },
-  { name: 'viewProjects', label: 'Allow members to view projects linked to the group' }
+  { name: 'viewProjects', label: 'Allow members to view projects linked to the group' },
+  { name: 'viewForumTopics', label: 'Allow members to view forum topics' },
+  { name: 'postForumTopics', label: 'Allow members to post new topics to the forum' },
+  { name: 'postForumTopicReplies', label: 'Allow members to reply to forum topics' },
 ]
 
 function Settings () {

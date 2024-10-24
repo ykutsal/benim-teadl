@@ -14,7 +14,9 @@ const initialState = {
   replyingToEntry: '',
   projectFilter: '',
   groups: [],
-  entries: []
+  entries: [],
+  topics: [],
+  topicReplies: []
 }
 
 function groups (state = initialState, action) {
@@ -135,6 +137,22 @@ function groups (state = initialState, action) {
 
     case actions.groups.DELETE_ENTRY: {
       return Object.assign({}, state, { entries: state.entries.filter(e => e._id !== action.entryId) })
+    }
+
+    case actions.groups.RECEIVE_TOPICS: {
+      return Object.assign({}, state, { topics: action.topics })
+    }
+
+    case actions.groups.DELETE_TOPIC: {
+      return Object.assign({}, state, { topics: state.topics.filter(t => t._id !== action.topicId) })
+    }
+
+    case actions.groups.RECEIVE_TOPIC_REPLIES: {
+      return Object.assign({}, state, { topicReplies: action.replies })
+    }
+
+    case actions.groups.DELETE_TOPIC_REPLY: {
+      return Object.assign({}, state, { topicReplies: state.topicReplies.filter(r => r._id !== action.replyId) })
     }
 
     default: {
