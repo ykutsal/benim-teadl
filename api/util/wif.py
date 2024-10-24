@@ -1,7 +1,10 @@
 import io
 import configparser
+import time
+from threading import Thread
 from PIL import Image, ImageDraw
 from api import uploads
+from util import database
 
 
 def normalise_colour(max_color, triplet):
@@ -256,15 +259,25 @@ def loads(wif_file):
     return draft
 
 
+def generate_images_thread(obj):
+    preview_image = draw_image(obj)
+    full_preview_image = draw_image(obj, with_plan=True)
+    if preview_image or full_preview_image:
+        db = database.get_db()
+        db.objects.update_one(
+            {"_id": obj["_id"]},
+            {
+                "$set": {
+                    "preview": preview_image,
+                    "fullPreview": full_preview_image,
+                }
+            },
+        )
+
+
 def generate_images(obj):
-    try:
-        return {
-            "preview": draw_image(obj),
-            "fullPreview": draw_image(obj, with_plan=True),
-        }
-    except Exception as e:
-        print(e)
-        return {}
+    thr = Thread(target=generate_images_thread, args=[obj])
+    thr.start()
 
 
 def draw_image(obj, with_plan=False):
@@ -515,8 +528,8 @@ def draw_image(obj, with_plan=False):
     in_mem_file = io.BytesIO()
     img.save(in_mem_file, "PNG")
     in_mem_file.seek(0)
-    file_name = "preview-{0}_{1}.png".format(
-        "full" if with_plan else "base", obj["_id"]
+    file_name = "preview-{0}_{1}-{2}.png".format(
+        "full" if with_plan else "base", obj["_id"], int(time.time())
     )
     path = "projects/{}/{}".format(obj["project"], file_name)
     uploads.upload_file(path, in_mem_file)

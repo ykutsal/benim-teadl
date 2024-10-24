@@ -151,16 +151,14 @@ def update(user, id, data):
         raise util.errors.Forbidden("Forbidden")
     allowed_keys = ["name", "description", "pattern"]
 
-    if data.get("pattern"):
-        obj.update(data)
-        images = wif.generate_images(obj)
-        if images:
-            data.update(images)
-            allowed_keys += ["preview", "fullPreview"]
-
     updater = util.build_updater(data, allowed_keys)
     if updater:
         db.objects.update_one({"_id": ObjectId(id)}, updater)
+
+    if data.get("pattern"):
+        obj.update(data)
+        wif.generate_images(obj)
+
     return get(user, id)
 
 

@@ -4,7 +4,6 @@ import { toast } from 'react-toastify'
 import { Loader } from 'semantic-ui-react'
 import actions from '../../../../actions'
 import api from '../../../../api'
-import util from '../../../../utils/utils.js'
 
 import ElementPan from '../../../includes/ElementPan'
 import { StyledPattern } from '../../../main/projects/objects/Draft'
@@ -24,24 +23,8 @@ function DraftPreview ({ object }) {
     setLoading(true)
     api.objects.get(objectId, (o) => {
       setLoading(false)
-      if (o.pattern && o.pattern.warp) {
+      if (o.pattern) {
         setPattern(o.pattern)
-
-        // Generate images
-        setTimeout(() => {
-          // Generate the preview if not yet set (e.g. if from uploaded WIF)
-          if (!o.previewUrl) {
-            util.generatePatternPreview(object, previewUrl => {
-              dispatch(actions.objects.update(objectId, 'previewUrl', previewUrl))
-            })
-          }
-          if (!o.fullPreviewUrl) {
-            // Generate the entire pattern and store in memory
-            util.generateCompletePattern(o.pattern, `.preview-${objectId}`, image => {
-              dispatch(actions.objects.update(objectId, 'patternImage', image))
-            })
-          }
-        }, 1000)
       }
     }, err => {
       setLoading(false)

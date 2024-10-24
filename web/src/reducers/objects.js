@@ -16,16 +16,18 @@ const initialState = {
 function objects (state = initialState, action) {
   switch (action.type) {
     case actions.objects.RECEIVE_OBJECTS: {
-      const objects = Object.assign([], state.objects)
-      action.objects.forEach(g => {
+      const existingObjects = Object.assign([], state.objects)
+      const newObjects = action.objects
+      const objects = []
+      newObjects.forEach(newObject => {
         let found = false
-        objects.forEach(g2 => {
-          if (g2._id === g._id) {
+        existingObjects.forEach(existingObject => {
+          if (newObject._id === existingObject._id) {
             found = true
-            g2 = Object.assign({}, g2, g)
+            objects.push(Object.assign({}, existingObject, newObject))
           }
         })
-        if (!found) objects.push(g)
+        if (!found) objects.push(newObject)
       })
       return Object.assign({}, state, { loading: false, objects })
     }

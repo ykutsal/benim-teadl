@@ -91,12 +91,6 @@ function ObjectViewer () {
     })
   }
 
-  const regeneratePreview = (object) => {
-    utils.generatePatternPreview(object, previewUrl => {
-      dispatch(actions.objects.update(object._id, 'previewUrl', previewUrl))
-    })
-  }
-
   if (!object) return null
   return (
     <>
@@ -139,8 +133,6 @@ function ObjectViewer () {
               trigger={<Button size='tiny' icon='cogs' content='Options' />}
             >
               <Dropdown.Menu>
-                {object.type === 'pattern' &&
-                  <Dropdown.Item onClick={e => regeneratePreview(object)} content='Regenerate preview' icon='refresh' />}
                 <Dropdown.Item onClick={e => deleteObject(object)} content='Delete' icon='trash' />
               </Dropdown.Menu>
             </Dropdown>
