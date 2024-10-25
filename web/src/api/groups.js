@@ -70,6 +70,12 @@ export const groups = {
   createForumTopic (id, data, success, fail) {
     api.authenticatedRequest('POST', `/groups/${id}/topics`, data, success, fail)
   },
+  deleteForumTopic (id, topicId, success, fail) {
+    api.authenticatedRequest('DELETE', `/groups/${id}/topics/${topicId}`, null, success, fail)
+  },
+  updateForumTopic (id, topicId, data, success, fail) {
+    api.authenticatedRequest('PUT', `/groups/${id}/topics/${topicId}`, data, success, fail)
+  },
   getForumTopicReplies (id, topicId, success, fail) {
     api.authenticatedRequest('GET', `/groups/${id}/topics/${topicId}/replies`, null, data => success && success(data.replies), fail)
   },

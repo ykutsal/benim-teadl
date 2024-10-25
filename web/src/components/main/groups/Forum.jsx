@@ -1,19 +1,23 @@
 import React, { useState, useEffect } from 'react'
-import { Input, Divider, Loader, Segment, Card, Dropdown, Button } from 'semantic-ui-react'
+import { Form, Input, TextArea, Divider, Modal, Loader, Segment, Card, Dropdown, Button } from 'semantic-ui-react'
 import { useSelector, useDispatch } from 'react-redux'
+import { Link } from 'react-router-dom'
 import { useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import actions from '../../../actions'
 import api from '../../../api'
+import utils from '../../../utils/utils.js'
+import TrendsImage from '../../../images/trends.png'
 
 export default function Forum () {
   const [loadingTopics, setLoadingTopics] = useState(false)
+  const [query, setQuery] = useState('')
   const dispatch = useDispatch()
   const { id } = useParams()
 
-  const { group, topics } = useSelector(state => {
+  const { user, group, topics } = useSelector(state => {
     const group = state.groups.groups?.filter(g => g._id === id)[0]
-    const topics = state.groups.topics.filter(t => t.groupId === id) 
+    const topics = state.groups.topics.filter(t => t.group === id) 
     const user = state.users.users.filter(u => state.auth.currentUserId === u._id)[0]
     return { user, group, topics }
   })
@@ -29,35 +33,96 @@ export default function Forum () {
     })
   }, [group._id])
 
+  function deleteTopic (topicId) {
+    utils.confirm('Delete topic', 'Really delete this topic? This cannot be undone.').then(() => {
+      api.groups.deleteForumTopic(group._id, topicId, () => {
+        dispatch(actions.groups.deleteTopic(topicId))
+      }, err => {
+        toast.error(err.message)
+      })
+    })
+  }
+
+  const filteredTopics = query ? topics.filter(t => t.title.toLowerCase().includes(query.toLowerCase())) : topics
+
   return (
     <div>
       <h1>Forum</h1>
-      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-        <Input placeholder='Search topics...' />
-        <Button primary>New Topic</Button>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 20 }}>
+        <Input placeholder='Search topics...' value={query} onChange={e => setQuery(e.target.value)} />
+        {utils.hasGroupPermission(user, group, 'postForumTopics') &&
+          <TopicCreator
+            trigger={<Button color='teal'>Create a topic</Button>}
+          />}
       </div>
       {loadingTopics
         ? <Loader active />
         : (
-          <Card.Group>
-            {topics.map(topic => (
-              <Card key={topic._id}>
-                <Card.Content>
-                  <Card.Header>{topic.title}</Card.Header>
-                  <Card.Meta>{topic.user.name}</Card.Meta>
-                  <Card.Description>{topic.body}</Card.Description>
-                </Card.Content>
-                <Card.Content extra>
-                  <Dropdown text='Actions'>
-                    <Dropdown.Menu>
-                      <Dropdown.Item>Edit</Dropdown.Item>
-                      <Dropdown.Item>Delete</Dropdown.Item>
-                    </Dropdown.Menu>
-                  </Dropdown>
-                </Card.Content>
-              </Card>
-            ))}
-          </Card.Group>)}
+          topics.length === 0
+            ? (
+              <Segment placeholder textAlign='center'>
+                <img src={TrendsImage} alt='No topics' style={{ maxWidth: 300, display: 'block', margin: '10px auto' }} />
+                <h3>Forum topics</h3>
+                <p>This group doesn't yet have any forum topics.</p>
+              </Segment>)
+            : (
+              <Card.Group>
+                {filteredTopics?.map(topic => (
+                  <Card key={topic._id}>
+                    <Card.Content as={Link} to="/">
+                      <Card.Header>{topic.title}</Card.Header>
+                      <Card.Description>{topic.description}</Card.Description>
+                    </Card.Content>
+                    {(utils.isGroupAdmin(user, group) || topic.user === user._id) &&
+                      <Card.Content extra>
+                        <Dropdown text='Actions'>
+                          <Dropdown.Menu>
+                            <Dropdown.Item>Edit</Dropdown.Item>
+                            <Dropdown.Item onClick={() => deleteTopic(topic._id)}>Delete</Dropdown.Item>
+                          </Dropdown.Menu>
+                        </Dropdown>
+                      </Card.Content>}
+                  </Card>
+                ))}
+              </Card.Group>))}
     </div>
+  )
+}
+
+function TopicCreator ({ trigger }) {
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [open, setOpen] = useState(false)
+  const dispatch = useDispatch()
+  const { id } = useParams()
+
+  function createTopic () {
+    api.groups.createForumTopic(id, { title, description }, topic => {
+      dispatch(actions.groups.receiveTopics([topic]))
+      setOpen(false)
+    }, err => {
+      toast.error(err.message)
+    })
+  }
+
+  return (
+    <>
+      {trigger && React.cloneElement(trigger, { onClick: () => setOpen(true) })}
+      <Modal open={open} onClose={() => setOpen(false)}>
+        <Modal.Header>New Topic</Modal.Header>
+        <Modal.Content>
+          <Form>
+            <Input placeholder='Title' value={title} onChange={e => setTitle(e.target.value)} />
+            <div style={{marginTop: 10}}>
+              <TextArea placeholder='Write a brief description...' value={description} onChange={e => setDescription(e.target.value)} />
+            </div>
+          </Form>
+        </Modal.Content>
+        <Modal.Actions>
+          <Button onClick={() => setOpen(false)}>Cancel</Button>
+          <Button primary onClick={createTopic}>Create</Button>
+        </Modal.Actions>
+      </Modal>
+    </> 
   )
 }

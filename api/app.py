@@ -612,6 +612,20 @@ def group_topics_route(id):
 def group_topics_route_post(args, id):
     return util.jsonify(groups.create_forum_topic(util.get_user(required=True), id, args))
 
+@app.route("/groups/<id>/topics/<topic_id>", methods=["PUT"])
+@use_args(
+    {
+        "title": fields.Str(),
+        "description": fields.Str(),
+    }
+)
+def group_topic_route_put(args, id, topic_id):
+    return util.jsonify(groups.update_forum_topic(util.get_user(required=True), id, topic_id, args))
+
+@app.route("/groups/<id>/topics/<topic_id>", methods=["DELETE"])
+def group_topic_route_delete(id, topic_id):
+    return util.jsonify(groups.delete_forum_topic(util.get_user(required=True), id, topic_id))
+
 @app.route("/groups/<id>/topics/<topic_id>/replies", methods=["GET"])
 def group_topic_replies_route(id, topic_id):
     return util.jsonify(groups.get_forum_topic_replies(util.get_user(required=True), id, topic_id))
