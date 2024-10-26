@@ -627,8 +627,14 @@ def group_topic_route_delete(id, topic_id):
     return util.jsonify(groups.delete_forum_topic(util.get_user(required=True), id, topic_id))
 
 @app.route("/groups/<id>/topics/<topic_id>/replies", methods=["GET"])
-def group_topic_replies_route(id, topic_id):
-    return util.jsonify(groups.get_forum_topic_replies(util.get_user(required=True), id, topic_id))
+@use_args(
+    {
+        "page": fields.Int(),
+    },
+    location="query",
+)
+def group_topic_replies_route(args, id, topic_id):
+    return util.jsonify(groups.get_forum_topic_replies(util.get_user(required=True), id, topic_id, args))
 
 @app.route("/groups/<id>/topics/<topic_id>/replies", methods=["POST"])
 @use_args(

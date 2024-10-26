@@ -585,7 +585,9 @@ def create_forum_topic_reply(user, id, topic_id, data):
         )
     return reply
 
-def get_forum_topic_replies(user, id, topic_id):
+def get_forum_topic_replies(user, id, topic_id, data):
+    REPLIES_PER_PAGE =3 
+    page = int(data.get("page", 1))
     db = database.get_db()
     id = ObjectId(id)
     topic_id = ObjectId(topic_id)
@@ -597,7 +599,8 @@ def get_forum_topic_replies(user, id, topic_id):
         raise util.errors.NotFound("Topic not found")
     if not has_group_permission(user, group, "viewForumTopics"):
         raise util.errors.Forbidden("You don't have permission to view the forum topics")
-    replies = list(db.groupForumTopicReplies.find({"topic": topic_id}).sort("createdAt", pymongo.ASCENDING))
+    total_replies = db.groupForumTopicReplies.count_documents({"topic": topic_id})
+    replies = list(db.groupForumTopicReplies.find({"topic": topic_id}).sort("createdAt", pymongo.ASCENDING).skip((page - 1) * REPLIES_PER_PAGE).limit(REPLIES_PER_PAGE))
     authors = list(
         db.users.find(
             {"_id": {"$in": [r["user"] for r in replies]}}, {"username": 1, "avatar": 1}
@@ -612,4 +615,4 @@ def get_forum_topic_replies(user, id, topic_id):
                     "users/{0}/{1}".format(author["_id"], author["avatar"])
                 )
    
-    return {"topic": topic, "replies": replies}
+    return {"topic": topic, "replies": replies, "totalReplies": total_replies, "page": page, "totalPages": int(total_replies / REPLIES_PER_PAGE) + 1}

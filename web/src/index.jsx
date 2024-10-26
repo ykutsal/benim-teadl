@@ -103,6 +103,7 @@ const router = createBrowserRouter([
           { path: 'feed', element: <GroupFeed />, errorElement: <ErrorElement /> },
           { path: 'forum', element: <GroupForum />, errorElement: <ErrorElement /> },
           { path: 'forum/topics/:topicId', element: <GroupForumTopic />, errorElement: <ErrorElement /> },
+          { path: 'forum/topics/:topicId/page/:page', element: <GroupForumTopic />, errorElement: <ErrorElement /> },
           { path: 'members', element: <GroupMembers />, errorElement: <ErrorElement /> },
           { path: 'projects', element: <GroupProjects />, errorElement: <ErrorElement /> },
           { path: 'settings', element: <GroupSettings />, errorElement: <ErrorElement /> },
