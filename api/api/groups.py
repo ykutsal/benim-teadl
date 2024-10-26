@@ -553,7 +553,7 @@ def get_forum_topics(user, id):
         raise util.errors.Forbidden("You don't have permission to view the forum topics")
     return {"topics": list(db.groupForumTopics.find({"group": id}).sort("createdAt", pymongo.DESCENDING))}
 
-def crete_forum_topic_reply(user, id, topic_id, data):
+def create_forum_topic_reply(user, id, topic_id, data):
     db = database.get_db()
     id = ObjectId(id)
     topic_id = ObjectId(topic_id)
@@ -574,6 +574,15 @@ def crete_forum_topic_reply(user, id, topic_id, data):
     }
     result = db.groupForumTopicReplies.insert_one(reply)
     reply["_id"] = result.inserted_id
+    reply["author"] = {
+        "_id": user["_id"],
+        "username": user["username"],
+        "avatar": user.get("avatar"),
+    }
+    if "avatar" in user:
+        reply["author"]["avatarUrl"] = uploads.get_presigned_url(
+            "users/{0}/{1}".format(user["_id"], user["avatar"])
+        )
     return reply
 
 def get_forum_topic_replies(user, id, topic_id):
@@ -588,4 +597,19 @@ def get_forum_topic_replies(user, id, topic_id):
         raise util.errors.NotFound("Topic not found")
     if not has_group_permission(user, group, "viewForumTopics"):
         raise util.errors.Forbidden("You don't have permission to view the forum topics")
-    return {"replies": list(db.groupForumTopicReplies.find({"topic": topic_id}).sort("createdAt", pymongo.DESCENDING))}
+    replies = list(db.groupForumTopicReplies.find({"topic": topic_id}).sort("createdAt", pymongo.ASCENDING))
+    authors = list(
+        db.users.find(
+            {"_id": {"$in": [r["user"] for r in replies]}}, {"username": 1, "avatar": 1}
+        )
+    )
+    for reply in replies:
+        author = next((a for a in authors if a["_id"] == reply["user"]), None)
+        if author:
+            reply["author"] = author
+            if "avatar" in author:
+                reply["author"]["avatarUrl"] = uploads.get_presigned_url(
+                    "users/{0}/{1}".format(author["_id"], author["avatar"])
+                )
+   
+    return {"topic": topic, "replies": replies}

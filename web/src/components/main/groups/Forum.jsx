@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Form, Input, TextArea, Divider, Modal, Loader, Segment, Card, Dropdown, Button } from 'semantic-ui-react'
 import { useSelector, useDispatch } from 'react-redux'
-import { Link } from 'react-router-dom'
+import { Link, Outlet } from 'react-router-dom'
 import { useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import actions from '../../../actions'
@@ -40,7 +40,7 @@ export default function Forum () {
       }, err => {
         toast.error(err.message)
       })
-    })
+    }).catch(() => {})
   }
 
   const filteredTopics = query ? topics.filter(t => t.title.toLowerCase().includes(query.toLowerCase())) : topics
@@ -69,18 +69,17 @@ export default function Forum () {
               <Card.Group>
                 {filteredTopics?.map(topic => (
                   <Card key={topic._id}>
-                    <Card.Content as={Link} to="/">
+                    <Card.Content as={Link} to={`/groups/${group._id}/forum/topics/${topic._id}`}>
                       <Card.Header>{topic.title}</Card.Header>
                       <Card.Description>{topic.description}</Card.Description>
                     </Card.Content>
                     {(utils.isGroupAdmin(user, group) || topic.user === user._id) &&
                       <Card.Content extra>
-                        <Dropdown text='Actions'>
-                          <Dropdown.Menu>
-                            <Dropdown.Item>Edit</Dropdown.Item>
-                            <Dropdown.Item onClick={() => deleteTopic(topic._id)}>Delete</Dropdown.Item>
-                          </Dropdown.Menu>
-                        </Dropdown>
+                        <TopicCreator
+                          topic={topic}
+                          trigger={<Button size='tiny' basic>Edit</Button>}
+                        />
+                        <Button size='tiny' basic onClick={() => deleteTopic(topic._id)} color='orange'>Delete</Button>
                       </Card.Content>}
                   </Card>
                 ))}
@@ -89,27 +88,34 @@ export default function Forum () {
   )
 }
 
-function TopicCreator ({ trigger }) {
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
+function TopicCreator ({ topic, trigger }) {
+  const [title, setTitle] = useState(topic?.title || '')
+  const [description, setDescription] = useState(topic?.description || '')
   const [open, setOpen] = useState(false)
   const dispatch = useDispatch()
   const { id } = useParams()
 
   function createTopic () {
-    api.groups.createForumTopic(id, { title, description }, topic => {
-      dispatch(actions.groups.receiveTopics([topic]))
+    const successCb = newTopic => {
+      dispatch(actions.groups.receiveTopics([newTopic]))
       setOpen(false)
-    }, err => {
+    }
+    const errorCb = err => {
       toast.error(err.message)
-    })
+    }
+    if (topic) {
+      api.groups.updateForumTopic(id, topic._id, { title, description }, successCb, errorCb)
+    }
+    else {
+      api.groups.createForumTopic(id, { title, description }, successCb, errorCb)
+    }
   }
 
   return (
     <>
       {trigger && React.cloneElement(trigger, { onClick: () => setOpen(true) })}
       <Modal open={open} onClose={() => setOpen(false)}>
-        <Modal.Header>New Topic</Modal.Header>
+        <Modal.Header>{topic ? 'Edit' : 'New'} Topic</Modal.Header>
         <Modal.Content>
           <Form>
             <Input placeholder='Title' value={title} onChange={e => setTitle(e.target.value)} />
@@ -120,7 +126,7 @@ function TopicCreator ({ trigger }) {
         </Modal.Content>
         <Modal.Actions>
           <Button onClick={() => setOpen(false)}>Cancel</Button>
-          <Button primary onClick={createTopic}>Create</Button>
+          <Button primary onClick={createTopic}>{topic ? 'Save' : 'Create'}</Button>
         </Modal.Actions>
       </Modal>
     </> 

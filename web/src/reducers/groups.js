@@ -140,16 +140,17 @@ function groups (state = initialState, action) {
     }
 
     case actions.groups.RECEIVE_TOPICS: {
-      const topics = Object.assign([], state.topics)
-      action.topics.forEach(t => {
+      const existingTopics = Object.assign([], state.topics)
+      const topics = []
+      action.topics.forEach(newTopic => {
         let found = false
-        topics.forEach(t2 => {
-          if (t2._id === t._id) {
+        existingTopics.forEach(existingTopic => {
+          if (newTopic._id === existingTopic._id) {
             found = true
-            t2 = Object.assign({}, t2, t)
+            topics.push(Object.assign({}, existingTopic, newTopic))
           }
         })
-        if (!found) topics.push(t)
+        if (!found) topics.push(newTopic)
       })
       return Object.assign({}, state, { topics })
     }

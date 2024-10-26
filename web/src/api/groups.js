@@ -77,7 +77,7 @@ export const groups = {
     api.authenticatedRequest('PUT', `/groups/${id}/topics/${topicId}`, data, success, fail)
   },
   getForumTopicReplies (id, topicId, success, fail) {
-    api.authenticatedRequest('GET', `/groups/${id}/topics/${topicId}/replies`, null, data => success && success(data.replies), fail)
+    api.authenticatedRequest('GET', `/groups/${id}/topics/${topicId}/replies`, null, success, fail)
   },
   createForumTopicReply (id, topicId, data, success, fail) {
     api.authenticatedRequest('POST', `/groups/${id}/topics/${topicId}/replies`, data, success, fail)
