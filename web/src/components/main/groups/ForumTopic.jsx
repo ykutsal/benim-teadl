@@ -10,21 +10,20 @@ import UserChip from '../../includes/UserChip'
 
 export default function ForumTopic () {
   const [newReply, setNewReply] = useState('')
+  const [replies, setReplies] = useState([])
   const [totalReplies, setTotalReplies] = useState(0)
   const [totalPages, setTotalPages] = useState(1)
-  const [topics, setTopics] = useState([])
   const [loadingReplies, setLoadingReplies] = useState(false)
   const dispatch = useDispatch()
   const { hash } = useLocation();
   const { id, topicId, page : pageParam } = useParams()
   const page = parseInt(pageParam) || 1
 
-  const { user, group, topic, replies } = useSelector(state => {
+  const { user, group, topic } = useSelector(state => {
     const group = state.groups.groups.filter(g => g._id === id)[0]
     const user = state.users.users.filter(u => state.auth.currentUserId === u._id)[0]
     const topic = state.groups.topics.filter(t => t._id === topicId)[0]
-    const replies = state.groups.topicReplies.filter(r => r.topic === topicId)
-    return { user, group, topic, replies }
+    return { user, group, topic }
   })
 
   useEffect(() => {
@@ -32,7 +31,7 @@ export default function ForumTopic () {
     api.groups.getForumTopicReplies(group._id, topicId, page, ({ topic, replies, totalReplies, totalPages }) => {
       setLoadingReplies(false)
       dispatch(actions.groups.receiveTopics([topic]))
-      dispatch(actions.groups.receiveTopicReplies(replies))
+      setReplies(replies)
       setTotalReplies(totalReplies)
       setTotalPages(totalPages)
     }, err => {
@@ -54,7 +53,8 @@ export default function ForumTopic () {
     if (!newReply) return
     api.groups.createForumTopicReply(group._id, topicId, { content: newReply }, reply => {
       setNewReply('')
-      dispatch(actions.groups.receiveTopicReplies([reply]))
+      setTotalReplies(totalReplies + 1)
+      setReplies([...replies, reply])
     }, err => {
       toast.error(err.message)
     })
@@ -63,7 +63,8 @@ export default function ForumTopic () {
   function handleDeleteReply (replyId) {
     utils.confirm('Delete reply', 'Really delete this reply? This cannot be undone.').then(() => {
       api.groups.deleteForumTopicReply(group._id, topicId, replyId, () => {
-        dispatch(actions.groups.deleteTopicReply(replyId))
+        setReplies(replies.filter(r => r._id !== replyId))
+        setTotalReplies(totalReplies - 1)
       }, err => {
         toast.error(err.message)
       })
