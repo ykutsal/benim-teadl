@@ -7,7 +7,7 @@ function FormattedMessage ({ content }) {
     return `<a href="${prefix}${match}" target="_blank">${match}</a>`
   })
   return (
-    <div dangerouslySetInnerHTML={{ __html: newContent }} />
+    <div style={{ whiteSpace: 'pre-line' }} dangerouslySetInnerHTML={{ __html: newContent }} />
   )
 }
 

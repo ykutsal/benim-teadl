@@ -8,6 +8,7 @@ import api from '../../../api'
 import utils from '../../../utils/utils'
 import UserChip from '../../includes/UserChip'
 import NewFeedMessage from '../../includes/NewFeedMessage'
+import FormattedMessage from '../../includes/FormattedMessage'
 import StartChatImage from '../../../images/startchat.png'
 
 export default function ForumTopic () {
@@ -106,7 +107,7 @@ export default function ForumTopic () {
                   <div role="button" style={{ textDecoration: 'underline', cursor: 'pointer', marginLeft: 10 }} onClick={() => handleDeleteReply(reply._id)}>Delete</div>}
             </div>
           </div>
-          <p>{reply.content}</p>
+          <FormattedMessage content={reply.content} />
           {reply.attachments && reply.attachments.length > 0 &&
             <div>
               <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 10 }}>

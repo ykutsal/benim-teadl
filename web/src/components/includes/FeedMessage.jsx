@@ -72,7 +72,7 @@ const FeedMessage = connect(
           {post?.attachments?.length > 0 &&
             <div style={{ marginTop: 10 }}>
               {post.attachments.filter(e => e.isImage).map(a =>
-                <a key={a.url} href={a.url} target='_blank' rel='noopener noreferrer'><div style={{ width: 100, height: 100, backgroundImage: `url(${a.url})`, backgroundSize: 'cover', backgroundPosition: 'center center', margin: 3, display: 'inline-block' }} /></a>
+                <a key={a.url} href={a.url} target='_blank' rel='noopener noreferrer'><div style={{ width: 100, height: 100, backgroundImage: `url(${a.url})`, backgroundSize: 'cover', backgroundPosition: 'center center', margin: 3, display: 'inline-block', borderRadius: 10 }} /></a>
               )}
               <div />
               {post.attachments.filter(e => e.type === 'project').map(a =>
