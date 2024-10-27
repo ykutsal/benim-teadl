@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Input, Divider, Loader, Segment, Card, Dropdown, Button, Form, TextArea } from 'semantic-ui-react'
 import { useSelector, useDispatch } from 'react-redux'
-import { Link, useParams, useNavigate } from 'react-router-dom'
+import { Link, useParams, useLocation } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import actions from '../../../actions'
 import api from '../../../api'
@@ -15,7 +15,7 @@ export default function ForumTopic () {
   const [topics, setTopics] = useState([])
   const [loadingReplies, setLoadingReplies] = useState(false)
   const dispatch = useDispatch()
-  const navigate = useNavigate()
+  const { hash } = useLocation();
   const { id, topicId, page : pageParam } = useParams()
   const page = parseInt(pageParam) || 1
 
@@ -41,6 +41,15 @@ export default function ForumTopic () {
     })
   }, [group._id, topicId, page])
 
+  useEffect(() => {
+    if (hash === '#forum-reply') {
+      setTimeout(() => {
+        const element = document.getElementById('forum-reply')
+        element.scrollIntoView({ behavior: 'smooth' })
+      }, 400)
+    }
+  }, [hash])
+
   function handleReply () {
     if (!newReply) return
     api.groups.createForumTopicReply(group._id, topicId, { content: newReply }, reply => {
@@ -51,13 +60,33 @@ export default function ForumTopic () {
     })
   }
 
+  function handleDeleteReply (replyId) {
+    utils.confirm('Delete reply', 'Really delete this reply? This cannot be undone.').then(() => {
+      api.groups.deleteForumTopicReply(group._id, topicId, replyId, () => {
+        dispatch(actions.groups.deleteTopicReply(replyId))
+      }, err => {
+        toast.error(err.message)
+      })
+    }).catch(() => {})
+  }
+
   const BASE_ROUTE = `/groups/${id}/forum/topics/${topicId}`
 
   return (
     <div>
       <Button basic as={Link} to={`/groups/${id}/forum`}>View all topics</Button>
-      <h2>{topic?.title || 'Topic'}</h2>
-
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20 }}>
+        <h2>{topic?.title || 'Topic'}</h2>
+        {utils.hasGroupPermission(user, group, 'postForumTopicReplies') &&
+          <Button color='teal' size='small' as={Link} to={`${BASE_ROUTE}/page/${totalPages}#forum-reply`} onClick={e => {
+            if (page === totalPages) {
+              e.preventDefault()
+              document.querySelector('#forum-reply textarea').focus()
+            }
+          }}>
+            Write a reply to this topic
+          </Button>}
+      </div>
       {loadingReplies && <Loader active />}
       {!loadingReplies && replies.length === 0 && <p>No replies yet</p>}
 
@@ -65,7 +94,11 @@ export default function ForumTopic () {
         <Segment key={reply._id}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <UserChip user={reply.author} compact />
-            <div style={{ fontSize: 12, color: 'rgb(150,150,150)' }}>{new Date(reply.createdAt).toLocaleString()}</div>
+            <div style={{ fontSize: 12, color: 'rgb(150,150,150)', display: 'flex' }}>
+              <div>{new Date(reply.createdAt).toLocaleString()}</div>
+              {(utils.isGroupAdmin(user, group) || user._id === reply.author._id) &&
+                  <div role="button" style={{ textDecoration: 'underline', cursor: 'pointer', marginLeft: 10 }} onClick={() => handleDeleteReply(reply._id)}>Delete</div>}
+            </div>
           </div>
           <p>{reply.content}</p>
         </Segment>
@@ -79,11 +112,17 @@ export default function ForumTopic () {
         </div>
       }
 
-      {utils.hasGroupPermission(user, group, 'postForumTopicReplies') && page === totalPages &&
-        <Form>
-          <TextArea placeholder='Write a reply to this topic...' value={newReply} onChange={e => setNewReply(e.target.value)} />
-          <Button color='teal' onClick={handleReply} style={{ marginTop: 10 }}>Reply</Button>
-        </Form>}
+      {utils.hasGroupPermission(user, group, 'postForumTopicReplies') &&
+        (page === totalPages
+          ? (
+            <Form id="forum-reply">
+              <TextArea placeholder='Write a reply to this topic...' value={newReply} onChange={e => setNewReply(e.target.value)} />
+              <Button color='teal' onClick={handleReply} style={{ marginTop: 10 }}>Post your reply</Button>
+            </Form>)
+          : (
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: 20 }}>
+              <Button color='teal' as={Link} to={`${BASE_ROUTE}/page/${totalPages}#forum-reply`}>Write a reply to this topic</Button>
+            </div>))}
 
     </div>
   )

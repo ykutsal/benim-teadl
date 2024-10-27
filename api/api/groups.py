@@ -1,6 +1,7 @@
 import datetime
 import re
 import os
+import math
 import pymongo
 from bson.objectid import ObjectId
 from util import database, util, mail, push
@@ -573,6 +574,10 @@ def create_forum_topic_reply(user, id, topic_id, data):
         "content": data["content"],
     }
     result = db.groupForumTopicReplies.insert_one(reply)
+    db.groupForumTopics.update_one({"_id": topic_id},
+        {"$set": {"lastReplyAt": reply["createdAt"], "totalReplies": db.groupForumTopicReplies.count_documents({"topic": topic_id}), "lastReply": result.inserted_id}}
+    )
+
     reply["_id"] = result.inserted_id
     reply["author"] = {
         "_id": user["_id"],
@@ -586,7 +591,7 @@ def create_forum_topic_reply(user, id, topic_id, data):
     return reply
 
 def get_forum_topic_replies(user, id, topic_id, data):
-    REPLIES_PER_PAGE =3 
+    REPLIES_PER_PAGE = 20
     page = int(data.get("page", 1))
     db = database.get_db()
     id = ObjectId(id)
@@ -615,4 +620,26 @@ def get_forum_topic_replies(user, id, topic_id, data):
                     "users/{0}/{1}".format(author["_id"], author["avatar"])
                 )
    
-    return {"topic": topic, "replies": replies, "totalReplies": total_replies, "page": page, "totalPages": int(total_replies / REPLIES_PER_PAGE) + 1}
+    return {"topic": topic, "replies": replies, "totalReplies": total_replies, "page": page, "totalPages": math.ceil(total_replies / REPLIES_PER_PAGE)}
+
+def delete_forum_topic_reply(user, id, topic_id, reply_id):
+    db = database.get_db()
+    id = ObjectId(id)
+    topic_id = ObjectId(topic_id)
+    reply_id = ObjectId(reply_id)
+    group = db.groups.find_one({"_id": id})
+    if not group:
+        raise util.errors.NotFound("Group not found")
+    topic = db.groupForumTopics.find_one({"_id": topic_id})
+    if not topic or topic.get("group") != id:
+        raise util.errors.NotFound("Topic not found")
+    reply = db.groupForumTopicReplies.find_one({"_id": reply_id})
+    if not reply or reply.get("topic") != topic_id:
+        raise util.errors.NotFound("Reply not found")
+    if not (user["_id"] in group.get("admins", []) or user["_id"] == reply.get("user")):
+        raise util.errors.Forbidden("You don't have permission to delete the reply")
+    db.groupForumTopicReplies.delete_one({"_id": reply_id})
+    db.groupForumTopics.update_one({"_id": topic_id},
+        {"$set": {"totalReplies": db.groupForumTopicReplies.count_documents({"topic": topic_id}), "lastReply": db.groupForumTopicReplies.find_one({"topic": topic_id}, sort=[("createdAt", pymongo.DESCENDING)])["_id"]}}
+    )
+    return {"deletedReply": reply_id}

@@ -82,4 +82,7 @@ export const groups = {
   createForumTopicReply (id, topicId, data, success, fail) {
     api.authenticatedRequest('POST', `/groups/${id}/topics/${topicId}/replies`, data, success, fail)
   },
+  deleteForumTopicReply (id, topicId, replyId, success, fail) {
+    api.authenticatedRequest('DELETE', `/groups/${id}/topics/${topicId}/replies/${replyId}`, null, success, fail)
+  },
 }

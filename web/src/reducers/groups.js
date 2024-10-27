@@ -160,7 +160,19 @@ function groups (state = initialState, action) {
     }
 
     case actions.groups.RECEIVE_TOPIC_REPLIES: {
-      return Object.assign({}, state, { topicReplies: action.replies })
+      const existingReplies = Object.assign([], state.topicReplies)
+      const topicReplies = []
+      action.replies.forEach(newReply => {
+        let found = false
+        existingReplies.forEach(existingReply => {
+          if (newReply._id === existingReply._id) {
+            found = true
+            topicReplies.push(Object.assign({}, existingReply, newReply))
+          }
+        })
+        if (!found) topicReplies.push(newReply)
+      })
+      return Object.assign({}, state, { topicReplies })
     }
 
     case actions.groups.DELETE_TOPIC_REPLY: {

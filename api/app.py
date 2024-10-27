@@ -645,6 +645,10 @@ def group_topic_replies_route(args, id, topic_id):
 def group_topic_replies_route_post(args, id, topic_id):
     return util.jsonify(groups.create_forum_topic_reply(util.get_user(required=True), id, topic_id, args))
 
+@app.route("/groups/<id>/topics/<topic_id>/replies/<reply_id>", methods=["DELETE"])
+def group_topic_reply_route_delete(id, topic_id, reply_id):
+    return util.jsonify(groups.delete_forum_topic_reply(util.get_user(required=True), id, topic_id, reply_id))
+
 # SEARCH
 
 
