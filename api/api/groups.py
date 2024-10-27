@@ -598,6 +598,31 @@ def create_forum_topic_reply(user, id, topic_id, data):
             attachment["url"] = uploads.get_presigned_url(
                 "groups/{0}/topics/{1}/{2}".format(id, topic_id, attachment["storedName"])
             )
+
+    for u in db.users.find(
+        {
+            "_id": {"$ne": user["_id"]},
+            "groups": id,
+            "subscriptions.email": "groupForumTopic-" + str(topic_id),
+        },
+        {"email": 1, "username": 1},
+    ):
+        mail.send(
+            {
+                "to_user": u,
+                "subject": "A new reply was posted to " + topic["title"],
+                "text": "Dear {0},\n\n{1} posted a new reply in {2} (in the group {3}) on {6}:\n\n{4}\n\nFollow the link below to visit the group:\n\n{5}".format(
+                    u["username"],
+                    user["username"],
+                    topic["title"],
+                    group["name"],
+                    data["content"],
+                    "{}/groups/{}/forum/topics/{}".format(APP_URL, str(id), str(topic_id)),
+                    APP_NAME,
+                ),
+            }
+        )
+
     return reply
 
 def get_forum_topic_replies(user, id, topic_id, data):

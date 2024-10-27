@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Input, Divider, Loader, Segment, Card, Dropdown, Button, Form, TextArea } from 'semantic-ui-react'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 import { Link, useParams, useLocation } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import actions from '../../../actions'
@@ -20,6 +20,7 @@ export default function ForumTopic () {
   const [loadingReplies, setLoadingReplies] = useState(false)
   const { hash } = useLocation();
   const { id, topicId, page : pageParam } = useParams()
+  const dispatch = useDispatch()
   const page = parseInt(pageParam) || 1
 
   const { user, group } = useSelector(state => {
@@ -51,6 +52,10 @@ export default function ForumTopic () {
     }
   }, [hash])
 
+  const toggleEmailSub = (key, enable) => {
+    if (enable) { api.users.createEmailSubscription(user.username, key, ({ subscriptions }) => dispatch(actions.users.updateSubscriptions(user._id, subscriptions)), err => toast.error(err.message)) } else { api.users.deleteEmailSubscription(user.username, key, ({ subscriptions }) => dispatch(actions.users.updateSubscriptions(user._id, subscriptions)), err => toast.error(err.message)) }
+  }
+
   function handleReply () {
     if (!newReply) return
     api.groups.createForumTopicReply(group._id, topicId, { content: newReply }, reply => {
@@ -80,15 +85,20 @@ export default function ForumTopic () {
       <Button basic as={Link} to={`/groups/${id}/forum`}>View all topics</Button>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20 }}>
         <h2>{topic?.title || 'Topic'}</h2>
-        {utils.hasGroupPermission(user, group, 'postForumTopicReplies') && totalPages > 0 &&
-          <Button color='teal' size='small' as={Link} to={`${BASE_ROUTE}/page/${totalPages}#forum-reply`} onClick={e => {
-            if (page === totalPages) {
-              e.preventDefault()
-              document.querySelector('#forum-reply textarea').focus()
-            }
-          }}>
-            Write a reply to this topic
-          </Button>}
+        <div>
+          {utils.hasEmailSubscription(user, `groupForumTopic-${topic?._id}`)
+            ? <Button color='blue' basic size='tiny' icon='check' content='Subscribed to email updates' onClick={e => toggleEmailSub(`groupForumTopic-${topic?._id}`, false)} />
+            : <Button color='blue' size='tiny' icon='rss' content='Subscribe to updates' onClick={e => toggleEmailSub(`groupForumTopic-${topic?._id}`, true)} />}
+          {utils.hasGroupPermission(user, group, 'postForumTopicReplies') && totalPages > 0 &&
+            <Button color='teal' size='small' as={Link} to={`${BASE_ROUTE}/page/${totalPages}#forum-reply`} onClick={e => {
+              if (page === totalPages) {
+                e.preventDefault()
+                document.querySelector('#forum-reply textarea').focus()
+              }
+            }}>
+              Write a reply to this topic
+            </Button>}
+          </div>
       </div>
       {loadingReplies && <Loader active />}
       {!loadingReplies && replies.length === 0 &&
@@ -144,6 +154,7 @@ export default function ForumTopic () {
               <NewFeedMessage user={user} group={group} topic={topic} forType='groupForum' onPosted={newReply => {
                 setTotalReplies(totalReplies + 1)
                 setReplies([...replies, newReply])
+                toggleEmailSub(`groupForumTopic-${topic?._id}`, true)
               }} />
             </div>)
           : (
