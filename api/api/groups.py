@@ -572,6 +572,7 @@ def create_forum_topic_reply(user, id, topic_id, data):
         "topic": topic_id,
         "user": user["_id"],
         "content": data["content"],
+        "attachments": data.get("attachments", []),
     }
     result = db.groupForumTopicReplies.insert_one(reply)
     db.groupForumTopics.update_one({"_id": topic_id},
@@ -588,6 +589,15 @@ def create_forum_topic_reply(user, id, topic_id, data):
         reply["author"]["avatarUrl"] = uploads.get_presigned_url(
             "users/{0}/{1}".format(user["_id"], user["avatar"])
         )
+    for attachment in reply["attachments"]:
+        if re.search(
+            r"(.jpg)|(.png)|(.jpeg)|(.gif)$", attachment["storedName"].lower()
+        ):
+            attachment["isImage"] = True
+        if attachment["type"] == "file":
+            attachment["url"] = uploads.get_presigned_url(
+                "groups/{0}/topics/{1}/{2}".format(id, topic_id, attachment["storedName"])
+            )
     return reply
 
 def get_forum_topic_replies(user, id, topic_id, data):
@@ -619,6 +629,17 @@ def get_forum_topic_replies(user, id, topic_id, data):
                 reply["author"]["avatarUrl"] = uploads.get_presigned_url(
                     "users/{0}/{1}".format(author["_id"], author["avatar"])
                 )
+        if "attachments" in reply:
+            for attachment in reply["attachments"]:
+                if attachment["type"] == "file":
+                    attachment["isImage"] = False
+                    if re.search(
+                        r"(.jpg)|(.png)|(.jpeg)|(.gif)$", attachment["storedName"].lower()
+                    ):
+                        attachment["isImage"] = True
+                    attachment["url"] = uploads.get_presigned_url(
+                        "groups/{0}/topics/{1}/{2}".format(id, topic_id, attachment["storedName"])
+                    )
    
     return {"topic": topic, "replies": replies, "totalReplies": total_replies, "page": page, "totalPages": math.ceil(total_replies / REPLIES_PER_PAGE)}
 

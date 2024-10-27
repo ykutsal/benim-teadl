@@ -15,8 +15,6 @@ const initialState = {
   projectFilter: '',
   groups: [],
   entries: [],
-  topics: [],
-  topicReplies: []
 }
 
 function groups (state = initialState, action) {
@@ -137,46 +135,6 @@ function groups (state = initialState, action) {
 
     case actions.groups.DELETE_ENTRY: {
       return Object.assign({}, state, { entries: state.entries.filter(e => e._id !== action.entryId) })
-    }
-
-    case actions.groups.RECEIVE_TOPICS: {
-      const existingTopics = Object.assign([], state.topics)
-      const topics = []
-      action.topics.forEach(newTopic => {
-        let found = false
-        existingTopics.forEach(existingTopic => {
-          if (newTopic._id === existingTopic._id) {
-            found = true
-            topics.push(Object.assign({}, existingTopic, newTopic))
-          }
-        })
-        if (!found) topics.push(newTopic)
-      })
-      return Object.assign({}, state, { topics })
-    }
-
-    case actions.groups.DELETE_TOPIC: {
-      return Object.assign({}, state, { topics: state.topics.filter(t => t._id !== action.topicId) })
-    }
-
-    case actions.groups.RECEIVE_TOPIC_REPLIES: {
-      const existingReplies = Object.assign([], state.topicReplies)
-      const topicReplies = []
-      action.replies.forEach(newReply => {
-        let found = false
-        existingReplies.forEach(existingReply => {
-          if (newReply._id === existingReply._id) {
-            found = true
-            topicReplies.push(Object.assign({}, existingReply, newReply))
-          }
-        })
-        if (!found) topicReplies.push(newReply)
-      })
-      return Object.assign({}, state, { topicReplies })
-    }
-
-    case actions.groups.DELETE_TOPIC_REPLY: {
-      return Object.assign({}, state, { topicReplies: state.topicReplies.filter(r => r._id !== action.replyId) })
     }
 
     default: {

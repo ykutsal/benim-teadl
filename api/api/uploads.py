@@ -6,6 +6,7 @@ from bson.objectid import ObjectId
 import boto3
 import blurhash
 from util import database, util
+from api.groups import has_group_permission
 
 
 def sanitise_filename(s):
@@ -66,6 +67,15 @@ def generate_file_upload_request(
     if for_type == "group":
         allowed = ObjectId(for_id) in user.get("groups", [])
         path = "groups/" + for_id + "/"
+    if for_type == 'groupForum':
+        topic = db.groupForumTopics.find_one(ObjectId(for_id))
+        if not topic:
+            raise util.errors.NotFound("Topic not found")
+        group = db.groups.find_one(topic['group'])
+        if not group:
+            raise util.errors.NotFound("Group not found")
+        allowed = has_group_permission(user, group, 'postForumTopicReplies')
+        path = "groups/" + str(group['_id']) + "/topics/" + for_id + "/"
     if not allowed:
         raise util.errors.Forbidden("You're not allowed to upload this file")
 

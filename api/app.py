@@ -640,6 +640,7 @@ def group_topic_replies_route(args, id, topic_id):
 @use_args(
     {
         "content": fields.Str(required=True, validate=validate.Length(min=1)),
+        "attachments": fields.List(fields.Dict(), allow_none=True),
     }
 )
 def group_topic_replies_route_post(args, id, topic_id):

@@ -18,7 +18,6 @@ export default function Forum () {
 
   const { user, group } = useSelector(state => {
     const group = state.groups.groups?.filter(g => g._id === id)[0]
-    const topics = state.groups.topics.filter(t => t.group === id) 
     const user = state.users.users.filter(u => state.auth.currentUserId === u._id)[0]
     return { user, group }
   })

@@ -22,10 +22,11 @@ const NewFeedMessage = connect(
     updateReplyingTo: entryId => dispatch(actions.posts.updateReplyingTo(entryId)),
     updatePosting: p => dispatch(actions.posts.updatePosting(p))
   })
-)(({ autoFocus, inReplyTo, user, forType, group, object, projects, post, attachments, attachmentUploading, replyingTo, posting, placeholder, noAttachments, addAttachment, deleteAttachment, updatePost, updateAttachmentUploading, clear, updateReplyingTo, updatePosting, onPosted }) => {
+)(({ autoFocus, inReplyTo, user, forType, group, object, topic, projects, post, attachments, attachmentUploading, replyingTo, posting, placeholder, noAttachments, addAttachment, deleteAttachment, updatePost, updateAttachmentUploading, clear, updateReplyingTo, updatePosting, onPosted }) => {
   let forObj
   if (forType === 'group') forObj = group
   if (forType === 'object') forObj = object
+  if (forType === 'groupForum') forObj = topic
 
   const attachProject = (project) => {
     addAttachment({
@@ -59,6 +60,9 @@ const NewFeedMessage = connect(
     }
     if (forType === 'object') {
       api.objects.createComment(object._id, data, successCallback, errorCallback)
+    }
+    if (forType === 'groupForum') {
+      api.groups.createForumTopicReply(group._id, topic._id, data, successCallback, errorCallback)
     }
   }
 

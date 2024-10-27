@@ -7,6 +7,8 @@ import actions from '../../../actions'
 import api from '../../../api'
 import utils from '../../../utils/utils'
 import UserChip from '../../includes/UserChip'
+import NewFeedMessage from '../../includes/NewFeedMessage'
+import StartChatImage from '../../../images/startchat.png'
 
 export default function ForumTopic () {
   const [newReply, setNewReply] = useState('')
@@ -88,11 +90,15 @@ export default function ForumTopic () {
           </Button>}
       </div>
       {loadingReplies && <Loader active />}
-      {!loadingReplies && replies.length === 0 && <p>No replies yet</p>}
+      {!loadingReplies && replies.length === 0 &&
+        <Segment placeholder textAlign='center'>
+          <img src={StartChatImage} alt="Start chatting" style={{ width: 200, margin: '20px auto' }} />
+          <p>This topic doesn't have any replies yet.</p>
+        </Segment>}
 
       {replies.map(reply => (
         <Segment key={reply._id}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
             <UserChip user={reply.author} compact />
             <div style={{ fontSize: 12, color: 'rgb(150,150,150)', display: 'flex' }}>
               <div>{new Date(reply.createdAt).toLocaleString()}</div>
@@ -101,6 +107,24 @@ export default function ForumTopic () {
             </div>
           </div>
           <p>{reply.content}</p>
+          {reply.attachments && reply.attachments.length > 0 &&
+            <div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 10 }}>
+                {reply.attachments.filter(a => a.isImage).map(a =>
+                  <a key={a.storedName} href={a.url} target="blank" rel="noopener noreferrer"><div style={{ width: 100, height: 100, background: `url(${a.url}) center center / cover`, marginRight: 10, borderRadius: 10 }} /></a>)}
+              </div>
+              <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap' }}>
+                {reply.attachments.map(a => {
+                  if (a.type === 'project') {
+                    return <Button key={a.fullName} as={Link} to={`/${a.fullName}`} size='tiny' icon='book' content={a.name} style={{ margin: 4 }} />
+                  }
+                  else if (a.type === 'file' && !a.isImage) {
+                    return <Button as='a' href={a.url} target="blank" rel="noopener noreferrer" basic compact size='tiny' style={{ margin: 5 }} icon='download' content={a.name} />
+                  }
+                  return null
+                })}
+              </div>
+            </div>}
         </Segment>
       ))}
 
@@ -115,10 +139,12 @@ export default function ForumTopic () {
       {utils.hasGroupPermission(user, group, 'postForumTopicReplies') &&
         (page >= totalPages
           ? (
-            <Form id="forum-reply">
-              <TextArea placeholder='Write a reply to this topic...' value={newReply} onChange={e => setNewReply(e.target.value)} />
-              <Button color='teal' onClick={handleReply} style={{ marginTop: 10 }}>Post your reply</Button>
-            </Form>)
+            <div id="forum-reply">
+              <NewFeedMessage user={user} group={group} topic={topic} forType='groupForum' onPosted={newReply => {
+                setTotalReplies(totalReplies + 1)
+                setReplies([...replies, newReply])
+              }} />
+            </div>)
           : (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: 20 }}>
               <Button color='teal' as={Link} to={`${BASE_ROUTE}/page/${totalPages}#forum-reply`}>Write a reply to this topic</Button>
