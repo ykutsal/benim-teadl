@@ -6,6 +6,7 @@ const initialState = {
   newGroupName: 'My group',
   newGroupDescription: '',
   newGroupClosed: false,
+  newGroupAdvertised: true,
   loadingEntries: false,
   newEntry: '',
   newEntryAttachments: [],
@@ -27,6 +28,9 @@ function groups (state = initialState, action) {
     }
     case actions.groups.UPDATE_NEW_GROUP_CLOSED: {
       return Object.assign({}, state, { newGroupClosed: action.closed })
+    }
+    case actions.groups.UPDATE_NEW_GROUP_ADVERTISED: {
+      return Object.assign({}, state, { newGroupAdvertised: action.advertised })
     }
     case actions.groups.REQUEST_GROUPS: {
       return Object.assign({}, state, { loading: action.loading ?? true })

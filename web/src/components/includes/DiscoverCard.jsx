@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Card, List } from 'semantic-ui-react'
+import { Card, List, Icon } from 'semantic-ui-react'
 import { Link } from 'react-router-dom'
 import { BulletList } from 'react-content-loader'
 import { useSelector } from 'react-redux'
@@ -11,6 +11,7 @@ import FollowButton from './FollowButton'
 export default function ExploreCard ({ count, asCard }) {
   const [highlightProjects, setHighlightProjects] = useState([])
   const [highlightUsers, setHighlightUsers] = useState([])
+  const [highlightGroups, setHighlightGroups] = useState([])
   const [loading, setLoading] = useState(false)
 
   const { user } = useSelector(state => {
@@ -21,9 +22,10 @@ export default function ExploreCard ({ count, asCard }) {
 
   useEffect(() => {
     setLoading(true)
-    api.search.discover(count || 3, ({ highlightProjects, highlightUsers }) => {
+    api.search.discover(count || 3, ({ highlightProjects, highlightUsers, highlightGroups }) => {
       setHighlightProjects(highlightProjects)
       setHighlightUsers(highlightUsers)
+      setHighlightGroups(highlightGroups)
       setLoading(false)
     })
   }, [userId])
@@ -73,6 +75,20 @@ export default function ExploreCard ({ count, asCard }) {
                 </List.Item>
               )}
             </List>
+          </>}
+
+        <h4>Discover a group</h4>
+        {loading && <BulletList />}
+        {highlightGroups?.length > 0 &&
+          <>
+            {highlightGroups?.map(g =>
+              <div key={g._id} style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
+                {g.imageUrl
+                  ? <div style={{ display: 'inline-block', width: '30px', height: '30px', overflow: 'hidden', borderRadius: 7, backgroundImage: `url(${g.imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
+                  : <div style={{ width: '30px', textAlign: 'center' }}><Icon name='users' size='large' verticalAlign='middle' /></div>}
+                <Link to={`/groups/${g._id}`} style={{ marginLeft: 10 }}>{g.name}</Link>
+              </div>
+            )}
           </>}
       </div>
     )

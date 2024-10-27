@@ -31,8 +31,8 @@ function Settings () {
 
   const saveGroup = () => {
     dispatch(actions.groups.request(true))
-    const { _id, name, description, closed } = group
-    api.groups.update(_id, { name, description, closed }, () => {
+    const { _id, name, description, closed, advertised } = group
+    api.groups.update(_id, { name, description, closed, advertised }, () => {
       dispatch(actions.groups.request(false))
       toast.info('Group updated')
     }, err => {
@@ -84,8 +84,12 @@ function Settings () {
           <Form.Input label='Group name' value={group.name} onChange={e => dispatch(actions.groups.updateGroup(group._id, { name: e.target.value }))} />
           <Form.TextArea label='Group description' value={group.description} onChange={e => dispatch(actions.groups.updateGroup(group._id, { description: e.target.value }))} />
           <Form.Checkbox toggle checked={group.closed} label='Closed group' onChange={(e, c) => dispatch(actions.groups.updateGroup(group._id, { closed: c.checked }))} />
-          <div style={{ marginLeft: 63, color: 'rgb(150,150,150)' }}>
+          <div style={{ marginLeft: 63, color: 'rgb(150,150,150)', marginBottom: 20 }}>
             <p>In a closed group, new members must be invited or approved to join.</p>
+          </div>
+          <Form.Checkbox toggle checked={group.advertised} label='Publicise this group' onChange={(e, c) => dispatch(actions.groups.updateGroup(group._id, { advertised: c.checked }))} />
+          <div style={{ marginLeft: 63, color: 'rgb(150,150,150)' }}>
+            <p>If a group is publicised, it may allow other people to discover the group.</p>
           </div>
 
           <Divider hidden />

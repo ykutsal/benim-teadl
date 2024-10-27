@@ -87,24 +87,23 @@ function Group () {
                   <Image src={group.imageUrl} wrapped ui={false} />}
                 {group.description &&
                   <Card.Content>{group.description}</Card.Content>}
-                {group.closed &&
-                  <Card.Content>
-                    {utils.isInGroup(user, group._id) &&
-                      <div>
-                        <Button color='yellow' basic size='tiny' fluid icon='check' content='Member' onClick={leave} style={{ marginBottom: 5 }} />
-                      </div>}
-                    {!utils.isInGroup(user, group._id) &&
-                      (group.closed
-                        ? <Button disabled={myRequests?.length > 0} color='yellow' size='tiny' fluid icon='user plus' content='Request to join' onClick={requestToJoin} />
-                        : <Button color='yellow' size='tiny' fluid icon='user plus' content='Join group' onClick={join} />
-                      )}
-                    <Card.Meta>
-                      {requests?.length > 0 && utils.isGroupAdmin(user, group) &&
-                        <Button as={Link} to={`/groups/${group._id}/members`} size='tiny' fluid color='teal' icon='user plus' content='Manage join requests' />}
-                      {utils.isGroupAdmin(user, group) && !utils.hasSubscription(user, 'groups.joinRequested') &&
-                        <Button as={Link} to='/settings/notifications' icon='envelope' size='tiny' fluid basic content='Email me join requests' />}
-                    </Card.Meta>
-                  </Card.Content>}
+                <Card.Content>
+                  {utils.isInGroup(user, group._id) &&
+                    <div>
+                      <Button color='yellow' basic size='tiny' fluid icon='check' content='Member' onClick={leave} style={{ marginBottom: 5 }} />
+                    </div>}
+                  {!utils.isInGroup(user, group._id) &&
+                    (group.closed
+                      ? <Button disabled={myRequests?.length > 0} color='yellow' size='tiny' fluid icon='user plus' content='Request to join' onClick={requestToJoin} />
+                      : <Button color='yellow' size='tiny' fluid icon='user plus' content='Join group' onClick={join} />
+                    )}
+                  <Card.Meta>
+                    {requests?.length > 0 && utils.isGroupAdmin(user, group) &&
+                      <Button as={Link} to={`/groups/${group._id}/members`} size='tiny' fluid color='teal' icon='user plus' content='Manage join requests' />}
+                    {utils.isGroupAdmin(user, group) && !utils.hasSubscription(user, 'groups.joinRequested') &&
+                      <Button as={Link} to='/settings/notifications' icon='envelope' size='tiny' fluid basic content='Email me join requests' />}
+                  </Card.Meta>
+                </Card.Content>
               </Card>
 
               {utils.isInGroup(user, group._id) &&

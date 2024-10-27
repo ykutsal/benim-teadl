@@ -14,15 +14,15 @@ function NewGroup () {
   const navigate = useNavigate()
   const dispatch = useDispatch()
 
-  const { user, newGroupName, newGroupDescription, newGroupClosed, loading } = useSelector(state => {
+  const { user, newGroupName, newGroupDescription, newGroupClosed, newGroupAdvertised, loading } = useSelector(state => {
     const user = state.users.users.filter(u => state.auth.currentUserId === u._id)[0]
-    const { loading, newGroupName, newGroupDescription, newGroupClosed } = state.groups
-    return { user, newGroupName, newGroupDescription, newGroupClosed, loading }
+    const { loading, newGroupName, newGroupDescription, newGroupClosed, newGroupAdvertised } = state.groups
+    return { user, newGroupName, newGroupDescription, newGroupClosed, newGroupAdvertised, loading }
   })
 
   const createGroup = () => {
     dispatch(actions.groups.request(true))
-    api.groups.create({ name: newGroupName, description: newGroupDescription, closed: newGroupClosed }, (group) => {
+    api.groups.create({ name: newGroupName, description: newGroupDescription, closed: newGroupClosed, advertised: newGroupAdvertised }, (group) => {
       dispatch(actions.groups.receiveGroup(group))
       dispatch(actions.groups.request(false))
       navigate(`/groups/${group._id}/members`)
@@ -58,7 +58,12 @@ function NewGroup () {
 
         <Checkbox style={{ marginTop: 40 }} toggle checked={newGroupClosed} label='Make this group a closed group' onChange={(e, c) => dispatch(actions.groups.updateNewGroupClosed(c.checked))} />
         <div style={{ marginLeft: 63, color: 'rgb(150,150,150)' }}>
-          <p>Closed groups are more restrictive and new members must be invited or approved to join. Members can join non-closed groups without being invited.</p>
+          <p>In a <strong>closed</strong> group, new members must be invited or approved to join. Members can join <strong>non-closed</strong> groups by themselves.</p>
+        </div>
+
+        <Checkbox style={{ marginTop: 20 }} toggle label='Publicise my group for others to join' checked={newGroupAdvertised} onChange={(e, c) => dispatch(actions.groups.updateNewGroupAdvertised(c.checked))} />
+        <div style={{ marginLeft: 63, color: 'rgb(150,150,150)' }}>
+          <p>Your group may show up on the homepage of other users, allowing them to join (or request to join).</p>
         </div>
 
         <Divider section />

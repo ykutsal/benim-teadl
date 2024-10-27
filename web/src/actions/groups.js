@@ -3,6 +3,7 @@ export default {
   UPDATE_NEW_GROUP_NAME: 'UPDATE_NEW_GROUP_NAME',
   UPDATE_NEW_GROUP_DESCRIPTION: 'UPDATE_NEW_GROUP_DESCRIPTION',
   UPDATE_NEW_GROUP_CLOSED: 'UPDATE_NEW_GROUP_CLOSED',
+  UPDATE_NEW_GROUP_ADVERTISED: 'UPDATE_NEW_GROUP_ADVERTISED',
   REQUEST_GROUPS: 'REQUEST_GROUPS',
   REQUEST_FAILED: 'REQUEST_FAILED',
   RECEIVE_GROUPS: 'RECEIVE_GROUPS',
@@ -29,6 +30,9 @@ export default {
   },
   updateNewGroupClosed (closed) {
     return { type: this.UPDATE_NEW_GROUP_CLOSED, closed }
+  },
+  updateNewGroupAdvertised (advertised) {
+    return { type: this.UPDATE_NEW_GROUP_ADVERTISED, advertised }
   },
 
   request (loading) {

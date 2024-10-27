@@ -105,6 +105,7 @@ def discover(user, count=3):
     db = database.get_db()
     projects = []
     users = []
+    groups = []
 
     all_projects_query = {
         "name": {"$not": re.compile("my new project", re.IGNORECASE)},
@@ -165,9 +166,25 @@ def discover(user, count=3):
         if len(users) >= count:
             break
 
+    all_groups = list(
+        db.groups.find(
+            {"advertised": True, "name": {"$ne": "My group"}}, {"name": 1, "image": 1}
+        )
+    )
+    random.shuffle(all_groups)
+    for g in all_groups:
+        if "image" in g:
+            g["imageUrl"] = uploads.get_presigned_url(
+                "groups/{0}/{1}".format(g["_id"], g["image"])
+            )
+        groups.append(g)
+        if len(groups) >= count:
+            break
+
     return {
         "highlightProjects": projects,
         "highlightUsers": users,
+        "highlightGroups": groups,
     }
 
 
