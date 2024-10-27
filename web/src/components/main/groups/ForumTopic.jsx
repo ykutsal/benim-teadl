@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Input, Divider, Loader, Segment, Card, Dropdown, Button, Form, TextArea } from 'semantic-ui-react'
-import { useSelector, useDispatch } from 'react-redux'
+import { useSelector } from 'react-redux'
 import { Link, useParams, useLocation } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import actions from '../../../actions'
@@ -10,27 +10,26 @@ import UserChip from '../../includes/UserChip'
 
 export default function ForumTopic () {
   const [newReply, setNewReply] = useState('')
+  const [topic, setTopic] = useState(null)
   const [replies, setReplies] = useState([])
   const [totalReplies, setTotalReplies] = useState(0)
   const [totalPages, setTotalPages] = useState(1)
   const [loadingReplies, setLoadingReplies] = useState(false)
-  const dispatch = useDispatch()
   const { hash } = useLocation();
   const { id, topicId, page : pageParam } = useParams()
   const page = parseInt(pageParam) || 1
 
-  const { user, group, topic } = useSelector(state => {
+  const { user, group } = useSelector(state => {
     const group = state.groups.groups.filter(g => g._id === id)[0]
     const user = state.users.users.filter(u => state.auth.currentUserId === u._id)[0]
-    const topic = state.groups.topics.filter(t => t._id === topicId)[0]
-    return { user, group, topic }
+    return { user, group }
   })
 
   useEffect(() => {
     setLoadingReplies(true)
     api.groups.getForumTopicReplies(group._id, topicId, page, ({ topic, replies, totalReplies, totalPages }) => {
       setLoadingReplies(false)
-      dispatch(actions.groups.receiveTopics([topic]))
+      setTopic(topic)
       setReplies(replies)
       setTotalReplies(totalReplies)
       setTotalPages(totalPages)
