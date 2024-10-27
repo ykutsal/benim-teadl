@@ -491,6 +491,7 @@ def get_projects(user, id):
                 break
     return {"projects": projects}
 
+
 def create_forum_topic(user, id, data):
     db = database.get_db()
     id = ObjectId(id)
@@ -510,6 +511,7 @@ def create_forum_topic(user, id, data):
     topic["_id"] = result.inserted_id
     return topic
 
+
 def update_forum_topic(user, id, topic_id, data):
     db = database.get_db()
     id = ObjectId(id)
@@ -528,6 +530,7 @@ def update_forum_topic(user, id, topic_id, data):
         db.groupForumTopics.update_one({"_id": topic_id}, updater)
     return db.groupForumTopics.find_one({"_id": topic_id})
 
+
 def delete_forum_topic(user, id, topic_id):
     db = database.get_db()
     id = ObjectId(id)
@@ -544,6 +547,7 @@ def delete_forum_topic(user, id, topic_id):
     db.groupForumTopicReplies.delete_many({"topic": topic_id})
     return {"deletedTopic": topic_id}
 
+
 def get_forum_topics(user, id):
     db = database.get_db()
     id = ObjectId(id)
@@ -551,8 +555,17 @@ def get_forum_topics(user, id):
     if not group:
         raise util.errors.NotFound("Group not found")
     if not has_group_permission(user, group, "viewForumTopics"):
-        raise util.errors.Forbidden("You don't have permission to view the forum topics")
-    return {"topics": list(db.groupForumTopics.find({"group": id}).sort("createdAt", pymongo.DESCENDING))}
+        raise util.errors.Forbidden(
+            "You don't have permission to view the forum topics"
+        )
+    return {
+        "topics": list(
+            db.groupForumTopics.find({"group": id}).sort(
+                "createdAt", pymongo.DESCENDING
+            )
+        )
+    }
+
 
 def create_forum_topic_reply(user, id, topic_id, data):
     db = database.get_db()
@@ -575,8 +588,17 @@ def create_forum_topic_reply(user, id, topic_id, data):
         "attachments": data.get("attachments", []),
     }
     result = db.groupForumTopicReplies.insert_one(reply)
-    db.groupForumTopics.update_one({"_id": topic_id},
-        {"$set": {"lastReplyAt": reply["createdAt"], "totalReplies": db.groupForumTopicReplies.count_documents({"topic": topic_id}), "lastReply": result.inserted_id}}
+    db.groupForumTopics.update_one(
+        {"_id": topic_id},
+        {
+            "$set": {
+                "lastReplyAt": reply["createdAt"],
+                "totalReplies": db.groupForumTopicReplies.count_documents(
+                    {"topic": topic_id}
+                ),
+                "lastReply": result.inserted_id,
+            }
+        },
     )
 
     reply["_id"] = result.inserted_id
@@ -596,7 +618,9 @@ def create_forum_topic_reply(user, id, topic_id, data):
             attachment["isImage"] = True
         if attachment["type"] == "file":
             attachment["url"] = uploads.get_presigned_url(
-                "groups/{0}/topics/{1}/{2}".format(id, topic_id, attachment["storedName"])
+                "groups/{0}/topics/{1}/{2}".format(
+                    id, topic_id, attachment["storedName"]
+                )
             )
 
     for u in db.users.find(
@@ -617,13 +641,16 @@ def create_forum_topic_reply(user, id, topic_id, data):
                     topic["title"],
                     group["name"],
                     data["content"],
-                    "{}/groups/{}/forum/topics/{}".format(APP_URL, str(id), str(topic_id)),
+                    "{}/groups/{}/forum/topics/{}".format(
+                        APP_URL, str(id), str(topic_id)
+                    ),
                     APP_NAME,
                 ),
             }
         )
 
     return reply
+
 
 def get_forum_topic_replies(user, id, topic_id, data):
     REPLIES_PER_PAGE = 20
@@ -638,9 +665,16 @@ def get_forum_topic_replies(user, id, topic_id, data):
     if not topic or topic.get("group") != id:
         raise util.errors.NotFound("Topic not found")
     if not has_group_permission(user, group, "viewForumTopics"):
-        raise util.errors.Forbidden("You don't have permission to view the forum topics")
+        raise util.errors.Forbidden(
+            "You don't have permission to view the forum topics"
+        )
     total_replies = db.groupForumTopicReplies.count_documents({"topic": topic_id})
-    replies = list(db.groupForumTopicReplies.find({"topic": topic_id}).sort("createdAt", pymongo.ASCENDING).skip((page - 1) * REPLIES_PER_PAGE).limit(REPLIES_PER_PAGE))
+    replies = list(
+        db.groupForumTopicReplies.find({"topic": topic_id})
+        .sort("createdAt", pymongo.ASCENDING)
+        .skip((page - 1) * REPLIES_PER_PAGE)
+        .limit(REPLIES_PER_PAGE)
+    )
     authors = list(
         db.users.find(
             {"_id": {"$in": [r["user"] for r in replies]}}, {"username": 1, "avatar": 1}
@@ -659,14 +693,24 @@ def get_forum_topic_replies(user, id, topic_id, data):
                 if attachment["type"] == "file":
                     attachment["isImage"] = False
                     if re.search(
-                        r"(.jpg)|(.png)|(.jpeg)|(.gif)$", attachment["storedName"].lower()
+                        r"(.jpg)|(.png)|(.jpeg)|(.gif)$",
+                        attachment["storedName"].lower(),
                     ):
                         attachment["isImage"] = True
                     attachment["url"] = uploads.get_presigned_url(
-                        "groups/{0}/topics/{1}/{2}".format(id, topic_id, attachment["storedName"])
+                        "groups/{0}/topics/{1}/{2}".format(
+                            id, topic_id, attachment["storedName"]
+                        )
                     )
-   
-    return {"topic": topic, "replies": replies, "totalReplies": total_replies, "page": page, "totalPages": math.ceil(total_replies / REPLIES_PER_PAGE)}
+
+    return {
+        "topic": topic,
+        "replies": replies,
+        "totalReplies": total_replies,
+        "page": page,
+        "totalPages": math.ceil(total_replies / REPLIES_PER_PAGE),
+    }
+
 
 def delete_forum_topic_reply(user, id, topic_id, reply_id):
     db = database.get_db()
@@ -685,8 +729,18 @@ def delete_forum_topic_reply(user, id, topic_id, reply_id):
     if not (user["_id"] in group.get("admins", []) or user["_id"] == reply.get("user")):
         raise util.errors.Forbidden("You don't have permission to delete the reply")
     db.groupForumTopicReplies.delete_one({"_id": reply_id})
-    last_reply = db.groupForumTopicReplies.find_one({"topic": topic_id}, sort=[("createdAt", pymongo.DESCENDING)])
-    db.groupForumTopics.update_one({"_id": topic_id},
-        {"$set": {"totalReplies": db.groupForumTopicReplies.count_documents({"topic": topic_id}), "lastReply": last_reply["_id"] if last_reply else None}}
+    last_reply = db.groupForumTopicReplies.find_one(
+        {"topic": topic_id}, sort=[("createdAt", pymongo.DESCENDING)]
+    )
+    db.groupForumTopics.update_one(
+        {"_id": topic_id},
+        {
+            "$set": {
+                "totalReplies": db.groupForumTopicReplies.count_documents(
+                    {"topic": topic_id}
+                ),
+                "lastReply": last_reply["_id"] if last_reply else None,
+            }
+        },
     )
     return {"deletedReply": reply_id}

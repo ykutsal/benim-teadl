@@ -84,5 +84,5 @@ export const groups = {
   },
   deleteForumTopicReply (id, topicId, replyId, success, fail) {
     api.authenticatedRequest('DELETE', `/groups/${id}/topics/${topicId}/replies/${replyId}`, null, success, fail)
-  },
+  }
 }

@@ -598,9 +598,11 @@ def group_requests_route(id):
             invitations.get_group_requests(util.get_user(required=True), id)
         )
 
+
 @app.route("/groups/<id>/topics", methods=["GET"])
 def group_topics_route(id):
     return util.jsonify(groups.get_forum_topics(util.get_user(required=True), id))
+
 
 @app.route("/groups/<id>/topics", methods=["POST"])
 @use_args(
@@ -610,7 +612,10 @@ def group_topics_route(id):
     }
 )
 def group_topics_route_post(args, id):
-    return util.jsonify(groups.create_forum_topic(util.get_user(required=True), id, args))
+    return util.jsonify(
+        groups.create_forum_topic(util.get_user(required=True), id, args)
+    )
+
 
 @app.route("/groups/<id>/topics/<topic_id>", methods=["PUT"])
 @use_args(
@@ -620,11 +625,17 @@ def group_topics_route_post(args, id):
     }
 )
 def group_topic_route_put(args, id, topic_id):
-    return util.jsonify(groups.update_forum_topic(util.get_user(required=True), id, topic_id, args))
+    return util.jsonify(
+        groups.update_forum_topic(util.get_user(required=True), id, topic_id, args)
+    )
+
 
 @app.route("/groups/<id>/topics/<topic_id>", methods=["DELETE"])
 def group_topic_route_delete(id, topic_id):
-    return util.jsonify(groups.delete_forum_topic(util.get_user(required=True), id, topic_id))
+    return util.jsonify(
+        groups.delete_forum_topic(util.get_user(required=True), id, topic_id)
+    )
+
 
 @app.route("/groups/<id>/topics/<topic_id>/replies", methods=["GET"])
 @use_args(
@@ -634,7 +645,10 @@ def group_topic_route_delete(id, topic_id):
     location="query",
 )
 def group_topic_replies_route(args, id, topic_id):
-    return util.jsonify(groups.get_forum_topic_replies(util.get_user(required=True), id, topic_id, args))
+    return util.jsonify(
+        groups.get_forum_topic_replies(util.get_user(required=True), id, topic_id, args)
+    )
+
 
 @app.route("/groups/<id>/topics/<topic_id>/replies", methods=["POST"])
 @use_args(
@@ -644,11 +658,21 @@ def group_topic_replies_route(args, id, topic_id):
     }
 )
 def group_topic_replies_route_post(args, id, topic_id):
-    return util.jsonify(groups.create_forum_topic_reply(util.get_user(required=True), id, topic_id, args))
+    return util.jsonify(
+        groups.create_forum_topic_reply(
+            util.get_user(required=True), id, topic_id, args
+        )
+    )
+
 
 @app.route("/groups/<id>/topics/<topic_id>/replies/<reply_id>", methods=["DELETE"])
 def group_topic_reply_route_delete(id, topic_id, reply_id):
-    return util.jsonify(groups.delete_forum_topic_reply(util.get_user(required=True), id, topic_id, reply_id))
+    return util.jsonify(
+        groups.delete_forum_topic_reply(
+            util.get_user(required=True), id, topic_id, reply_id
+        )
+    )
+
 
 # SEARCH
 

@@ -14,7 +14,7 @@ const initialState = {
   replyingToEntry: '',
   projectFilter: '',
   groups: [],
-  entries: [],
+  entries: []
 }
 
 function groups (state = initialState, action) {

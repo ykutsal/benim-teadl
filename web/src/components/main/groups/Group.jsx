@@ -110,14 +110,14 @@ function Group () {
               {utils.isInGroup(user, group._id) &&
                 <Menu fluid vertical>
                   <Menu.Item active={utils.activePath('^/groups/[a-zA-Z0-9]+$')} as={Link} to={`/groups/${group._id}`} icon='bullhorn' content='Notice Board' />
-                  {utils.hasGroupPermission(user, group, 'viewForumTopics') && 
-                      <Menu.Item active={utils.activePath('forum')} as={Link} to={`/groups/${group._id}/forum`} icon='comments' content='Forum' />}
+                  {utils.hasGroupPermission(user, group, 'viewForumTopics') &&
+                    <Menu.Item active={utils.activePath('forum')} as={Link} to={`/groups/${group._id}/forum`} icon='comments' content='Forum Topics' />}
                   {utils.hasGroupPermission(user, group, 'viewMembers') &&
-                      <Menu.Item active={utils.activePath('members')} as={Link} to={`/groups/${group._id}/members`} icon='user' content='Members' />}
-                    {utils.hasGroupPermission(user, group, 'viewProjects') &&
-                      <Menu.Item active={utils.activePath('projects')} as={Link} to={`/groups/${group._id}/projects`} icon='book' content='Projects' />}
-                    {utils.isGroupAdmin(user, group) &&
-                      <Menu.Item active={utils.activePath('settings')} as={Link} to={`/groups/${group._id}/settings`} icon='settings' content='Settings' />}
+                    <Menu.Item active={utils.activePath('members')} as={Link} to={`/groups/${group._id}/members`} icon='user' content='Members' />}
+                  {utils.hasGroupPermission(user, group, 'viewProjects') &&
+                    <Menu.Item active={utils.activePath('projects')} as={Link} to={`/groups/${group._id}/projects`} icon='book' content='Projects' />}
+                  {utils.isGroupAdmin(user, group) &&
+                    <Menu.Item active={utils.activePath('settings')} as={Link} to={`/groups/${group._id}/settings`} icon='settings' content='Settings' />}
                 </Menu>}
 
               <Card fluid color='yellow'>

@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react'
-import { Form, Input, TextArea, Divider, Modal, Loader, Segment, Card, Dropdown, Button } from 'semantic-ui-react'
+import { Form, Input, TextArea, Modal, Loader, Segment, Card, Button } from 'semantic-ui-react'
 import { useSelector } from 'react-redux'
-import { Link, Outlet } from 'react-router-dom'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import moment from 'moment'
-import actions from '../../../actions'
 import api from '../../../api'
 import utils from '../../../utils/utils.js'
 import TrendsImage from '../../../images/trends.png'
@@ -59,37 +57,37 @@ export default function Forum () {
       {loadingTopics
         ? <Loader active />
         : (
-          topics.length === 0
-            ? (
-              <Segment placeholder textAlign='center'>
-                <img src={TrendsImage} alt='No topics' style={{ maxWidth: 300, display: 'block', margin: '10px auto' }} />
-                <h3>Forum topics</h3>
-                <p>This group doesn't yet have any forum topics.</p>
-              </Segment>)
-            : (
-              <Card.Group>
-                {filteredTopics?.map(topic => (
-                  <Card key={topic._id}>
-                    <Card.Content as={Link} to={`/groups/${group._id}/forum/topics/${topic._id}`}>
-                      <Card.Header>{topic.title}</Card.Header>
-                      <Card.Description>{topic.description}</Card.Description>
-                    </Card.Content>
-                    {topic.totalReplies > 0 &&
-                      <Card.Content extra>
-                        {topic.totalReplies} {topic.totalReplies === 1 ? 'reply' : 'replies'} (last {moment(topic.lastReplyAt).fromNow()})
-                      </Card.Content>}
-                    {(utils.isGroupAdmin(user, group) || topic.user === user._id) &&
-                      <Card.Content extra>
-                        <TopicCreator
-                          topic={topic}
-                          trigger={<Button size='tiny' basic>Edit</Button>}
-                          onCreateTopic={newTopic => setTopics(topics.map(t => t._id === newTopic._id ? newTopic : t))}
-                        />
-                        <Button size='tiny' basic onClick={() => deleteTopic(topic._id)} color='orange'>Delete</Button>
-                      </Card.Content>}
-                  </Card>
-                ))}
-              </Card.Group>))}
+            topics.length === 0
+              ? (
+                <Segment placeholder textAlign='center'>
+                  <img src={TrendsImage} alt='No topics' style={{ maxWidth: 300, display: 'block', margin: '10px auto' }} />
+                  <h3>Forum topics</h3>
+                  <p>This group doesn't yet have any forum topics.</p>
+                </Segment>)
+              : (
+                <Card.Group>
+                  {filteredTopics?.map(topic => (
+                    <Card key={topic._id}>
+                      <Card.Content as={Link} to={`/groups/${group._id}/forum/topics/${topic._id}`}>
+                        <Card.Header>{topic.title}</Card.Header>
+                        <Card.Description>{topic.description}</Card.Description>
+                      </Card.Content>
+                      {topic.totalReplies > 0 &&
+                        <Card.Content extra>
+                          {topic.totalReplies} {topic.totalReplies === 1 ? 'reply' : 'replies'} (last {moment(topic.lastReplyAt).fromNow()})
+                        </Card.Content>}
+                      {(utils.isGroupAdmin(user, group) || topic.user === user._id) &&
+                        <Card.Content extra>
+                          <TopicCreator
+                            topic={topic}
+                            trigger={<Button size='tiny' basic>Edit</Button>}
+                            onCreateTopic={newTopic => setTopics(topics.map(t => t._id === newTopic._id ? newTopic : t))}
+                          />
+                          <Button size='tiny' basic onClick={() => deleteTopic(topic._id)} color='orange'>Delete</Button>
+                        </Card.Content>}
+                    </Card>
+                  ))}
+                </Card.Group>))}
     </div>
   )
 }
@@ -110,8 +108,7 @@ function TopicCreator ({ topic, trigger, onCreateTopic }) {
     }
     if (topic) {
       api.groups.updateForumTopic(id, topic._id, { title, description }, successCb, errorCb)
-    }
-    else {
+    } else {
       api.groups.createForumTopic(id, { title, description }, successCb, errorCb)
     }
   }
@@ -124,7 +121,7 @@ function TopicCreator ({ topic, trigger, onCreateTopic }) {
         <Modal.Content>
           <Form>
             <Input placeholder='Title' value={title} onChange={e => setTitle(e.target.value)} />
-            <div style={{marginTop: 10}}>
+            <div style={{ marginTop: 10 }}>
               <TextArea placeholder='Write a brief description...' value={description} onChange={e => setDescription(e.target.value)} />
             </div>
           </Form>
@@ -134,6 +131,6 @@ function TopicCreator ({ topic, trigger, onCreateTopic }) {
           <Button primary onClick={createTopic}>{topic ? 'Save' : 'Create'}</Button>
         </Modal.Actions>
       </Modal>
-    </> 
+    </>
   )
 }

@@ -15,7 +15,7 @@ const PERMISSIONS = [
   { name: 'viewProjects', label: 'Allow members to view projects linked to the group' },
   { name: 'viewForumTopics', label: 'Allow members to view forum topics' },
   { name: 'postForumTopics', label: 'Allow members to post new topics to the forum' },
-  { name: 'postForumTopicReplies', label: 'Allow members to reply to forum topics' },
+  { name: 'postForumTopicReplies', label: 'Allow members to reply to forum topics' }
 ]
 
 function Settings () {
