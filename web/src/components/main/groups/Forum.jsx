@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from 'react-redux'
 import { Link, Outlet } from 'react-router-dom'
 import { useParams } from 'react-router-dom'
 import { toast } from 'react-toastify'
+import moment from 'moment'
 import actions from '../../../actions'
 import api from '../../../api'
 import utils from '../../../utils/utils.js'
@@ -73,6 +74,10 @@ export default function Forum () {
                       <Card.Header>{topic.title}</Card.Header>
                       <Card.Description>{topic.description}</Card.Description>
                     </Card.Content>
+                    {topic.totalReplies > 0 &&
+                      <Card.Content extra>
+                        {topic.totalReplies} {topic.totalReplies === 1 ? 'reply' : 'replies'} (last {moment(topic.lastReplyAt).fromNow()})
+                      </Card.Content>}
                     {(utils.isGroupAdmin(user, group) || topic.user === user._id) &&
                       <Card.Content extra>
                         <TopicCreator

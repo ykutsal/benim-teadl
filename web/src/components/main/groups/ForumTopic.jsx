@@ -77,7 +77,7 @@ export default function ForumTopic () {
       <Button basic as={Link} to={`/groups/${id}/forum`}>View all topics</Button>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20 }}>
         <h2>{topic?.title || 'Topic'}</h2>
-        {utils.hasGroupPermission(user, group, 'postForumTopicReplies') &&
+        {utils.hasGroupPermission(user, group, 'postForumTopicReplies') && totalPages > 0 &&
           <Button color='teal' size='small' as={Link} to={`${BASE_ROUTE}/page/${totalPages}#forum-reply`} onClick={e => {
             if (page === totalPages) {
               e.preventDefault()
@@ -113,7 +113,7 @@ export default function ForumTopic () {
       }
 
       {utils.hasGroupPermission(user, group, 'postForumTopicReplies') &&
-        (page === totalPages
+        (page >= totalPages
           ? (
             <Form id="forum-reply">
               <TextArea placeholder='Write a reply to this topic...' value={newReply} onChange={e => setNewReply(e.target.value)} />

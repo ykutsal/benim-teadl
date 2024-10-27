@@ -639,7 +639,8 @@ def delete_forum_topic_reply(user, id, topic_id, reply_id):
     if not (user["_id"] in group.get("admins", []) or user["_id"] == reply.get("user")):
         raise util.errors.Forbidden("You don't have permission to delete the reply")
     db.groupForumTopicReplies.delete_one({"_id": reply_id})
+    last_reply = db.groupForumTopicReplies.find_one({"topic": topic_id}, sort=[("createdAt", pymongo.DESCENDING)])
     db.groupForumTopics.update_one({"_id": topic_id},
-        {"$set": {"totalReplies": db.groupForumTopicReplies.count_documents({"topic": topic_id}), "lastReply": db.groupForumTopicReplies.find_one({"topic": topic_id}, sort=[("createdAt", pymongo.DESCENDING)])["_id"]}}
+        {"$set": {"totalReplies": db.groupForumTopicReplies.count_documents({"topic": topic_id}), "lastReply": last_reply["_id"] if last_reply else None}}
     )
     return {"deletedReply": reply_id}
