@@ -152,7 +152,9 @@ def dumps(obj):
 
 
 def loads(wif_file):
-    config = configparser.ConfigParser(allow_no_value=True, strict=False)
+    config = configparser.ConfigParser(
+        allow_no_value=True, strict=False, inline_comment_prefixes=("#", ";")
+    )
     config.read_string(wif_file.lower())
     DEFAULT_TITLE = "Untitled Pattern"
     draft = {}

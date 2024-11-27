@@ -2,19 +2,54 @@
 
 This is a monorepo containing the code for the web and mobile front-ends and web API for the Treadl platform.
 
-## Running and developing Treadl locally
 
-To run Treadl locally, we recommend taking the following steps:
+## Running Treadl locally in development mode
 
-1. Check out this repository locally.
-1. Follow the instructions in the `api/` directory to launch a MongoDB instance and to run the Treadl API.
-1. Follow the instructions in the `web/` directory to install the local dependencies and run the web UI.
+To run Treadl locally, first ensure you have the needed software installed:
+
+- Python (3.12 is currently used)
+- Node.js (20.x is currently used)
+- Docker (we use this for the Mongo database)
+    - It can be installed via the Docker website or your package manager
+    - Ensure the Docker service is running
+- [Taskfile](https://taskfile.dev) (convenience tool for running tasks)
+    - This can be installed using `brew install go-task`
+
+To begin, clone this repository to your computer:
+
+```bash
+git clone https://git.wilw.dev/wilw/treadl.git
+```
+
+Next, initialise the project by installing dependencies and creating an environment file for the API:
+
+```bash
+task init
+```
+
+This generates a 'envfile' in your 'api' directory. You can edit this as needed (though the defaults should allow you to at least launch the app). Note: if you run this command again then any changes you made to your `envfile` will be overwritten.
+
+Finally, you can start the API and web UI by running:
+
+```bash
+task
+```
+
+Note: this command also starts the MongoDB database on port 27017. If the DB is already running, you'll see errors reported, but the API and web will still be launched.
+
+You can now navigate to [http://localhost:8002](http://localhost:8002) to start using the app.
+
+If you pull updates from the repository in the future (e.g. with `git pulll`) you may need to ensure your dependencies are up-to-date before starting the app again. This can be done with:
+
+```bash
+task install-deps
+```
+
 
 ## Deploying your own version of Treadl
 
 If you'd like to launch your own version of Treadl in a web production environment, follow the steps below. These instructions set-up a basic version of Treadl, and you may want or need to take additional steps for more advanced options.
 
-We recommend forking this repository. That way you can make adjustments to the code to suit your needs, and pull in upstream updates as we continue to develop them.
 
 ### 1. Launch a MongoDB cluster/instance
 
@@ -34,6 +69,7 @@ Either way, once launched, make a note of the cluster/instance's:
 
 * URI: The database's URI, probably in a format like `mongodb+srv://USERNAME:PASSWORD@host.com/AUTHDATABASE?retryWrites=true&w=majority`
 * Database: The name of the database, within your cluster/instance, where you want Treadl to store the data.
+
 
 ### 2. Provision an S3-compatible bucket
 
@@ -58,6 +94,7 @@ Once you have a bucket, generate some access keys for the bucket that will enabl
 
 _Note: assets in your bucket should be public. Treadl does not currently used signed requests to access uploaded files._
 
+
 ### 3. Provision the API
 
 The best way to run the web API is to do so via Docker. A `Dockerfile` is provided in the `api/` directory.
@@ -79,6 +116,7 @@ $ docker run --env-file envfile -d treadl-api
 
 _Note: a reverse proxy (such as Nginx or Traefik) should be running on your server to proxy traffic through to port 8000 on your running Treadl API container._
 
+
 ### 4. Host the front-end
 
 The front-end is formed from static files that can be simply served from a webserver, from a CDN-fronted object store, or anything else.
@@ -88,24 +126,13 @@ Before building or hosting the front-end, please copy the `.env.development` fil
 * Include the URL of the web API you deployed earlier in the relevant field.
 * Include a contact email address.
 
-**Vercel**
-
-We use [Vercel](https://vercel.com) to host the web UI. Once you have an account to which you are logged-in to locally, the front-end can be deployed by simply running:
-
-```shell
-$ vercel --prod
-```
-
-_Note: You will need to configure Vercel to use your own domain, and set-up a project, etc. first._
-
-**Manual**
-
-Simply build the app and then deploy the resulting `build/` directory to a server or storage of your choice:
+Then, simply build the app and then deploy the resulting `dist/` directory to a server or storage of your choice:
 
 ```shell
 $ yarn build
-$ s3cmd cp build/ s3://my-treadl-ui # Example
+$ s3cmd cp dist/* s3://my-treadl-ui # Example
 ```
+
 
 ### 5. Optional extras
 
@@ -116,6 +143,7 @@ To help improve the performance of the app, you may wish to make use of [Imagina
 To use this feature, simply rebuild the app ensuring that an environment entry is made into `.env.production` that includes `"VITE_IMAGINARY_URL=https://your.imaginaryserver.com"`.
 
 _Note: If this is not set, Treadl will by default fetch the full size images straight from the S3 source._
+
 
 ## Contributions
 

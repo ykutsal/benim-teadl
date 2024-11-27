@@ -29,11 +29,6 @@
     "styled-components": "^6.1.13",
     "use-debounce": "^10.0.3"
   },
-  "scripts": {
-    "start": "vite --port 8002",
-    "build": "vite build",
-    "lint": "standard --fix"
-  },
   "browserslist": [
     ">0.2%",
     "not dead",
