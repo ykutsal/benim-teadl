@@ -45,14 +45,5 @@ steps:
       - s3cmd -c /root/.s3cfg sync --no-mime-magic --guess-mime-type dist/* s3://treadl.com
       - 'curl -X POST -H "AccessKey: $BUNNY_KEY" https://api.bunny.net/pullzone/782753/purgeCache'
 
-  builddocker:
-    image: woodpeckerci/plugin-docker-buildx
-    secrets: [docker_username, docker_password]
-    settings:
-      repo: wilw/treadl
-      dockerfile: docker/Dockerfile
-      context: .
-      platforms: linux/amd64,linux/arm64
-
 when:
   branch: main
