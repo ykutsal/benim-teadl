@@ -1,7 +1,7 @@
 version: '3'
 
 vars:
-  VENV: "source .venv/bin/activate"
+  VENV: ".venv/bin/activate"
 
 tasks:
   default:
@@ -59,8 +59,8 @@ tasks:
       - echo "[FLASK] Installing dependencies..."
       - cmd: virtualenv -p python3.12 {{.VENV}}
         ignore_error: true
-      - bash -c "{{.VENV}} && pip install poetry"
-      - bash -c "{{.VENV}} && poetry install"
+      - bash -c "source {{.VENV}} && pip install poetry"
+      - bash -c "source {{.VENV}} && poetry install"
 
   lint:
     desc: Lint all
@@ -83,3 +83,8 @@ tasks:
       - bash -c "{{.VENV}} && ruff format ."
       - bash -c "{{.VENV}} && ruff check --fix ."
 
+  build-docker:
+    desc: Build all-in-one Docker image
+    cmds:
+      - echo "Building Docker image..."
+      - docker build -f docker/Dockerfile -t wilw/treadl --platform linux/amd64,linux/arm64 .
