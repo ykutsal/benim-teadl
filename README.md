@@ -129,7 +129,7 @@ Before building or hosting the front-end, please copy the `.env.development` fil
 Then, simply build the app and then deploy the resulting `dist/` directory to a server or storage of your choice:
 
 ```shell
-$ yarn build
+$ npx vite build
 $ s3cmd cp dist/* s3://my-treadl-ui # Example
 ```
 

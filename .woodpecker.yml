@@ -17,7 +17,7 @@ steps:
       - VITE_APP_NAME=Treadl
     commands:
       - cd web
-      - yarn install
+      - npm install
       - npx vite build
 
   buildapi:
