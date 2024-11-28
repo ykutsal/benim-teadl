@@ -52,8 +52,8 @@ _Note: assets in your bucket should be public. Treadl does not currently used si
 
 To run Treadl locally, first ensure you have the needed software installed:
 
-- Python (3.12 is currently used)
-- Node.js (20.x is currently used)
+- Python ^3.12
+- Node.js (we recommend v22.x)
 - Docker (we use this for the Mongo database)
     - It can be installed via the Docker website or your package manager
     - Ensure the Docker service is running

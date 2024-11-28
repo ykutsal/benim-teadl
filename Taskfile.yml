@@ -24,7 +24,7 @@ tasks:
     dotenv: ['envfile']
     cmds:
       - echo "[FLASK] Starting Flask app..."
-      - bash -c "{{.VENV}} && flask run --debug"
+      - bash -c "source {{.VENV}} && flask run --debug"
 
   start-db:
     desc: Start database
@@ -57,7 +57,7 @@ tasks:
     dir: 'api'
     cmds:
       - echo "[FLASK] Installing dependencies..."
-      - cmd: virtualenv -p python3.12 {{.VENV}}
+      - cmd: python3.12 -m venv .venv
         ignore_error: true
       - bash -c "source {{.VENV}} && pip install poetry"
       - bash -c "source {{.VENV}} && poetry install"
@@ -80,8 +80,14 @@ tasks:
     dir: 'api'
     cmds:
       - echo "[FLASK] Linting Flask app..."
-      - bash -c "{{.VENV}} && ruff format ."
-      - bash -c "{{.VENV}} && ruff check --fix ."
+      - bash -c "source {{.VENV}} && ruff format ."
+      - bash -c "source {{.VENV}} && ruff check --fix ."
+
+  clean:
+    desc: Remove all dependencies
+    cmds:
+      - rm -rf web/node_modules
+      - rm -rf api/.venv
 
   build-docker:
     desc: Build all-in-one Docker image
