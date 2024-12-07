@@ -43,6 +43,13 @@ export default function Footer () {
               <Icon name='file alternate outline' />
               <Link to='terms-of-use'>Terms of Use</Link>
             </p>
+            {import.meta.env.VITE_STATUS_URL &&
+              <p>
+                <a target="_blank" rel="noopener noreferrer" href={import.meta.env.VITE_STATUS_URL}>
+                  <img src={import.meta.env.VITE_STATUS_BADGE_URL} />
+                </a>
+              </p>
+            }
           </Grid.Column>
         </Grid>
       </Container>
