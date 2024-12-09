@@ -152,13 +152,34 @@ def dumps(obj):
 
 
 def loads(wif_file):
+    # Ensure file exists:
+    if not wif_file or type(wif_file) is not str:
+        raise Exception("Invalid file: null or empty or not string")
+
+    # Some user-uploaded files (Quickdraw?) start with strange HTTP header info.
+    # Remove all preceding non-section lines:
+    wif_file = "[" + wif_file.split("[", 1)[1]
+
+    # Make all section names lowercase
+    normalized_lines = []
+    for line in wif_file.splitlines():
+        if line.strip().startswith("[") and line.strip().endswith("]"):
+            section_name = line.strip()[1:-1].lower()
+            normalized_lines.append(f"[{section_name}]")
+        else:
+            normalized_lines.append(line)
+    wif_file = "\n".join(normalized_lines)
+
+    # Load config
     config = configparser.ConfigParser(
         allow_no_value=True, strict=False, inline_comment_prefixes=("#", ";")
     )
-    config.read_string(wif_file.lower())
+    config.read_string(wif_file)
     DEFAULT_TITLE = "Untitled Pattern"
     draft = {}
 
+    if "wif" in config:
+        draft["wifInfo"] = dict(config["wif"])
     if "text" in config:
         text = config["text"]
         draft["name"] = text.get("title") or DEFAULT_TITLE
@@ -192,11 +213,12 @@ def loads(wif_file):
     draft["warp"]["shafts"] = weaving.getint("shafts")
     draft["warp"]["threading"] = []
 
+    # Work out default warp colour
     if warp.get("color"):
         warp_colour_index = warp.getint("color") - 1
-        draft["warp"]["defaultColour"] = draft["colours"][warp_colour_index]
-
-    else:
+        if warp_colour_index < len(draft["colours"]):
+            draft["warp"]["defaultColour"] = draft["colours"][warp_colour_index]
+    if not draft.get("warp").get("defaultColour"):
         # In case of no color table or colour index out of bounds
         draft["warp"]["defaultColour"] = draft["colours"][0]
 
@@ -223,10 +245,12 @@ def loads(wif_file):
     draft["weft"]["treadles"] = weaving.getint("treadles")
     draft["weft"]["treadling"] = []
 
+    # Work out default weft colour
     if weft.get("color"):
         weft_colour_index = weft.getint("color") - 1
-        draft["weft"]["defaultColour"] = draft["colours"][weft_colour_index]
-    else:
+        if weft_colour_index < len(draft["colours"]):
+            draft["weft"]["defaultColour"] = draft["colours"][weft_colour_index]
+    if not draft.get("weft").get("defaultColour"):
         # In case of no color table or colour index out of bounds
         draft["weft"]["defaultColour"] = draft["colours"][1]
 
@@ -252,8 +276,8 @@ def loads(wif_file):
     for x in tieup:
         while int(x) >= len(draft["tieups"]) - 1:
             draft["tieups"].append([])
-        split = tieup[x].split(",")
         try:
+            split = tieup[x].split(",")
             draft["tieups"][int(x) - 1] = [int(i) for i in split]
         except Exception:
             draft["tieups"][int(x) - 1] = []

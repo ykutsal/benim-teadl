@@ -45,11 +45,10 @@ export default function Footer () {
             </p>
             {import.meta.env.VITE_STATUS_URL &&
               <p>
-                <a target="_blank" rel="noopener noreferrer" href={import.meta.env.VITE_STATUS_URL}>
+                <a target='_blank' rel='noopener noreferrer' href={import.meta.env.VITE_STATUS_URL}>
                   <img src={import.meta.env.VITE_STATUS_BADGE_URL} />
                 </a>
-              </p>
-            }
+              </p>}
           </Grid.Column>
         </Grid>
       </Container>
