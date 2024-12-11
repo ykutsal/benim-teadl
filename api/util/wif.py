@@ -205,16 +205,16 @@ def loads(wif_file):
             normalise_colour(255, "0,0,255"),
         ]
 
-    weaving = config["weaving"]
+    weaving = config["weaving"] if "weaving" in config else None
 
     threading = config["threading"]
-    warp = config["warp"]
+    warp = config["warp"] if "warp" in config else None
     draft["warp"] = {}
-    draft["warp"]["shafts"] = weaving.getint("shafts")
+    draft["warp"]["shafts"] = weaving.getint("shafts") if weaving else 0
     draft["warp"]["threading"] = []
 
     # Work out default warp colour
-    if warp.get("color"):
+    if warp and warp.get("color"):
         warp_colour_index = warp.getint("color") - 1
         if warp_colour_index < len(draft["colours"]):
             draft["warp"]["defaultColour"] = draft["colours"][warp_colour_index]
@@ -230,6 +230,8 @@ def loads(wif_file):
         while int(x) >= len(draft["warp"]["threading"]) - 1:
             draft["warp"]["threading"].append({"shaft": 0})
         draft["warp"]["threading"][int(x) - 1] = {"shaft": shaft}
+        if shaft > draft["warp"]["shafts"]:
+            draft["warp"]["shafts"] = shaft
     try:
         warp_colours = config["warp colors"]
         for x in warp_colours:
@@ -240,13 +242,13 @@ def loads(wif_file):
         pass
 
     treadling = config["treadling"]
-    weft = config["weft"]
+    weft = config["weft"] if "weft" in config else None
     draft["weft"] = {}
-    draft["weft"]["treadles"] = weaving.getint("treadles")
+    draft["weft"]["treadles"] = weaving.getint("treadles") if weaving else 0
     draft["weft"]["treadling"] = []
 
     # Work out default weft colour
-    if weft.get("color"):
+    if weft and weft.get("color"):
         weft_colour_index = weft.getint("color") - 1
         if weft_colour_index < len(draft["colours"]):
             draft["weft"]["defaultColour"] = draft["colours"][weft_colour_index]
@@ -255,13 +257,15 @@ def loads(wif_file):
         draft["weft"]["defaultColour"] = draft["colours"][1]
 
     for x in treadling:
-        shaft = treadling[x]
-        if "," in shaft:
-            shaft = shaft.split(",")[0]
-        shaft = int(shaft)
+        treadle = treadling[x]
+        if "," in treadle:
+            treadle = treadle.split(",")[0]
+        treadle = int(treadle)
         while int(x) >= len(draft["weft"]["treadling"]) - 1:
             draft["weft"]["treadling"].append({"treadle": 0})
-        draft["weft"]["treadling"][int(x) - 1] = {"treadle": shaft}
+        draft["weft"]["treadling"][int(x) - 1] = {"treadle": treadle}
+        if treadle > draft["weft"]["treadles"]:
+            draft["weft"]["treadles"] = treadle
     try:
         weft_colours = config["weft colors"]
         for x in weft_colours:
@@ -271,16 +275,17 @@ def loads(wif_file):
     except Exception:
         pass
 
-    tieup = config["tieup"]
-    draft["tieups"] = []  # [0]*len(tieup)
-    for x in tieup:
-        while int(x) >= len(draft["tieups"]) - 1:
-            draft["tieups"].append([])
-        try:
-            split = tieup[x].split(",")
-            draft["tieups"][int(x) - 1] = [int(i) for i in split]
-        except Exception:
-            draft["tieups"][int(x) - 1] = []
+    tieup = config["tieup"] if "tieup" in config else None
+    draft["tieups"] = []
+    if tieup:
+        for x in tieup:
+            while int(x) >= len(draft["tieups"]) - 1:
+                draft["tieups"].append([])
+            try:
+                split = tieup[x].split(",")
+                draft["tieups"][int(x) - 1] = [int(i) for i in split]
+            except Exception:
+                draft["tieups"][int(x) - 1] = []
 
     return draft
 
