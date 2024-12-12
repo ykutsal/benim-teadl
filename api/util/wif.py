@@ -180,6 +180,7 @@ def loads(wif_file):
 
     if "wif" in config:
         draft["wifInfo"] = dict(config["wif"])
+        draft["wifInfo"]["importedFile"] = wif_file
     if "text" in config:
         text = config["text"]
         draft["name"] = text.get("title") or DEFAULT_TITLE
@@ -207,7 +208,7 @@ def loads(wif_file):
 
     weaving = config["weaving"] if "weaving" in config else None
 
-    threading = config["threading"]
+    threading = config["threading"] if "threading" in config else []
     warp = config["warp"] if "warp" in config else None
     draft["warp"] = {}
     draft["warp"]["shafts"] = weaving.getint("shafts") if weaving else 0
@@ -240,8 +241,10 @@ def loads(wif_file):
             ]
     except Exception:
         pass
+    if not draft["warp"]["threading"]: # Make a bunch of empty threads
+        draft["warp"]["threading"] = [{"shaft": 0} for i in range (20)]
 
-    treadling = config["treadling"]
+    treadling = config["treadling"] if "treadling" in config else []
     weft = config["weft"] if "weft" in config else None
     draft["weft"] = {}
     draft["weft"]["treadles"] = weaving.getint("treadles") if weaving else 0
@@ -274,6 +277,8 @@ def loads(wif_file):
             ]
     except Exception:
         pass
+    if not draft["weft"]["treadling"]: # Make a bunch of empty threads
+        draft["weft"]["treadling"] = [{"treadle": 0} for i in range (20)]
 
     tieup = config["tieup"] if "tieup" in config else None
     draft["tieups"] = []
