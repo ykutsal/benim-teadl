@@ -223,10 +223,10 @@ def loads(wif_file):
         draft["warp"]["defaultColour"] = draft["colours"][0]
 
     for x in threading:
-        shaft = threading[x]
+        shaft = threading[x].strip()
         if "," in shaft:
             shaft = shaft.split(",")[0]
-        shaft = int(shaft)
+        shaft = int(shaft) if shaft else 0
         while int(x) >= len(draft["warp"]["threading"]) - 1:
             draft["warp"]["threading"].append({"shaft": 0})
         draft["warp"]["threading"][int(x) - 1] = {"shaft": shaft}
@@ -255,10 +255,10 @@ def loads(wif_file):
         draft["weft"]["defaultColour"] = draft["colours"][1]
 
     for x in treadling:
-        shaft = treadling[x]
+        shaft = treadling[x].strip()
         if "," in shaft:
             shaft = shaft.split(",")[0]
-        shaft = int(shaft)
+        shaft = int(shaft) if shaft else 0
         while int(x) >= len(draft["weft"]["treadling"]) - 1:
             draft["weft"]["treadling"].append({"treadle": 0})
         draft["weft"]["treadling"][int(x) - 1] = {"treadle": shaft}
