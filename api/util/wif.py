@@ -255,13 +255,13 @@ def loads(wif_file):
         draft["weft"]["defaultColour"] = draft["colours"][1]
 
     for x in treadling:
-        shaft = treadling[x].strip()
-        if "," in shaft:
-            shaft = shaft.split(",")[0]
-        shaft = int(shaft) if shaft else 0
+        treadle = treadling[x].strip()
+        if "," in treadle:
+            treadle = treadle.split(",")[0]
+        treadle = int(treadle) if treadle else 0
         while int(x) >= len(draft["weft"]["treadling"]) - 1:
             draft["weft"]["treadling"].append({"treadle": 0})
-        draft["weft"]["treadling"][int(x) - 1] = {"treadle": shaft}
+        draft["weft"]["treadling"][int(x) - 1] = {"treadle": treadle}
     try:
         weft_colours = config["weft colors"]
         for x in weft_colours:
