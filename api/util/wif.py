@@ -241,8 +241,8 @@ def loads(wif_file):
             ]
     except Exception:
         pass
-    if not draft["warp"]["threading"]: # Make a bunch of empty threads
-        draft["warp"]["threading"] = [{"shaft": 0} for i in range (20)]
+    if not draft["warp"]["threading"]:  # Make a bunch of empty threads
+        draft["warp"]["threading"] = [{"shaft": 0} for i in range(20)]
 
     treadling = config["treadling"] if "treadling" in config else []
     weft = config["weft"] if "weft" in config else None
@@ -260,10 +260,10 @@ def loads(wif_file):
         draft["weft"]["defaultColour"] = draft["colours"][1]
 
     for x in treadling:
-        treadle = treadling[x]
+        treadle = treadling[x].strip()
         if "," in treadle:
             treadle = treadle.split(",")[0]
-        treadle = int(treadle)
+        treadle = int(treadle) if treadle else 0
         while int(x) >= len(draft["weft"]["treadling"]) - 1:
             draft["weft"]["treadling"].append({"treadle": 0})
         draft["weft"]["treadling"][int(x) - 1] = {"treadle": treadle}
@@ -277,8 +277,8 @@ def loads(wif_file):
             ]
     except Exception:
         pass
-    if not draft["weft"]["treadling"]: # Make a bunch of empty threads
-        draft["weft"]["treadling"] = [{"treadle": 0} for i in range (20)]
+    if not draft["weft"]["treadling"]:  # Make a bunch of empty threads
+        draft["weft"]["treadling"] = [{"treadle": 0} for i in range(20)]
 
     tieup = config["tieup"] if "tieup" in config else None
     draft["tieups"] = []
