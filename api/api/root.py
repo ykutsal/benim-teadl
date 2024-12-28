@@ -1,7 +1,7 @@
 import datetime
 from bson.objectid import ObjectId
 from util import database, util
-from api import uploads
+from api import uploads, objects
 
 
 def get_users(user):
@@ -60,14 +60,14 @@ def get_moderation(user):
     db = database.get_db()
     if not util.is_root(user):
         raise util.errors.Forbidden("Not allowed")
-    objects = list(db.objects.find({"moderationRequired": True}))
-    for obj in objects:
+    object_list = list(db.objects.find({"moderationRequired": True}))
+    for obj in object_list:
         if obj["type"] == "file" and "storedName" in obj:
             obj["url"] = uploads.get_presigned_url(
                 "projects/{0}/{1}".format(obj["project"], obj["storedName"])
             )
-    comments = list(db.comments.find({"moderationRequired": True}))
-    return {"objects": objects, "comments": comments}
+    comment_list = list(db.comments.find({"moderationRequired": True}))
+    return {"objects": object_list, "comments": comment_list}
 
 
 def moderate(user, item_type, item_id, allowed):
@@ -92,4 +92,6 @@ def moderate(user, item_type, item_id, allowed):
                 }
             },
         )
+        if item_type == "comments":
+            objects.send_comment_notification(item_id)
     return {"success": True}
