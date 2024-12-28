@@ -66,29 +66,30 @@ def get_moderation(user):
             obj["url"] = uploads.get_presigned_url(
                 "projects/{0}/{1}".format(obj["project"], obj["storedName"])
             )
-    return {"objects": objects}
+    comments = list(db.comments.find({"moderationRequired": True}))
+    return {"objects": objects, "comments": comments}
 
 
 def moderate(user, item_type, item_id, allowed):
     db = database.get_db()
     if not util.is_root(user):
         raise util.errors.Forbidden("Not allowed")
+    if item_type not in ["objects", "comments"]:
+        raise util.errors.BadRequest("Invalid item type")
     item_id = ObjectId(item_id)
-
-    if item_type == "objects":
-        obj = db.objects.find_one({"_id": item_id})
-        # For now, handle only allowed moderations.
-        # Disallowed will be manually managed.
-        if obj and allowed:
-            db.objects.update_one(
-                {"_id": item_id},
-                {
-                    "$set": {
-                        "moderationRequired": False,
-                        "moderated": True,
-                        "moderatedAt": datetime.datetime.now(),
-                        "moderatedBy": user["_id"],
-                    }
-                },
-            )
+    item = db[item_type].find_one({"_id": item_id})
+    # For now, handle only allowed moderations.
+    # Disallowed will be manually managed.
+    if item and allowed:
+        db[item_type].update_one(
+            {"_id": item_id},
+            {
+                "$set": {
+                    "moderationRequired": False,
+                    "moderated": True,
+                    "moderatedAt": datetime.datetime.now(),
+                    "moderatedBy": user["_id"],
+                }
+            },
+        )
     return {"success": True}

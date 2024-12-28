@@ -19,8 +19,11 @@ function Root () {
     api.root.getUsers(({ users }) => {
       setUsers(users)
     })
-    api.root.getToBeModerated(({ objects }) => {
-      setToModerate(objects)
+    api.root.getToBeModerated(({ objects, comments }) => {
+      const newToModerate = []
+      objects.forEach(o => newToModerate.push({ ...o, itemType: 'objects' }))
+      comments.forEach(c => newToModerate.push({ ...c, itemType: 'comments' }))
+      setToModerate(newToModerate)
     })
   }, [user])
 
@@ -45,21 +48,28 @@ function Root () {
           <Table compact basic>
             <Table.Header>
               <Table.Row>
-                <Table.Cell>Object</Table.Cell>
+                <Table.Cell>Type</Table.Cell>
+                <Table.Cell>Item</Table.Cell>
                 <Table.Cell>Action</Table.Cell>
               </Table.Row>
             </Table.Header>
             <Table.Body>
               {toModerate.map(o =>
                 <Table.Row key={o._id}>
+                  <Table.Cell>{o.itemType}</Table.Cell>
                   <Table.Cell>
-                    <Link to={o.url} target='_blank' rel='noopener noreferrer'>{o.name}</Link>
-                    {o.isImage &&
-                      <img src={o.url} style={{ width: '100px' }} />}
+                    {o.itemType === 'comments' &&
+                      <span>{o.content}</span>}
+                    {o.itemType === 'objects' &&
+                      <span>
+                        <Link to={o.url} target='_blank' rel='noopener noreferrer'>{o.name}</Link>
+                        {o.isImage &&
+                          <img src={o.url} style={{ width: '100px' }} />}
+                      </span>}
                   </Table.Cell>
                   <Table.Cell>
-                    <Button onClick={() => moderate('objects', o._id, true)}>Allow</Button>
-                    <Button onClick={() => moderate('objects', o._id, false)}>Deny</Button>
+                    <Button onClick={() => moderate(o.itemType, o._id, true)}>Allow</Button>
+                    <Button onClick={() => moderate(o.itemType, o._id, false)}>Deny</Button>
                   </Table.Cell>
                 </Table.Row>
               )}
