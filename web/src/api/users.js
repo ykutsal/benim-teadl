@@ -33,5 +33,8 @@ export const users = {
   },
   getFeed (username, success, fail) {
     api.authenticatedRequest('GET', `/users/${username}/feed`, null, success, fail)
+  },
+  submitReport (data, success, fail) {
+    api.unauthenticatedRequest('POST', '/reports', data, success, fail)
   }
 }

@@ -58,13 +58,20 @@ const FeedMessage = connect(
 
   return (
     <div style={{ marginBottom: 20 }}>
-      <UserChip user={post.authorUser} meta={moment(post.createdAt).fromNow()} />
-      {canDelete() &&
-        <Dropdown icon='ellipsis horizontal' style={{ marginLeft: 10 }}>
-          <Dropdown.Menu>
-            <Dropdown.Item icon='trash' content='Delete' onClick={() => deletePost(post._id)} />
-          </Dropdown.Menu>
-        </Dropdown>}
+      <div style={{ display: 'flex', alignItems: 'end', justifyContent: 'space-between' }}>
+        <div>
+          <UserChip user={post.authorUser} meta={moment(post.createdAt).fromNow()} />
+          {canDelete() &&
+            <Dropdown icon='ellipsis horizontal' style={{ marginLeft: 10 }}>
+              <Dropdown.Menu>
+                <Dropdown.Item icon='trash' content='Delete' onClick={() => deletePost(post._id)} />
+              </Dropdown.Menu>
+            </Dropdown>}
+        </div>
+        <div>
+          <small><Link to={`/report?referrer=/comments/${post._id}`}>Report</Link></small>
+        </div>
+      </div>
 
       <div style={{ marginTop: 10 }}>
         <StyledMessage>
@@ -82,6 +89,7 @@ const FeedMessage = connect(
                 <Button key={a.url} as='a' href={a.url} target='_blank' rel='noopener noreferrer' size='tiny' icon='download' content={a.name} style={{ margin: 4 }} />
               )}
             </div>}
+
           {!post.inReplyTo &&
             <div style={{ padding: 10 }}>
               {utils.hasGroupPermission(user, group, 'postNoticeboard') && replyingTo !== post._id && !post.inReplyTo && onReplyPosted &&

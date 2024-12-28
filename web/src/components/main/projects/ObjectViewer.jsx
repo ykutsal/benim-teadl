@@ -96,7 +96,8 @@ function ObjectViewer () {
     <>
       <Helmet title={`${object.name || 'Project Item'} | ${project?.name || 'Project'}`} />
 
-      <div style={{ display: 'flex', justifyContent: 'end' }}>
+      <div style={{ display: 'flex', justifyContent: 'end', alignItems: 'center' }}>
+
         {object.type === 'pattern' && (utils.canEditProject(user, project) || project.openSource || object.previewUrl) &&
           <>
             <Dropdown direction='left' icon={null} trigger={<Button size='tiny' secondary icon='download' content='Download pattern' loading={downloading} disabled={downloading} />}>
@@ -138,6 +139,11 @@ function ObjectViewer () {
             </Dropdown>
 
           </>}
+
+        {object.type === 'file' &&
+          <div style={{ marginLeft: 5 }}>
+            <Link to={`/report?referrer=/objects/${object._id}`}>Report</Link>
+          </div>}
       </div>
 
       {editingName
