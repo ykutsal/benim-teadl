@@ -87,6 +87,7 @@ function Profile () {
                   {profileUser._id !== user?._id &&
                     <Card.Content style={{ marginTop: 10 }}>
                       <FollowButton targetUser={profileUser} />
+                      <p style={{textAlign: 'right', marginTop: '10px'}}><Link to={`/report?referrer=/users/${profileUser._id}`}>Report this user</Link></p>
                     </Card.Content>}
                   {profileUser._id === user?._id &&
                     <Card.Content extra textAlign='right'>
