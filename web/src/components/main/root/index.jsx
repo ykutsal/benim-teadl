@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Table, Container } from 'semantic-ui-react'
+import { Table, Container, Button } from 'semantic-ui-react'
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import moment from 'moment'
@@ -7,6 +7,7 @@ import api from '../../../api'
 
 function Root () {
   const [users, setUsers] = useState([])
+  const [toModerate, setToModerate] = useState([])
 
   const { user } = useSelector(state => {
     const user = state.users.users.filter(u => state.auth.currentUserId === u._id)[0]
@@ -18,6 +19,9 @@ function Root () {
     api.root.getUsers(({ users }) => {
       setUsers(users)
     })
+    api.root.getToBeModerated(({ objects }) => {
+      setToModerate(objects)
+    })
   }, [user])
 
   const testSentry = () => {
@@ -25,9 +29,46 @@ function Root () {
     console.log(x.y.z)
   }
 
+  const moderate = (itemType, itemId, allowed) => {
+    api.root.moderate(itemType, itemId, allowed, () => {
+      setToModerate(toModerate.filter(o => o._id !== itemId))
+    })
+  }
+
   return (
     <Container style={{ marginTop: '40px' }}>
       <button onClick={testSentry}>Test Sentry</button>
+
+      <h2>Moderation</h2>
+      {toModerate?.length > 0
+        ? (
+          <Table compact basic>
+            <Table.Header>
+              <Table.Row>
+                <Table.Cell>Object</Table.Cell>
+                <Table.Cell>Action</Table.Cell>
+              </Table.Row>
+            </Table.Header>
+            <Table.Body>
+              {toModerate.map(o =>
+                <Table.Row key={o._id}>
+                  <Table.Cell>
+                    <Link to={o.url} target='_blank' rel='noopener noreferrer'>{o.name}</Link>
+                    {o.isImage &&
+                      <img src={o.url} style={{ width: '100px' }} />}
+                  </Table.Cell>
+                  <Table.Cell>
+                    <Button onClick={() => moderate('objects', o._id, true)}>Allow</Button>
+                    <Button onClick={() => moderate('objects', o._id, false)}>Deny</Button>
+                  </Table.Cell>
+                </Table.Row>
+              )}
+            </Table.Body>
+          </Table>)
+        : (
+          <p>Nothing to moderate</p>
+          )}
+
       <h2>Users</h2>
       <Table compact basic>
         <Table.Header>
