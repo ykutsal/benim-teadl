@@ -14,6 +14,7 @@ import RichTextViewer from '../../includes/RichTextViewer'
 import DraftPreview from './objects/DraftPreview'
 import NewFeedMessage from '../../includes/NewFeedMessage'
 import FeedMessage from '../../includes/FeedMessage'
+import ReportLink from '../../includes/ReportLink'
 
 function ObjectViewer () {
   const [editingName, setEditingName] = useState(false)
@@ -141,9 +142,7 @@ function ObjectViewer () {
           </>}
 
         {object.type === 'file' &&
-          <div style={{ marginLeft: 5 }}>
-            <Link to={`/report?referrer=/objects/${object._id}`}>Report</Link>
-          </div>}
+          <ReportLink referrer={`/objects/${object._id}`} marginLeft='5px' />}
       </div>
 
       {editingName

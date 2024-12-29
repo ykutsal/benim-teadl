@@ -9,6 +9,7 @@ import utils from '../../../utils/utils'
 import UserChip from '../../includes/UserChip'
 import NewFeedMessage from '../../includes/NewFeedMessage'
 import FormattedMessage from '../../includes/FormattedMessage'
+import ReportLink from '../../includes/ReportLink'
 import StartChatImage from '../../../images/startchat.png'
 
 export default function ForumTopic () {
@@ -101,11 +102,11 @@ export default function ForumTopic () {
         <Segment key={reply._id}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
             <UserChip user={reply.author} compact />
-            <div style={{ fontSize: 12, color: 'rgb(150,150,150)', display: 'flex' }}>
+            <div style={{ fontSize: 12, color: 'rgb(150,150,150)', display: 'flex', alignItems: 'center' }}>
               <div>{new Date(reply.createdAt).toLocaleString()}</div>
               {(utils.isGroupAdmin(user, group) || user._id === reply.author._id) &&
                 <div role='button' style={{ textDecoration: 'underline', cursor: 'pointer', marginLeft: 10 }} onClick={() => handleDeleteReply(reply._id)}>Delete</div>}
-              <Link to={`/report?referrer=/topicReplies/${reply._id}`} style={{ marginLeft: 10 }}>Report</Link>
+              <ReportLink referrer={`/topicReplies/${reply._id}`} style={{ fontSize: 11 }} marginLeft='10px' />
             </div>
           </div>
           <FormattedMessage content={reply.content} />

@@ -10,6 +10,7 @@ import api from '../../../api'
 
 import UserChip from '../../includes/UserChip'
 import HelpLink from '../../includes/HelpLink'
+import ReportLink from '../../includes/ReportLink'
 
 function Group () {
   const { id } = useParams()
@@ -131,6 +132,7 @@ function Group () {
               </Card>
 
               <HelpLink link='/docs/groups#a-tour-around-your-new-group' />
+              <ReportLink referrer={`/groups/${group._id}`} text='Report this group' marginTop='5px' />
 
             </Grid.Column>
             <Grid.Column computer={12}>

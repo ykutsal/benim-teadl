@@ -9,6 +9,7 @@ import api from '../../../api'
 
 import UserChip from '../../includes/UserChip'
 import HelpLink from '../../includes/HelpLink'
+import ReportLink from '../../includes/ReportLink'
 import ObjectCreator from '../../includes/ObjectCreator'
 import FormattedMessage from '../../includes/FormattedMessage'
 
@@ -116,8 +117,6 @@ function Project () {
                               <Button basic fluid size='mini' icon='cogs' content='Project settings' as={Link} to={`/${fullName}/settings`} />}
                           </div>
                           )}
-                      {!utils.canEditProject(user, project) &&
-                        <Link to={`/report?referrer=/projects/${project._id}`}>Report this project</Link>}
                     </Card.Content>
                     {utils.canEditProject(user, project) &&
                       <Card.Content>
@@ -141,6 +140,8 @@ function Project () {
                     </Card>}
 
                   <HelpLink link='/docs/projects' />
+                  {!utils.canEditProject(user, project) &&
+                    <ReportLink referrer={`/projects/${project._id}`} text='Report this project' marginTop='5px' />}
                 </Grid.Column>
               )}
 

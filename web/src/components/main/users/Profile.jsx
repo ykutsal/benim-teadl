@@ -12,6 +12,7 @@ import api from '../../../api'
 import BlurrableImage from '../../includes/BlurrableImage'
 import SupporterBadge from '../../includes/SupporterBadge'
 import FollowButton from '../../includes/FollowButton'
+import ReportLink from '../../includes/ReportLink'
 
 function Profile () {
   const [loading, setLoading] = useState(false)
@@ -87,7 +88,6 @@ function Profile () {
                   {profileUser._id !== user?._id &&
                     <Card.Content style={{ marginTop: 10 }}>
                       <FollowButton targetUser={profileUser} />
-                      <p style={{ textAlign: 'right', marginTop: '10px' }}><Link to={`/report?referrer=/users/${profileUser._id}`}>Report this user</Link></p>
                     </Card.Content>}
                   {profileUser._id === user?._id &&
                     <Card.Content extra textAlign='right'>
@@ -108,6 +108,8 @@ function Profile () {
                     </Card.Content>
                   )}
                 </Card>
+
+                <ReportLink referrer={`/users/${profileUser._id}`} text='Report this user' />
 
                 {(profileUser.bio || profileUser.website || profileUser.twitter || profileUser.facebook) &&
                   <Card fluid>

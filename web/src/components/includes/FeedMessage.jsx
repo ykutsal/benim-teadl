@@ -11,6 +11,7 @@ import api from '../../api'
 import UserChip from './UserChip'
 import NewFeedMessage from './NewFeedMessage'
 import FormattedMessage from './FormattedMessage'
+import ReportLink from './ReportLink'
 
 const StyledMessage = styled.div`
   padding: 6px;
@@ -69,7 +70,7 @@ const FeedMessage = connect(
             </Dropdown>}
         </div>
         <div>
-          <small><Link to={`/report?referrer=/comments/${post._id}`}>Report</Link></small>
+          <ReportLink style={{ fontSize: 10 }} referrer={`/comments/${post._id}`} />
         </div>
       </div>
 
