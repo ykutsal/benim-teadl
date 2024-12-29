@@ -41,7 +41,11 @@ export default function Footer () {
             </p>
             <p>
               <Icon name='file alternate outline' />
-              <Link to='terms-of-use'>Terms of Use</Link>
+              <Link to='/terms-of-use'>Terms of Use</Link>
+            </p>
+            <p>
+              <Icon name='file alternate outline' />
+              <Link to='/online-safety'>Online Safety</Link>
             </p>
             {import.meta.env.VITE_STATUS_URL &&
               <p>
