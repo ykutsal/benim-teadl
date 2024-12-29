@@ -1,7 +1,7 @@
 import datetime
 from bson.objectid import ObjectId
 from util import database, util
-from api import uploads, objects
+from api import uploads, objects, groups
 
 
 def get_users(user):
@@ -69,14 +69,21 @@ def get_moderation(user):
     comment_list = list(db.comments.find({"moderationRequired": True}))
     user_list = list(db.users.find({"moderationRequired": True}, {"username": 1}))
     group_list = list(db.groups.find({"moderationRequired": True}, {"name": 1}))
-    return {"objects": object_list, "comments": comment_list, "users": user_list, "groups": group_list}
+    group_entry_list = list(db.groupEntries.find({"moderationRequired": True}))
+    return {
+        "objects": object_list,
+        "comments": comment_list,
+        "users": user_list,
+        "groups": group_list,
+        "groupEntries": group_entry_list,
+    }
 
 
 def moderate(user, item_type, item_id, allowed):
     db = database.get_db()
     if not util.is_root(user):
         raise util.errors.Forbidden("Not allowed")
-    if item_type not in ["objects", "comments", "users", "groups"]:
+    if item_type not in ["objects", "comments", "users", "groups", "groupEntries"]:
         raise util.errors.BadRequest("Invalid item type")
     item_id = ObjectId(item_id)
     item = db[item_type].find_one({"_id": item_id})
@@ -96,4 +103,6 @@ def moderate(user, item_type, item_id, allowed):
         )
         if item_type == "comments":
             objects.send_comment_notification(item_id)
+        if item_type == "groupEntries":
+            groups.send_entry_notification(item_id)
     return {"success": True}

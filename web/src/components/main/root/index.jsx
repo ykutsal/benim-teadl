@@ -19,12 +19,13 @@ function Root () {
     api.root.getUsers(({ users }) => {
       setUsers(users)
     })
-    api.root.getToBeModerated(({ objects, comments, users, groups }) => {
+    api.root.getToBeModerated(({ objects, comments, users, groups, groupEntries }) => {
       const newToModerate = []
       objects.forEach(o => newToModerate.push({ ...o, itemType: 'objects' }))
       comments.forEach(c => newToModerate.push({ ...c, itemType: 'comments' }))
       users.forEach(u => newToModerate.push({ ...u, itemType: 'users' }))
       groups.forEach(g => newToModerate.push({ ...g, itemType: 'groups' }))
+      groupEntries.forEach(e => newToModerate.push({ ...e, itemType: 'groupEntries' }))
       setToModerate(newToModerate)
     })
   }, [user])
@@ -72,6 +73,8 @@ function Root () {
                       <span><Link to={`/${o.username}`}>{o.username}</Link></span>}
                     {o.itemType === 'groups' &&
                       <span><Link to={`/groups/${o._id}`}>{o.name}</Link></span>}
+                    {o.itemType === 'groupEntries' &&
+                      <span>{o.content}</span>}
                   </Table.Cell>
                   <Table.Cell>
                     <Button onClick={() => moderate(o.itemType, o._id, true)}>Allow</Button>
