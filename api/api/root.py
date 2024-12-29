@@ -70,6 +70,12 @@ def get_moderation(user):
     user_list = list(db.users.find({"moderationRequired": True}, {"username": 1}))
     group_list = list(db.groups.find({"moderationRequired": True}, {"name": 1}))
     group_entry_list = list(db.groupEntries.find({"moderationRequired": True}))
+    for entry in group_entry_list:
+        for a in entry.get("attachments", []):
+            if a["type"] == "file" and "storedName" in a:
+                a["url"] = uploads.get_presigned_url(
+                    "groups/{0}/{1}".format(entry["group"], a["storedName"])
+                )
     return {
         "objects": object_list,
         "comments": comment_list,

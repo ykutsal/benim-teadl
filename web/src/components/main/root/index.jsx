@@ -74,7 +74,14 @@ function Root () {
                     {o.itemType === 'groups' &&
                       <span><Link to={`/groups/${o._id}`}>{o.name}</Link></span>}
                     {o.itemType === 'groupEntries' &&
-                      <span>{o.content}</span>}
+                      <span>
+                        {o.content}
+                        {o.attachments?.map(a =>
+                          <span key={a._id}>
+                            <a href={a.url} target='_blank' rel='noopener noreferrer'>{a.name}</a>
+                          </span>
+                        )}
+                      </span>}
                   </Table.Cell>
                   <Table.Cell>
                     <Button onClick={() => moderate(o.itemType, o._id, true)}>Allow</Button>
