@@ -68,14 +68,15 @@ def get_moderation(user):
             )
     comment_list = list(db.comments.find({"moderationRequired": True}))
     user_list = list(db.users.find({"moderationRequired": True}, {"username": 1}))
-    return {"objects": object_list, "comments": comment_list, "users": user_list}
+    group_list = list(db.groups.find({"moderationRequired": True}, {"name": 1}))
+    return {"objects": object_list, "comments": comment_list, "users": user_list, "groups": group_list}
 
 
 def moderate(user, item_type, item_id, allowed):
     db = database.get_db()
     if not util.is_root(user):
         raise util.errors.Forbidden("Not allowed")
-    if item_type not in ["objects", "comments", "users"]:
+    if item_type not in ["objects", "comments", "users", "groups"]:
         raise util.errors.BadRequest("Invalid item type")
     item_id = ObjectId(item_id)
     item = db[item_type].find_one({"_id": item_id})
