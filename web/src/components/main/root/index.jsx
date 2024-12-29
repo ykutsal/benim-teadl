@@ -19,13 +19,14 @@ function Root () {
     api.root.getUsers(({ users }) => {
       setUsers(users)
     })
-    api.root.getToBeModerated(({ objects, comments, users, groups, groupEntries }) => {
+    api.root.getToBeModerated(({ objects, comments, users, groups, groupEntries, groupForumTopicReplies }) => {
       const newToModerate = []
       objects.forEach(o => newToModerate.push({ ...o, itemType: 'objects' }))
       comments.forEach(c => newToModerate.push({ ...c, itemType: 'comments' }))
       users.forEach(u => newToModerate.push({ ...u, itemType: 'users' }))
       groups.forEach(g => newToModerate.push({ ...g, itemType: 'groups' }))
       groupEntries.forEach(e => newToModerate.push({ ...e, itemType: 'groupEntries' }))
+      groupForumTopicReplies.forEach(r => newToModerate.push({ ...r, itemType: 'groupForumTopicReplies' }))
       setToModerate(newToModerate)
     })
   }, [user])
@@ -74,6 +75,15 @@ function Root () {
                     {o.itemType === 'groups' &&
                       <span><Link to={`/groups/${o._id}`}>{o.name}</Link></span>}
                     {o.itemType === 'groupEntries' &&
+                      <span>
+                        {o.content}
+                        {o.attachments?.map(a =>
+                          <span key={a._id}>
+                            <a href={a.url} target='_blank' rel='noopener noreferrer'>{a.name}</a>
+                          </span>
+                        )}
+                      </span>}
+                    {o.itemType === 'groupForumTopicReplies' &&
                       <span>
                         {o.content}
                         {o.attachments?.map(a =>

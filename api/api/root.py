@@ -76,12 +76,24 @@ def get_moderation(user):
                 a["url"] = uploads.get_presigned_url(
                     "groups/{0}/{1}".format(entry["group"], a["storedName"])
                 )
+    group_topic_reply_list = list(
+        db.groupForumTopicReplies.find({"moderationRequired": True})
+    )
+    for reply in group_topic_reply_list:
+        for a in reply.get("attachments", []):
+            if a["type"] == "file" and "storedName" in a:
+                a["url"] = uploads.get_presigned_url(
+                    "groups/{0}/topics/{1}/{2}".format(
+                        reply["group"], reply["topic"], a["storedName"]
+                    )
+                )
     return {
         "objects": object_list,
         "comments": comment_list,
         "users": user_list,
         "groups": group_list,
         "groupEntries": group_entry_list,
+        "groupForumTopicReplies": group_topic_reply_list,
     }
 
 
@@ -89,7 +101,14 @@ def moderate(user, item_type, item_id, allowed):
     db = database.get_db()
     if not util.is_root(user):
         raise util.errors.Forbidden("Not allowed")
-    if item_type not in ["objects", "comments", "users", "groups", "groupEntries"]:
+    if item_type not in [
+        "objects",
+        "comments",
+        "users",
+        "groups",
+        "groupEntries",
+        "groupForumTopicReplies",
+    ]:
         raise util.errors.BadRequest("Invalid item type")
     item_id = ObjectId(item_id)
     item = db[item_type].find_one({"_id": item_id})
@@ -111,4 +130,6 @@ def moderate(user, item_type, item_id, allowed):
             objects.send_comment_notification(item_id)
         if item_type == "groupEntries":
             groups.send_entry_notification(item_id)
+        if item_type == "groupForumTopicReplies":
+            groups.send_forum_topic_reply_notification(item_id)
     return {"success": True}
