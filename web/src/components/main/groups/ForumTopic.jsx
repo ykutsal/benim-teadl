@@ -105,7 +105,7 @@ export default function ForumTopic () {
               <div>{new Date(reply.createdAt).toLocaleString()}</div>
               {(utils.isGroupAdmin(user, group) || user._id === reply.author._id) &&
                 <div role='button' style={{ textDecoration: 'underline', cursor: 'pointer', marginLeft: 10 }} onClick={() => handleDeleteReply(reply._id)}>Delete</div>}
-                <Link to={`/report?referrer=/topicReplies/${reply._id}`} style={{marginLeft: 10}}>Report</Link>
+              <Link to={`/report?referrer=/topicReplies/${reply._id}`} style={{ marginLeft: 10 }}>Report</Link>
             </div>
           </div>
           <FormattedMessage content={reply.content} />

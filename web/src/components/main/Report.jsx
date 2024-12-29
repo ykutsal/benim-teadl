@@ -47,7 +47,7 @@ export default function Report () {
           <Form>
             <FormField>
               <label>URL or description of the content you saw</label>
-              <p><small>If the information here is too vague, we may not be able to find what you are referring to.</small></p>
+              <p><small>If the information here is too vague, we may not be able to find what you are referring to. If we have auto-filled it for you, you can leave it as it is.</small></p>
               <input placeholder='https://www...' value={url} onChange={e => setUrl(e.target.value)} />
             </FormField>
             <FormField>

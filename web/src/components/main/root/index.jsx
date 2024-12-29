@@ -19,10 +19,11 @@ function Root () {
     api.root.getUsers(({ users }) => {
       setUsers(users)
     })
-    api.root.getToBeModerated(({ objects, comments }) => {
+    api.root.getToBeModerated(({ objects, comments, users }) => {
       const newToModerate = []
       objects.forEach(o => newToModerate.push({ ...o, itemType: 'objects' }))
       comments.forEach(c => newToModerate.push({ ...c, itemType: 'comments' }))
+      users.forEach(u => newToModerate.push({ ...u, itemType: 'users' }))
       setToModerate(newToModerate)
     })
   }, [user])
@@ -66,6 +67,8 @@ function Root () {
                         {o.isImage &&
                           <img src={o.url} style={{ width: '100px' }} />}
                       </span>}
+                    {o.itemType === 'users' &&
+                      <span><Link to={`/${o.username}`}>{o.username}</Link></span>}
                   </Table.Cell>
                   <Table.Cell>
                     <Button onClick={() => moderate(o.itemType, o._id, true)}>Allow</Button>

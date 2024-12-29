@@ -116,6 +116,8 @@ function Project () {
                               <Button basic fluid size='mini' icon='cogs' content='Project settings' as={Link} to={`/${fullName}/settings`} />}
                           </div>
                           )}
+                      {!utils.canEditProject(user, project) &&
+                        <Link to={`/report?referrer=/projects/${project._id}`}>Report this project</Link>}
                     </Card.Content>
                     {utils.canEditProject(user, project) &&
                       <Card.Content>
