@@ -9,6 +9,7 @@ import utils from '../../utils/utils.js'
 import FollowButton from './FollowButton'
 
 const FOLLOWING_ENABLED = import.meta.env.VITE_FOLLOWING_ENABLED === 'true'
+const GROUP_DISCOVERY_ENABLED = import.meta.env.VITE_GROUP_DISCOVERY_ENABLED === 'true'
 
 export default function ExploreCard ({ count, asCard }) {
   const [highlightProjects, setHighlightProjects] = useState([])
@@ -27,7 +28,7 @@ export default function ExploreCard ({ count, asCard }) {
     api.search.discover(count || 3, ({ highlightProjects, highlightUsers, highlightGroups }) => {
       setHighlightProjects(highlightProjects)
       setHighlightUsers(highlightUsers)
-      setHighlightGroups(highlightGroups)
+      if (GROUP_DISCOVERY_ENABLED) { setHighlightGroups(highlightGroups) }
       setLoading(false)
     })
   }, [userId])
@@ -80,18 +81,21 @@ export default function ExploreCard ({ count, asCard }) {
             </List>
           </>}
 
-        <h4>Discover a group</h4>
-        {loading && <BulletList />}
-        {highlightGroups?.length > 0 &&
+        {GROUP_DISCOVERY_ENABLED &&
           <>
-            {highlightGroups?.map(g =>
-              <div key={g._id} style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
-                {g.imageUrl
-                  ? <div style={{ display: 'inline-block', width: '30px', height: '30px', overflow: 'hidden', borderRadius: 7, backgroundImage: `url(${g.imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
-                  : <div style={{ width: '30px', textAlign: 'center' }}><Icon name='users' size='large' verticalAlign='middle' /></div>}
-                <Link to={`/groups/${g._id}`} style={{ marginLeft: 10 }}>{g.name}</Link>
-              </div>
-            )}
+            <h4>Discover a group</h4>
+            {loading && <BulletList />}
+            {highlightGroups?.length > 0 &&
+              <>
+                {highlightGroups?.map(g =>
+                  <div key={g._id} style={{ display: 'flex', alignItems: 'center', marginBottom: 10 }}>
+                    {g.imageUrl
+                      ? <div style={{ display: 'inline-block', width: '30px', height: '30px', overflow: 'hidden', borderRadius: 7, backgroundImage: `url(${g.imageUrl})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
+                      : <div style={{ width: '30px', textAlign: 'center' }}><Icon name='users' size='large' verticalAlign='middle' /></div>}
+                    <Link to={`/groups/${g._id}`} style={{ marginLeft: 10 }}>{g.name}</Link>
+                  </div>
+                )}
+              </>}
           </>}
       </div>
     )

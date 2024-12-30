@@ -18,6 +18,8 @@ const PERMISSIONS = [
   { name: 'postForumTopicReplies', label: 'Allow members to reply to forum topics' }
 ]
 
+const GROUP_DISCOVERY_ENABLED = import.meta.env.VITE_GROUP_DISCOVERY_ENABLED === 'true'
+
 function Settings () {
   const navigate = useNavigate()
   const dispatch = useDispatch()
@@ -87,7 +89,8 @@ function Settings () {
           <div style={{ marginLeft: 63, color: 'rgb(150,150,150)', marginBottom: 20 }}>
             <p>In a closed group, new members must be invited or approved to join.</p>
           </div>
-          <Form.Checkbox toggle checked={group.advertised} label='Publicise this group' onChange={(e, c) => dispatch(actions.groups.updateGroup(group._id, { advertised: c.checked }))} />
+          {GROUP_DISCOVERY_ENABLED &&
+            <Form.Checkbox toggle checked={group.advertised} label='Publicise this group' onChange={(e, c) => dispatch(actions.groups.updateGroup(group._id, { advertised: c.checked }))} />}
           <div style={{ marginLeft: 63, color: 'rgb(150,150,150)' }}>
             <p>If a group is publicised, it may allow other people to discover the group.</p>
           </div>
