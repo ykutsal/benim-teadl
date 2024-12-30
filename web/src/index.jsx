@@ -17,7 +17,6 @@ import Home from './components/main/Home'
 import MarketingHome from './components/marketing/Home'
 import PrivacyPolicy from './components/marketing/PrivacyPolicy'
 import TermsOfUse from './components/marketing/TermsOfUse'
-import OnineSafety from './components/marketing/OnlineSafety'
 import Report from './components/main/Report'
 
 import ForgottenPassword from './components/ForgottenPassword'
@@ -82,7 +81,6 @@ const router = createBrowserRouter([
       { path: 'explore', element: <Explore /> },
       { path: 'privacy', element: <PrivacyPolicy /> },
       { path: 'terms-of-use', element: <TermsOfUse /> },
-      { path: 'online-safety', element: <OnineSafety /> },
       { path: 'report', element: <Report /> },
       { path: 'password/forgotten', element: <ForgottenPassword /> },
       { path: 'password/reset', element: <ResetPassword /> },

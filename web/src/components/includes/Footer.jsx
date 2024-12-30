@@ -43,10 +43,11 @@ export default function Footer () {
               <Icon name='file alternate outline' />
               <Link to='/terms-of-use'>Terms of Use</Link>
             </p>
-            <p>
-              <Icon name='file alternate outline' />
-              <Link to='/online-safety'>Online Safety</Link>
-            </p>
+            {import.meta.env.VITE_ONLINE_SAFETY_URL &&
+              <p>
+                <Icon name='file alternate outline' />
+                <a href={import.meta.env.VITE_ONLINE_SAFETY_URL} target='_blank' rel='noopener noreferrer'>Online Safety</a>
+              </p>}
             {import.meta.env.VITE_STATUS_URL &&
               <p>
                 <a target='_blank' rel='noopener noreferrer' href={import.meta.env.VITE_STATUS_URL}>

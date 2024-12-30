@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Helmet } from 'react-helmet'
-import { Container, Divider, Button, Form, FormField } from 'semantic-ui-react'
+import { Container, Message, Divider, Button, Form, FormField } from 'semantic-ui-react'
 import { toast } from 'react-toastify'
 import { useSearchParams } from 'react-router-dom'
 import api from '../../api'
@@ -34,6 +34,9 @@ export default function Report () {
       <p>Online safety is hugely important for communities like {APP_NAME}. If you see something (e.g. user-generated content) that you consider to be potentially harmful or abusive to you or to others, please report it to us using the form below.</p>
       <p>You can also use the form to submit a complaint about content, our duty of care, our handling of previous complaints, or anything else relevant to online safety or the operation of {APP_NAME}.</p>
       <p>We review all reports and will take appropriate action as soon as possible.</p>
+
+      {import.meta.env.VITE_ONLINE_SAFETY_URL &&
+        <Message>Read more about <a href={import.meta.env.VITE_ONLINE_SAFETY_URL} target='_blank' rel='noopener noreferrer'>Online Safety on {import.meta.env.VITE_APP_NAME}</a>.</Message>}
 
       <Divider />
 

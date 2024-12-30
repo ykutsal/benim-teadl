@@ -13,8 +13,11 @@ function TermsOfUse () {
       <p>This policy is designed to be accessible, understandable, and easy to read without legal and other jargon. If you have any comments, questions, or concerns about this policy, please get in touch with us by emailing {EMAIL}.</p>
       <p>This document will have slight changes made to it occasionally. Please refer back to it from time to time.</p>
 
-      <h2>Online Safety</h2>
-      <p>For information on {APP_NAME}'s online safety processes and notice, please see our <a href="/online-safety">Online Safety</a> page.</p>
+      {import.meta.env.VITE_ONLINE_SAFETY_URL &&
+        <div>
+          <h2>Online Safety</h2>
+          <p>For information on {APP_NAME}'s online safety processes and notice, please see our <a href={import.meta.env.VITE_ONLINE_SAFETY_URL}>Online Safety</a> page.</p>
+        </div>}
 
       <h2>Terms</h2>
       <p>{APP_NAME} does not guarantee constant availability of service access and accepts no liability for downtime or access failure due to circumstances beyond its reasonable control (including any failure by ISP or system provider).</p>
