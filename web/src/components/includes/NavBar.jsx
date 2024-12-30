@@ -12,6 +12,8 @@ import UserChip from './UserChip'
 import SupporterBadge from './SupporterBadge'
 import SearchBar from './SearchBar'
 
+const GROUPS_ENABLED = import.meta.env.VITE_GROUPS_ENABLED === 'true'
+
 const StyledNavBar = styled.div`
   height:60px;
   background: linen;
@@ -61,23 +63,24 @@ export default function NavBar () {
         <Link to={user ? '/projects' : '/'}><img alt={`${utils.appName()} logo`} src={logo} className='logo' /></Link>
         <div style={{ flex: 1 }}>
           <Menu secondary>
-            <Menu.Item className='above-mobile' as={Link} to='/projects' name='projects' active={location.pathname === '/projects'} />
+            <Menu.Item className='above-mobile' as={Link} to='/projects' name='my projects' active={location.pathname === '/projects'} />
             <Menu.Item className='above-mobile' as={Link} to='/explore' name='explore' active={location.pathname === '/explore'} />
-            <Menu.Item className='above-mobile' active={location.pathname.startsWith('/groups')} name='Groups'>
-              <Dropdown
-                pointing='top left' icon={null}
-                trigger={<span>Groups</span>}
-              >
-                <Dropdown.Menu>
-                  <Dropdown.Header icon='users' content='Your groups' />
-                  {groups.map(g =>
-                    <Dropdown.Item key={g._id} as={Link} to={`/groups/${g._id}`} content={g.name} />
-                  )}
-                  <Dropdown.Divider />
-                  <Dropdown.Item as={Link} to='/groups/new' icon='plus' content='Create a new group' />
-                </Dropdown.Menu>
-              </Dropdown>
-            </Menu.Item>
+            {GROUPS_ENABLED &&
+              <Menu.Item className='above-mobile' active={location.pathname.startsWith('/groups')} name='Groups'>
+                <Dropdown
+                  pointing='top left' icon={null}
+                  trigger={<span>Groups</span>}
+                >
+                  <Dropdown.Menu>
+                    <Dropdown.Header icon='users' content='Your groups' />
+                    {groups.map(g =>
+                      <Dropdown.Item key={g._id} as={Link} to={`/groups/${g._id}`} content={g.name} />
+                    )}
+                    <Dropdown.Divider />
+                    <Dropdown.Item as={Link} to='/groups/new' icon='plus' content='Create a new group' />
+                  </Dropdown.Menu>
+                </Dropdown>
+              </Menu.Item>}
             {user && !isSupporter && (import.meta.env.VITE_PATREON_URL || import.meta.env.VITE_KOFI_URL) &&
               <Menu.Item className='above-mobile'>
                 <Popup

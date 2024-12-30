@@ -17,6 +17,8 @@ import PatternLoader from '../includes/PatternLoader'
 import Tour from '../includes/Tour'
 import Feed from '../includes/Feed'
 
+const GROUPS_ENABLED = import.meta.env.VITE_GROUPS_ENABLED === 'true'
+
 function Home () {
   const [runJoyride, setRunJoyride] = useState(false)
   const dispatch = useDispatch()
@@ -90,38 +92,39 @@ function Home () {
 
           <Feed />
 
-          <Card fluid className='joyride-groups' style={{ opacity: 0.8 }}>
-            <Card.Content>
-              <Card.Header>Your groups</Card.Header>
+          {GROUPS_ENABLED &&
+            <Card fluid className='joyride-groups' style={{ opacity: 0.8 }}>
+              <Card.Content>
+                <Card.Header>Your groups</Card.Header>
 
-              {(loadingGroups && !groups?.length)
-                ? (
-                  <div>
-                    <BulletList />
-                    <BulletList />
-                  </div>)
-                : (groups?.length > 0
-                    ? (
-                      <List relaxed>
-                        {groups.map(g =>
-                          <List.Item key={g._id}>
-                            <List.Icon name='users' size='large' verticalAlign='middle' />
-                            <List.Content>
-                              <List.Header as={Link} to={`/groups/${g._id}`}>{g.name}</List.Header>
-                              <List.Description>{utils.isGroupAdmin(user, g) ? 'Administrator' : 'Member'}</List.Description>
-                            </List.Content>
-                          </List.Item>
-                        )}
-                      </List>)
-                    : (
-                      <Card.Description>
-                        Groups enable you to join or build communities of weavers and makers with similar interests.
-                      </Card.Description>))}
-              <Divider hidden />
-              <Button className='joyride-createGroup' fluid size='small' icon='plus' content='Create a new group' as={Link} to='/groups/new' />
-              <HelpLink link='/docs/groups' text='Learn more about groups' marginTop />
-            </Card.Content>
-          </Card>
+                {(loadingGroups && !groups?.length)
+                  ? (
+                    <div>
+                      <BulletList />
+                      <BulletList />
+                    </div>)
+                  : (groups?.length > 0
+                      ? (
+                        <List relaxed>
+                          {groups.map(g =>
+                            <List.Item key={g._id}>
+                              <List.Icon name='users' size='large' verticalAlign='middle' />
+                              <List.Content>
+                                <List.Header as={Link} to={`/groups/${g._id}`}>{g.name}</List.Header>
+                                <List.Description>{utils.isGroupAdmin(user, g) ? 'Administrator' : 'Member'}</List.Description>
+                              </List.Content>
+                            </List.Item>
+                          )}
+                        </List>)
+                      : (
+                        <Card.Description>
+                          Groups enable you to join or build communities of weavers and makers with similar interests.
+                        </Card.Description>))}
+                <Divider hidden />
+                <Button className='joyride-createGroup' fluid size='small' icon='plus' content='Create a new group' as={Link} to='/groups/new' />
+                <HelpLink link='/docs/groups' text='Learn more about groups' marginTop />
+              </Card.Content>
+            </Card>}
 
         </Grid.Column>
 
