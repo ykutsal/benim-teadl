@@ -10,6 +10,7 @@ import FollowButton from './FollowButton'
 
 const FOLLOWING_ENABLED = import.meta.env.VITE_FOLLOWING_ENABLED === 'true'
 const GROUP_DISCOVERY_ENABLED = import.meta.env.VITE_GROUP_DISCOVERY_ENABLED === 'true'
+const USER_DISCOVERY_ENABLED = import.meta.env.VITE_USER_DISCOVERY_ENABLED === 'true'
 
 export default function ExploreCard ({ count, asCard }) {
   const [highlightProjects, setHighlightProjects] = useState([])
@@ -27,7 +28,7 @@ export default function ExploreCard ({ count, asCard }) {
     setLoading(true)
     api.search.discover(count || 3, ({ highlightProjects, highlightUsers, highlightGroups }) => {
       setHighlightProjects(highlightProjects)
-      setHighlightUsers(highlightUsers)
+      if (USER_DISCOVERY_ENABLED) { setHighlightUsers(highlightUsers) }
       if (GROUP_DISCOVERY_ENABLED) { setHighlightGroups(highlightGroups) }
       setLoading(false)
     })
@@ -60,25 +61,28 @@ export default function ExploreCard ({ count, asCard }) {
             </List>
           </>}
 
-        <h4>Find others on {utils.appName()}</h4>
-        {loading && <BulletList />}
-        {highlightUsers?.length > 0 &&
+        {USER_DISCOVERY_ENABLED &&
           <>
-            <List relaxed>
-              {highlightUsers?.map(u =>
-                <List.Item key={u._id}>
-                  <List.Content>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <UserChip user={u} className='umami--click--discover-user' />
-                      <div>
-                        {FOLLOWING_ENABLED &&
-                          <FollowButton compact targetUser={u} onChange={f => updateFollowing(u._id, f)} />}
-                      </div>
-                    </div>
-                  </List.Content>
-                </List.Item>
-              )}
-            </List>
+            <h4>Find others on {utils.appName()}</h4>
+            {loading && <BulletList />}
+            {highlightUsers?.length > 0 &&
+              <>
+                <List relaxed>
+                  {highlightUsers?.map(u =>
+                    <List.Item key={u._id}>
+                      <List.Content>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                          <UserChip user={u} className='umami--click--discover-user' />
+                          <div>
+                            {FOLLOWING_ENABLED &&
+                              <FollowButton compact targetUser={u} onChange={f => updateFollowing(u._id, f)} />}
+                          </div>
+                        </div>
+                      </List.Content>
+                    </List.Item>
+                  )}
+                </List>
+              </>}
           </>}
 
         {GROUP_DISCOVERY_ENABLED &&

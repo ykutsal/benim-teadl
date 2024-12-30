@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import styled from 'styled-components'
-import { Popup, Loader, Grid, List, Input, Icon } from 'semantic-ui-react'
+import { Popup, Loader, Grid, List, Input } from 'semantic-ui-react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import { useDebouncedCallback } from 'use-debounce'
@@ -9,6 +9,8 @@ import actions from '../../actions'
 import api from '../../api'
 
 import UserChip from './UserChip'
+
+const USER_DISCOVERY_ENABLED = import.meta.env.VITE_USER_DISCOVERY_ENABLED === 'true'
 
 const StyledSearchBar = styled.div`
   background-color:rgba(0,0,0,0.1);
@@ -106,7 +108,7 @@ export default function SearchBar () {
                             })}
                           </List>
                         </Grid.Column>}
-                      {searchResults?.users?.length > 0 &&
+                      {USER_DISCOVERY_ENABLED && searchResults?.users?.length > 0 &&
                         <Grid.Column width={6}>
                           <h4>Users</h4>
                           {searchResults?.users?.map(u =>
@@ -115,7 +117,7 @@ export default function SearchBar () {
                         </Grid.Column>}
                       {(searchResults?.projects.length > 0 || searchResults.groups.length > 0) &&
                         <Grid.Column width={10}>
-                          <h4>Projects & groups</h4>
+                          <h4>Projects</h4>
                           <List>
                             {searchResults?.projects?.map(p =>
                               <List.Item key={p._id}>
@@ -123,15 +125,6 @@ export default function SearchBar () {
                                 <List.Content>
                                   <List.Header as={Link} to={'/' + p.fullName}>{p.name}</List.Header>
                                   <List.Description><UserChip compact user={p.owner} /></List.Description>
-                                </List.Content>
-                              </List.Item>
-                            )}
-                            {searchResults?.groups?.map(g =>
-                              <List.Item key={g._id}>
-                                <List.Icon name='users' size='large' verticalAlign='middle' />
-                                <List.Content>
-                                  <List.Header as={Link} to={`/groups/${g._id}`}>{g.name}</List.Header>
-                                  <List.Description><small>{g.closed ? <span><Icon name='lock' /> Closed group</span> : <span>Open group</span>}</small></List.Description>
                                 </List.Content>
                               </List.Item>
                             )}
