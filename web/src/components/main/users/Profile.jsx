@@ -14,6 +14,8 @@ import SupporterBadge from '../../includes/SupporterBadge'
 import FollowButton from '../../includes/FollowButton'
 import ReportLink from '../../includes/ReportLink'
 
+const FOLLOWING_ENABLED = import.meta.env.VITE_FOLLOWING_ENABLED === 'true'
+
 function Profile () {
   const [loading, setLoading] = useState(false)
   const dispatch = useDispatch()
@@ -85,11 +87,11 @@ function Profile () {
                     {profileUser.isSilverSupporter && !profileUser.isGoldSupporter &&
                       <div style={{ marginTop: 10 }}><SupporterBadge type='silver' /></div>}
                   </Card.Content>
-                  {profileUser._id !== user?._id &&
+                  {FOLLOWING_ENABLED && profileUser._id !== user?._id &&
                     <Card.Content style={{ marginTop: 10 }}>
                       <FollowButton targetUser={profileUser} />
                     </Card.Content>}
-                  {profileUser._id === user?._id &&
+                  {FOLLOWING_ENABLED && profileUser._id === user?._id &&
                     <Card.Content extra textAlign='right'>
                       <p><Icon name='users' /> You have {user?.followerCount || 0} followers</p>
                     </Card.Content>}

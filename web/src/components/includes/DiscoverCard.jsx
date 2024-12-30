@@ -8,6 +8,8 @@ import api from '../../api'
 import utils from '../../utils/utils.js'
 import FollowButton from './FollowButton'
 
+const FOLLOWING_ENABLED = import.meta.env.VITE_FOLLOWING_ENABLED === 'true'
+
 export default function ExploreCard ({ count, asCard }) {
   const [highlightProjects, setHighlightProjects] = useState([])
   const [highlightUsers, setHighlightUsers] = useState([])
@@ -68,7 +70,8 @@ export default function ExploreCard ({ count, asCard }) {
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                       <UserChip user={u} className='umami--click--discover-user' />
                       <div>
-                        <FollowButton compact targetUser={u} onChange={f => updateFollowing(u._id, f)} />
+                        {FOLLOWING_ENABLED &&
+                          <FollowButton compact targetUser={u} onChange={f => updateFollowing(u._id, f)} />}
                       </div>
                     </div>
                   </List.Content>
