@@ -301,13 +301,24 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height)
 
+    let rowLine = 0
+    for (let x = 0; x <= canvas.height; x += baseSize) {
+      ctx.beginPath()
+      if (rowLine % weft.guideFrequency === 0) {
+        ctx.lineWidth = 2
+        ctx.strokeStyle = 'rgba(0,0,0,0.6)'
+      } else {
+        ctx.lineWidth = 1
+        ctx.strokeStyle = 'rgba(0,0,0,0.3)'
+      }
+      ctx.moveTo(0, 0.5 + x)
+      ctx.lineTo(canvas.width, 0.5 + x)
+      ctx.stroke()
+      rowLine += 1
+    }
     for (let x = 0; x <= canvas.width; x += baseSize) {
       ctx.moveTo(0.5 + x, 0)
       ctx.lineTo(0.5 + x, canvas.height)
-    }
-    for (let x = 0; x <= canvas.height; x += baseSize) {
-      ctx.moveTo(0, 0.5 + x)
-      ctx.lineTo(canvas.width, 0.5 + x)
     }
     ctx.strokeStyle = 'rgba(0,0,0,0.3)'
     ctx.stroke()
