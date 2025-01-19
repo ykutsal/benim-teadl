@@ -188,6 +188,18 @@ function Tools ({ object, pattern, warp, weft, unsaved, saving, baseSize, update
     }
   }
 
+  const changeWarpGuides = () => {
+    const newVal = window.prompt('How often should threads be marked? Leave blank to remove.')
+    if (newVal === null) return
+    updatePattern({ warp: { ...warp, guideFrequency: parseInt(newVal || 0) } })
+  }
+
+  const changeWeftGuides = () => {
+    const newVal = window.prompt('How often should threads be marked? Leave blank to remove.')
+    if (newVal === null) return
+    updatePattern({ weft: { ...weft, guideFrequency: parseInt(newVal || 0) } })
+  }
+
   const changeShafts = () => {
     const newShafts = parseInt(window.prompt('Enter a new number of shafts for your pattern.'))
     if (!newShafts) return
@@ -347,7 +359,23 @@ function Tools ({ object, pattern, warp, weft, unsaved, saving, baseSize, update
                     <small>Name</small>
                     <Input type='text' size='small' fluid style={{ marginBottom: '5px' }} value={object.name} onChange={setName} />
                     <Grid columns={2}>
-                      <Grid.Row className='joyride-threads'>
+                      <Grid.Row>
+                        <Grid.Column>
+                          <small>Warp guides frequency</small>
+                          <Input
+                            fluid readOnly value={warp.guideFrequency || 0} size='mini'
+                            action={{ icon: 'edit', onClick: changeWarpGuides }}
+                          />
+                        </Grid.Column>
+                        <Grid.Column>
+                          <small>Weft guides frequency</small>
+                          <Input
+                            fluid readOnly value={weft.guideFrequency || 0} size='mini'
+                            action={{ icon: 'edit', onClick: changeWeftGuides }}
+                          />
+                        </Grid.Column>
+                      </Grid.Row>
+                      <Grid.Row className='joyride-threads' style={{ paddingTop: 0 }}>
                         <Grid.Column>
                           <small>Shafts</small>
                           <Input
