@@ -781,6 +781,7 @@ def root_moderation_item(item_type, id):
         "referrer": fields.Str(),
         "url": fields.Str(required=True, validate=validate.Length(min=5)),
         "description": fields.Str(required=True, validate=validate.Length(min=5)),
+        "email": fields.Email(allow_none=True),
     }
 )
 def reports(args):
