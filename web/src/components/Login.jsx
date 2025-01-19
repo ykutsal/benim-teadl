@@ -10,6 +10,9 @@ import utils from '../utils/utils.js'
 
 import ReadingImage from '../images/reading.png'
 
+const PRIVACY_POLICY_URL = import.meta.env.VITE_PRIVACY_POLICY_URL
+const TERMS_OF_USE_URL = import.meta.env.VITE_TERMS_OF_USE_URL
+
 function Login ({ open, authType, onClose }) {
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
@@ -140,7 +143,17 @@ function Login ({ open, authType, onClose }) {
                       />
                     </Form.Field>
                     <div className='ui hidden divider' />
-                    <p style={{ fontSize: 11, color: 'rgb(180,180,180)' }}>By signing-up, you agree to the {utils.appName()} <a href='/privacy' target='_blank'>Privacy Policy</a> and <a href='terms-of-use' target='_blank'>Terms of Use</a>.</p>
+                    {(PRIVACY_POLICY_URL || TERMS_OF_USE_URL) &&
+                      <p style={{ fontSize: 11, color: 'rgb(180,180,180)' }}>
+                        <span>By signing-up, you agree to the {utils.appName()} </span>
+                        {PRIVACY_POLICY_URL &&
+                          <span><a href={PRIVACY_POLICY_URL} target='_blank' rel='noreferrer'>Privacy Policy</a></span>}
+                        {PRIVACY_POLICY_URL && TERMS_OF_USE_URL &&
+                          <span> and </span>}
+                        {TERMS_OF_USE_URL &&
+                          <span><a href={TERMS_OF_USE_URL} target='_blank' rel='noreferrer'>Terms of Use</a></span>}
+                        <span>.</span>
+                      </p>}
                     <Form.Button color='teal' type='submit' fluid size='large' loading={loading}>
                       <span role='img' aria-label='rocket'>🚀</span> Sign up!
                     </Form.Button>

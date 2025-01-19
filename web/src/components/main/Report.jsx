@@ -8,6 +8,7 @@ import api from '../../api'
 const APP_NAME = import.meta.env.VITE_APP_NAME
 const ONLINE_SAFETY_URL = import.meta.env.VITE_ONLINE_SAFETY_URL
 const ONLINE_SAFETY_POLICY_URL = import.meta.env.VITE_ONLINE_SAFETY_POLICY_URL
+const PRIVACY_POLICY_URL = import.meta.env.VITE_PRIVACY_POLICY_URL
 
 export default function Report () {
   const [searchParams] = useSearchParams()
@@ -67,7 +68,9 @@ export default function Report () {
               <input placeholder='jane@example.com' type='email' value={email} onChange={e => setEmail(e.target.value)} />
             </FormField>
 
-            <Message>Your information will be processed according to our <a href='/privacy' target='_blank'>Privacy Policy</a>.
+            <Message>
+              {PRIVACY_POLICY_URL &&
+                <span>Your information will be processed according to our <a href={PRIVACY_POLICY_URL} target='_blank' rel='noreferrer'>Privacy Policy</a>.</span>}
               {ONLINE_SAFETY_POLICY_URL &&
                 <span> Your complaint or report will be handled according to our <a href={ONLINE_SAFETY_POLICY_URL} target='_blank' rel='noreferrer'>Online Safety Policy</a>.</span>}
             </Message>

@@ -35,14 +35,16 @@ export default function Footer () {
               <Icon name='book' />
               <a href='/docs' target='_blank' rel='noopener noreferrer'>Documentation</a>
             </p>
-            <p>
-              <Icon name='file alternate outline' />
-              <Link to='/privacy'>Privacy Policy</Link>
-            </p>
-            <p>
-              <Icon name='file alternate outline' />
-              <Link to='/terms-of-use'>Terms of Use</Link>
-            </p>
+            {import.meta.env.VITE_PRIVACY_POLICY_URL &&
+              <p>
+                <Icon name='file alternate outline' />
+                <a target='_blank' href={import.meta.env.VITE_PRIVACY_POLICY_URL} rel='noreferrer'>Privacy Policy</a>
+              </p>}
+            {import.meta.env.VITE_TERMS_OF_USE_URL &&
+              <p>
+                <Icon name='file alternate outline' />
+                <a target='_blank' href={import.meta.env.VITE_TERMS_OF_USE_URL} rel='noreferrer'>Terms of Use</a>
+              </p>}
             {import.meta.env.VITE_ONLINE_SAFETY_URL &&
               <p>
                 <Icon name='file alternate outline' />
