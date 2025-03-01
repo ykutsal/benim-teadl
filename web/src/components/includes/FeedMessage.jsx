@@ -1,7 +1,7 @@
 import React from 'react'
 import { connect } from 'react-redux'
 import { Button, Dropdown } from 'semantic-ui-react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import moment from 'moment'
 import styled from 'styled-components'
 import utils from '../../utils/utils.js'

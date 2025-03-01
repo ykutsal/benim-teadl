@@ -1,6 +1,6 @@
 import React from 'react'
 import { Card, Icon } from 'semantic-ui-react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import UserChip from './UserChip'
 
 function ProjectCard ({ project }) {

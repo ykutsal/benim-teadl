@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Segment, Label, Input, Icon, Card, Loader } from 'semantic-ui-react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router'
 import { useSelector, useDispatch } from 'react-redux'
 import { useReward } from 'react-rewards'
 import { toast } from 'react-toastify'

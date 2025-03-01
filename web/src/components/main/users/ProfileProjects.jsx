@@ -1,7 +1,7 @@
 import React from 'react'
 import { Icon, Divider, Card, Message } from 'semantic-ui-react'
 import { useSelector } from 'react-redux'
-import { useParams } from 'react-router-dom'
+import { useParams } from 'react-router'
 
 import ProjectCard from '../../includes/ProjectCard'
 

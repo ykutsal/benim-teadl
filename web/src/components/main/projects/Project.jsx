@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Helmet } from 'react-helmet'
 import { Message, Form, TextArea, Container, Button, Icon, Grid, Card, Breadcrumb } from 'semantic-ui-react'
-import { Outlet, Link, useParams, useLocation } from 'react-router-dom'
+import { Outlet, Link, useParams, useLocation } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
 import utils from '../../../utils/utils.js'
 import actions from '../../../actions'

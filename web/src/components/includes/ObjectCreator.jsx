@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useDispatch } from 'react-redux'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router'
 import { Button, Dropdown } from 'semantic-ui-react'
 import { toast } from 'react-toastify'
 import actions from '../../actions'

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Container, Divider, Grid, Card, Message, Button, Icon } from 'semantic-ui-react'
-import { Link, useParams, Outlet } from 'react-router-dom'
+import { Link, useParams, Outlet } from 'react-router'
 import utils from '../../utils/utils.js'
 
 function Docs () {

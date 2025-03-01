@@ -1,6 +1,6 @@
 import React from 'react'
 import { Divider, Container, Grid, Menu, Message } from 'semantic-ui-react'
-import { Outlet, NavLink, Link } from 'react-router-dom'
+import { Outlet, NavLink, Link } from 'react-router'
 import { useSelector } from 'react-redux'
 
 function Settings () {

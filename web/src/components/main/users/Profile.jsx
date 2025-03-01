@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Helmet } from 'react-helmet'
 import { Loader, Icon, List, Container, Card, Grid, Message } from 'semantic-ui-react'
-import { Link, Outlet, useParams } from 'react-router-dom'
+import { Link, Outlet, useParams } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
 import Avatar from 'boring-avatars'
 import moment from 'moment'

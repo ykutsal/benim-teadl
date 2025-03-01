@@ -3,7 +3,7 @@ import {
   Confirm, Header, Segment, Grid, Icon, Input, Button, Popup, Checkbox, Dropdown
 } from 'semantic-ui-react'
 import { useSelector, useDispatch } from 'react-redux'
-import { useNavigate, useParams, Link } from 'react-router-dom'
+import { useNavigate, useParams, Link } from 'react-router'
 import { toast } from 'react-toastify'
 import { SketchPicker } from 'react-color'
 import Slider from 'rc-slider'
