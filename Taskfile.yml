@@ -104,6 +104,9 @@ tasks:
   deploy-web:
     desc: Deploy web front-end
     dir: 'web'
+    env:
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
     cmds:
       - npm install
       - npx vite build
