@@ -228,7 +228,9 @@ def loads(wif_file):
         if "," in shaft:
             shaft = shaft.split(",")[0]
         shaft = int(shaft) if shaft else 0
-        while int(x) > len(draft["warp"]["threading"]): # grow threading array to current x
+        while int(x) > len(
+            draft["warp"]["threading"]
+        ):  # grow threading array to current x
             draft["warp"]["threading"].append({"shaft": 0})
         draft["warp"]["threading"][int(x) - 1] = {"shaft": shaft}
         if shaft > draft["warp"]["shafts"]:
@@ -265,7 +267,9 @@ def loads(wif_file):
         if "," in treadle:
             treadle = treadle.split(",")[0]
         treadle = int(treadle) if treadle else 0
-        while int(x) > len(draft["weft"]["treadling"]): # grow treadling array to current x
+        while int(x) > len(
+            draft["weft"]["treadling"]
+        ):  # grow treadling array to current x
             draft["weft"]["treadling"].append({"treadle": 0})
         draft["weft"]["treadling"][int(x) - 1] = {"treadle": treadle}
         if treadle > draft["weft"]["treadles"]:
