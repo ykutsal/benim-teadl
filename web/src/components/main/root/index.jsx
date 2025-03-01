@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Table, Container, Button } from 'semantic-ui-react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { useSelector } from 'react-redux'
 import moment from 'moment'
 import api from '../../../api'

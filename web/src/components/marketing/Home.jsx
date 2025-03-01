@@ -1,7 +1,7 @@
 import React from 'react'
 import { Helmet } from 'react-helmet'
 import { Divider, Grid, Button, Container, Card } from 'semantic-ui-react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
 import styled from 'styled-components'
 import utils from '../../utils/utils.js'

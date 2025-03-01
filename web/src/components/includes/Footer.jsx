@@ -1,6 +1,6 @@
 import React from 'react'
 import { Container, Grid, Icon } from 'semantic-ui-react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import styled from 'styled-components'
 import utils from '../../utils/utils.js'
 import logo from '../../images/logo/main.png'

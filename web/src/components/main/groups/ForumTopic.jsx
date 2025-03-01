@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Loader, Segment, Button } from 'semantic-ui-react'
 import { useSelector, useDispatch } from 'react-redux'
-import { Link, useParams, useLocation } from 'react-router-dom'
+import { Link, useParams, useLocation } from 'react-router'
 import { toast } from 'react-toastify'
 import actions from '../../../actions'
 import api from '../../../api'

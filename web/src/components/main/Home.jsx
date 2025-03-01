@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Helmet } from 'react-helmet'
 import { Divider, Button, Container, Segment, Grid, Card, Icon, List } from 'semantic-ui-react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { useSelector, useDispatch } from 'react-redux'
 import { BulletList } from 'react-content-loader'
 import { toast } from 'react-toastify'

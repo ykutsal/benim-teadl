@@ -3,7 +3,7 @@ import {
   Icon, Segment, Form, Button, Divider
 } from 'semantic-ui-react'
 import { toast } from 'react-toastify'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router'
 import { useSelector, useDispatch } from 'react-redux'
 import utils from '../../../utils/utils'
 import actions from '../../../actions'

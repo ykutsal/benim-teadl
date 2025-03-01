@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Form, Input, TextArea, Modal, Loader, Segment, Card, Button } from 'semantic-ui-react'
 import { useSelector } from 'react-redux'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router'
 import { toast } from 'react-toastify'
 import moment from 'moment'
 import api from '../../../api'

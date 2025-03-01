@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Card, List, Icon } from 'semantic-ui-react'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { BulletList } from 'react-content-loader'
 import { useSelector } from 'react-redux'
 import UserChip from './UserChip'

@@ -3,7 +3,7 @@ import {
   Modal, Grid, Form, Input, Button, Select
 } from 'semantic-ui-react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router'
 import actions from '../actions'
 import { api } from '../api'
 import utils from '../utils/utils.js'

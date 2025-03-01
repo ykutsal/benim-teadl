@@ -1,6 +1,6 @@
 import React from 'react'
 import { Header, Button, Divider, Segment, Form, Checkbox } from 'semantic-ui-react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router'
 import { useSelector, useDispatch } from 'react-redux'
 import { toast } from 'react-toastify'
 import utils from '../../../utils/utils.js'

@@ -77,7 +77,7 @@ def handle_unprocessable_entity(e):
                 message += f"""{str(key)}: """
                 return build_message(message, d[key])
             elif isinstance(d[key], list):
-                message += f"""{str(key)}: {',\n '.join(d[key])}\n"""
+                message += f"""{str(key)}: {",\n ".join(d[key])}\n"""
         return message
 
     if validation_errors:

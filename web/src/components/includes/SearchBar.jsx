@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import styled from 'styled-components'
 import { Popup, Loader, Grid, List, Input } from 'semantic-ui-react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Link } from 'react-router-dom'
+import { Link } from 'react-router'
 import { useDebouncedCallback } from 'use-debounce'
 
 import actions from '../../actions'

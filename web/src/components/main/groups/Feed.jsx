@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
 import { Loader, Button, Segment } from 'semantic-ui-react'
 import { useSelector, useDispatch } from 'react-redux'
-import { useParams } from 'react-router-dom'
+import { useParams } from 'react-router'
 import { toast } from 'react-toastify'
 import utils from '../../../utils/utils.js'
 import actions from '../../../actions'

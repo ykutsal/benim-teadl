@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Helmet } from 'react-helmet'
 import { Container, Message, Divider, Button, Form, FormField } from 'semantic-ui-react'
 import { toast } from 'react-toastify'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router'
 import api from '../../api'
 
 const APP_NAME = import.meta.env.VITE_APP_NAME
