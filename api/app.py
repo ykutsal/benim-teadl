@@ -234,7 +234,7 @@ def users_username_get(username):
 @use_args(
     {
         "username": fields.Str(validate=validate.Length(min=3)),
-        "avatar": fields.Str(),
+        "avatar": fields.Str(allow_none=True),
         "bio": fields.Str(),
         "location": fields.Str(),
         "website": fields.Str(),
