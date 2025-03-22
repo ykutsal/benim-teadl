@@ -10,6 +10,7 @@ from api.groups import has_group_permission
 
 s3_client = None
 
+
 def sanitise_filename(s):
     bad_chars = re.compile("[^a-zA-Z0-9_.]")
     s = bad_chars.sub("_", s)
@@ -48,8 +49,36 @@ def upload_file(path, data):
 
 
 def get_file(key):
+    if not key:
+        return None
     s3 = get_s3()
     return s3.get_object(Bucket=os.environ["AWS_S3_BUCKET"], Key=key)
+
+
+def delete_file(key):
+    if not key:
+        return
+    s3 = get_s3()
+    s3.delete_object(Bucket=os.environ["AWS_S3_BUCKET"], Key=key)
+
+
+def delete_folder(path):
+    bucket_name = os.environ["AWS_S3_BUCKET"]
+    if not path:
+        return
+    s3 = get_s3()
+
+    response = s3.list_objects_v2(Bucket=bucket_name, Prefix=path)
+    if "Contents" in response:
+        files_in_folder = response["Contents"]
+        files_to_delete = []
+
+        for f in files_in_folder:
+            files_to_delete.append({"Key": f["Key"]})
+
+        response = s3.delete_objects(
+            Bucket=bucket_name, Delete={"Objects": files_to_delete}
+        )
 
 
 def generate_file_upload_request(
