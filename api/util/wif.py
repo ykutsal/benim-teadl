@@ -581,9 +581,13 @@ def draw_image(obj, with_plan=False):
     in_mem_file = io.BytesIO()
     img.save(in_mem_file, "PNG")
     in_mem_file.seek(0)
-    file_name = "preview-{0}_{1}-{2}.png".format(
-        "full" if with_plan else "base", obj["_id"], int(time.time())
+    file_name_prefix = "preview-{0}_{1}".format(
+        "full" if with_plan else "base", obj["_id"]
     )
-    path = "projects/{}/{}".format(obj["project"], file_name)
-    uploads.upload_file(path, in_mem_file)
+    file_name = "{0}-{1}.png".format(file_name_prefix, int(time.time()))
+    folder = "projects/{}".format(obj["project"])
+    # Delete existing preview images of this type
+    uploads.delete_folder("{}/{}".format(folder, file_name_prefix))
+    # Upload the new preview image
+    uploads.upload_file("{}/{}".format(folder, file_name), in_mem_file)
     return file_name
