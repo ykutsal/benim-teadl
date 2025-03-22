@@ -64,7 +64,7 @@ function Profile () {
                     <div style={{ textAlign: 'center' }}>
                       {profileUser.avatar
                         ? <BlurrableImage
-                            src={utils.cropUrl(utils.avatarUrl(profileUser), 200, 200)}
+                            src={utils.avatarUrl(profileUser)}
                             blurHash={profileUser.avatarBlurHash}
                             width={200} height={200}
                             style={{ borderRadius: '50%' }}

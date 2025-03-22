@@ -103,12 +103,12 @@ const utils = {
   },
   cropUrl (url, width, height) {
     if (url?.indexOf('http') !== 0) return url
-    if (IMAGE_SERVER) return `${import.meta.env.VITE_IMAGINARY_URL}/crop?width=${width}&height=${height}&url=${url}`
+    if (IMAGE_SERVER) return `${IMAGE_SERVER}/crop?width=${width}&height=${height}&url=${url}`
     return url
   },
   resizeUrl (url, width) {
     if (url?.indexOf('http') !== 0) return url
-    if (IMAGE_SERVER) return `${import.meta.env.VITE_IMAGINARY_URL}/resize?width=${width}&url=${url}`
+    if (IMAGE_SERVER) return `${IMAGE_SERVER}/resize?width=${width}&url=${url}`
     return url
   },
   downloadDrawdownImage (object) {

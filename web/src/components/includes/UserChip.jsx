@@ -19,7 +19,7 @@ const CustomAvatar = styled.div`
   border-radius: 50%;
   background-size: cover;
   background-position: center center;
-  background-image: url(${props => utils.cropUrl(utils.avatarUrl(props.user), 50, 50)});
+  background-image: url(${props => utils.avatarUrl(props.user)});
   vertical-align: middle;
   margin-right: ${props => props.avatarOnly ? 0 : (props.compact ? 4 : 8)}px;
 `

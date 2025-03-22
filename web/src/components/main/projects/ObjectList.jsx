@@ -103,7 +103,7 @@ function ObjectList ({ compact }) {
                   {object.type === 'file' && !object.isImage &&
                     <div style={{ width: 40, textAlign: 'center' }}><Icon name={utils.getFileIcon(object.name)} size='large' verticalAlign='middle' /></div>}
                   {object.isImage &&
-                    <div style={{ width: 40, height: 40, backgroundImage: `url(${utils.resizeUrl(object.url, 50)})`, backgroundSize: 'cover', backgroundPosition: 'center center' }} />}
+                    <div style={{ width: 40, height: 40, backgroundImage: `url(${object.url})`, backgroundSize: 'cover', backgroundPosition: 'center center' }} />}
                   {object.type === 'pattern' && (object.previewUrl
                     ? (
                       <div style={{ height: 40, width: 40, backgroundImage: `url(${object.previewUrl})`, backgroundSize: 'cover', backgroundPosition: 'top right' }} />
@@ -150,7 +150,7 @@ function ObjectList ({ compact }) {
                     {object.type === 'file' &&
                       (object.isImage
                         ? (
-                          <div style={{ height: 200, backgroundImage: `url(${utils.resizeUrl(object.url, 200)})`, backgroundSize: 'cover', backgroundPosition: 'center center' }} />
+                          <div style={{ height: 200, backgroundImage: `url(${object.url})`, backgroundSize: 'cover', backgroundPosition: 'center center' }} />
                           )
                         : (
                           <div style={{ height: 200, textAlign: 'center' }}>

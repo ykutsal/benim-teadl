@@ -172,7 +172,7 @@ function ObjectViewer () {
             <DraftPreview object={object} />
           </div>}
         {object.isImage &&
-          <img alt={`${object.name}`} src={utils.resizeUrl(object.url, 800)} style={{ maxWidth: '100%', maxHeight: 400, display: 'block', margin: '0px auto' }} />}
+          <img alt={`${object.name}`} src={object.url} style={{ maxWidth: '100%', maxHeight: 400, display: 'block', margin: '0px auto' }} />}
         {object.type === 'file' && !object.isImage &&
           <div style={{ textAlign: 'center' }}>
             <h2 style={{ margin: 20, fontSize: 50 }}><Icon name={utils.getFileIcon(object.name)} /></h2>

@@ -8,6 +8,7 @@ import blurhash
 from util import database, util
 from api.groups import has_group_permission
 
+s3_client = None
 
 def sanitise_filename(s):
     bad_chars = re.compile("[^a-zA-Z0-9_.]")
@@ -16,6 +17,9 @@ def sanitise_filename(s):
 
 
 def get_s3():
+    global s3_client
+    if s3_client:
+        return s3_client
     session = boto3.session.Session()
 
     s3_client = session.client(
@@ -28,7 +32,6 @@ def get_s3():
 
 
 def get_presigned_url(path):
-    return os.environ["AWS_S3_ENDPOINT"] + os.environ["AWS_S3_BUCKET"] + "/" + path
     s3 = get_s3()
     return s3.generate_presigned_url(
         "get_object", Params={"Bucket": os.environ["AWS_S3_BUCKET"], "Key": path}
