@@ -155,7 +155,6 @@ class _ProjectsTabState extends State<ProjectsTab> {
       floatingActionButton: user != null ? FloatingActionButton(
         onPressed: showNewProjectDialog,
         child: _creatingProject ? CircularProgressIndicator(backgroundColor: Colors.white) : Icon(Icons.add),
-        backgroundColor: Colors.pink[500],
       ) : null,
     ); 
   }
@@ -217,13 +216,12 @@ class _NewProjectDialogState extends State<_NewProjectDialog> {
               title: Text('Make this project private')
             ),
             SizedBox(height: 20),
-            CupertinoButton(
-              color: Colors.pink,
+            ElevatedButton(
               onPressed: _createProject,
               child: Text('Create'),
             ),
             SizedBox(height: 10),
-            CupertinoButton(
+            TextButton(
               onPressed: () {
                 context.pop();
               },

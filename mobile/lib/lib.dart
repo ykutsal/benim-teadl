@@ -337,17 +337,16 @@ class CustomText extends StatelessWidget {
   final String type;
   final double margin;
   TextStyle? style;
-  CustomText(this.text, this.type, {this.margin = 0}) {
+  CustomText(this.text, this.type, {this.margin = 0}) { }
+
+  @override
+  Widget build(BuildContext context) {
     if (this.type == 'h1') {
-      style = TextStyle(fontSize: 25, fontWeight: FontWeight.bold);
+      style = Theme.of(context).textTheme.titleLarge;
     }
     else {
       style = TextStyle();
     }
-  }
-
-  @override
-  Widget build(BuildContext context) {
     return Container(
       margin: EdgeInsets.all(this.margin), 
       child: Text(text, style: style)
@@ -367,7 +366,7 @@ class LoginNeeded extends StatelessWidget {
         Text('You need to login to see this', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
         Image(image: AssetImage('assets/login.png'), width: 300),
         text != null ? Text(text!, textAlign: TextAlign.center) : SizedBox(height: 10),
-        CupertinoButton(
+        ElevatedButton(
           onPressed: () {
             context.push('/welcome');
           },

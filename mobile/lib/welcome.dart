@@ -25,25 +25,22 @@ class WelcomeScreen extends StatelessWidget {
           SizedBox(height: 10),
           Text('Treadl is a place for weavers to connect and manage their portfolios.', style: TextStyle(color: Colors.white), textAlign: TextAlign.center),
           SizedBox(height: 30),
-          CupertinoButton(
+          ElevatedButton(
             onPressed: () => _login(context),
-            color: Colors.white,
             child: new Text("Login",
               style: TextStyle(color: Colors.pink),
               textAlign: TextAlign.center,
             )
           ),
           SizedBox(height: 15),
-          CupertinoButton(
+          ElevatedButton(
             onPressed: () => _register(context),
-            color: Colors.pink[400],
             child: new Text("Register",
-              style: TextStyle(color: Colors.white),
               textAlign: TextAlign.center,
             )
           ),
           SizedBox(height: 35),
-          CupertinoButton(
+          TextButton(
             onPressed: () => context.pop(),
             child: new Text("Cancel",
               style: TextStyle(color: Colors.white),

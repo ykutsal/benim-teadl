@@ -56,7 +56,7 @@ class _ExploreTabState extends State<ExploreTab> {
           borderRadius: BorderRadius.all(Radius.circular(10)),
         ),
         child:Center(
-          child: CupertinoButton(
+          child: TextButton(
             child: Text('Load more'),
             onPressed: () => getExploreData(),
           )

@@ -112,9 +112,8 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => _deleteAccount(context),
               ),
             ]
-          ) : CupertinoButton(
-            color: Colors.pink,
-            child: Text('Join Treadl', style: TextStyle(color: Colors.white)),
+          ) : ElevatedButton(
+            child: Text('Join Treadl'),
             onPressed: () => context.push('/welcome'),
           ),
 
