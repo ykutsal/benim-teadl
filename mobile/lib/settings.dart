@@ -94,7 +94,7 @@ class SettingsScreen extends StatelessWidget {
               Text('Thanks for using Treadl', style: Theme.of(context).textTheme.titleLarge),
           ),
           Container(
-            child: Text("Treadl is an app for managing your projects and for keeping in touch with your weaving communities.\n\nWe're always trying to make Treadl better, so if you have any feedback please let us know!", style: Theme.of(context).textTheme.bodyText1)
+            child: Text("Treadl is an app for managing your projects and for keeping in touch with your weaving communities.\n\nWe're always trying to make Treadl better, so if you have any feedback please let us know!", style: Theme.of(context).textTheme.bodyMedium)
           ),
 
           SizedBox(height: 30),
