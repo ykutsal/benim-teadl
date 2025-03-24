@@ -49,20 +49,5 @@ class _PatternViewerState extends State<PatternViewer> {
       transformationController: controller,
       child: RepaintBoundary(child: Pattern(pattern))
     );
-
-
-    /*return  Column(
-      children: [
-        Text('Hi'),
-        Expanded(child: InteractiveViewer(
-      minScale: 0.5,
-      maxScale: 5,
-      constrained: false,
-      transformationController: controller,
-      child: RepaintBoundary(child: Pattern(pattern))))
-    ,
-        Text('Another'),
-      ]
-    );*/
   }
 }

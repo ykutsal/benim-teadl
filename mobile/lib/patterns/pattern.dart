@@ -60,7 +60,6 @@ class Pattern extends StatelessWidget {
                 } else {
                   tieups[tie].add(shaft);
                 }
-                print(tieups);
                 if (onUpdate != null) {
                   onUpdate!({'tieups': tieups});
                 }
