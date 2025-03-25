@@ -311,11 +311,12 @@ def send_verification_email(user):
     token = jwt.encode(payload, jwt_secret, algorithm="HS256")
     mail.send(
         {
+            "force": True,
             "to_user": user,
             "subject": "Verify your email address on {}".format(
                 os.environ.get("APP_NAME")
             ),
-            "text": "Dear {0},\n\nThis email address has been used with an account on {2}. Please verify your email address by following the link below:\n\n{1}\n\nIf you did not sign up for an account, please ignore this email or reach out to ut.".format(
+            "text": "Dear {0},\n\nThis email address has been used with an account on {2}. Please verify that you own this email address by following the link below:\n\n{1}\n\nIf you did not sign up for an account, please ignore this email or reach out to us.".format(
                 user["username"],
                 "{}/email/verify?token={}".format(os.environ.get("APP_URL"), token),
                 os.environ.get("APP_NAME"),

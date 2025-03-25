@@ -36,5 +36,8 @@ def handle_send(data):
 
 
 def send(data):
+    if data.get("to_user"):
+        if not data["to_user"].get("emailVerified") and not data.get("force"):
+            return
     thr = Thread(target=handle_send, args=[data])
     thr.start()
