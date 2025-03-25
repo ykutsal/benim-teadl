@@ -57,6 +57,10 @@ export default function NavBar () {
     toast.error(err.message)
   })
 
+  const checkVerification = () => {
+    api.users.me(user => dispatch(actions.users.receive(user)))
+  }
+
   const logout = () => api.auth.logout(() => {
     dispatch(actions.auth.logout())
     navigate('/')
@@ -163,11 +167,14 @@ export default function NavBar () {
         </div>
       </Container>
       {user && !user.emailVerified &&
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', background: 'lightCoral', padding: '5px 5px', verticalAlign: 'middle', color: 'white' }}>
-          <Icon name='warning sign' />
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', background: 'mistyrose', padding: '5px 5px', verticalAlign: 'middle', color: 'black' }}>
+          <div>
+            <Icon name='warning sign' />
+          </div>
           <span style={{ marginLeft: 5 }}>Please verify your email address to access all features</span>
-          <Button style={{ marginLeft: 5 }} basic inverted size='mini' onClick={sendVerificationEmail}>Resend verification email</Button>
-          <Button size='mini' basic inverted as={Link} to='/settings/account'>Update email</Button>
+          <Button style={{ marginLeft: 5 }} basic size='mini' onClick={sendVerificationEmail}>Resend verification email</Button>
+          <Button size='mini' basic as={Link} to='/settings/account'>Edit email</Button>
+          <Button size='mini' basic onClick={checkVerification} icon><Icon name='refresh' /></Button>
         </div>}
       <AboutModal open={helpModalOpen} onClose={e => dispatch(actions.app.openHelpModal(false))} />
     </StyledNavBar>

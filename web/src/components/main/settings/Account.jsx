@@ -24,7 +24,7 @@ function AccountSettings () {
   const updateEmail = () => {
     api.accounts.updateEmail(newEmail, data => {
       setNewEmail('')
-      dispatch(actions.users.receive(Object.assign({}, user, { email: data.email })))
+      dispatch(actions.users.receive(Object.assign({}, user, { email: data.email, emailVerified: data.emailVerified })))
     }, err => toast.error(err.message))
   }
 
