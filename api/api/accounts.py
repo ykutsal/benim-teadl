@@ -303,6 +303,17 @@ def get_user_context(token):
 
 def send_verification_email(user):
     db = database.get_db()
+    if user.get("emailVerified"):
+        return {"emailVerified": True}
+    existing_token = user.get("tokens", {}).get("emailVerification")
+    if existing_token:
+        ten_mins_ago = datetime.datetime.utcnow() - datetime.timedelta(minutes=10)
+        decoded = jwt.decode(existing_token, jwt_secret, algorithms="HS256")
+        if datetime.datetime.fromtimestamp(decoded["iat"]) > ten_mins_ago:
+            raise util.errors.BadRequest(
+                "Email verifications can only be sent every 10 minutes. Remember to check your spam folder."
+            )
+
     payload = {
         "exp": datetime.datetime.utcnow() + datetime.timedelta(days=30),
         "iat": datetime.datetime.utcnow(),
