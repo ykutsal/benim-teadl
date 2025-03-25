@@ -156,6 +156,21 @@ def email_address(args):
     return util.jsonify(accounts.update_email(util.get_user(), args))
 
 
+@app.route("/accounts/email/verificationRequests", methods=["POST"])
+def email_verification_request():
+    return util.jsonify(accounts.send_verification_email(util.get_user()))
+
+
+@app.route("/accounts/email/verified", methods=["PUT"])
+@use_args(
+    {
+        "token": fields.Str(required=True),
+    }
+)
+def email_verify(args):
+    return util.jsonify(accounts.verify_email(args.get("token")))
+
+
 @limiter.limit("5 per minute", key_func=util.limit_by_user, methods=["POST"])
 @app.route("/accounts/password", methods=["PUT"])
 @use_args(

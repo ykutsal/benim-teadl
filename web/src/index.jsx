@@ -20,6 +20,7 @@ import Report from './components/main/Report'
 
 import ForgottenPassword from './components/ForgottenPassword'
 import ResetPassword from './components/ResetPassword'
+import VerifyEmail from './components/VerifyEmail'
 
 import Settings from './components/main/settings/Settings'
 import SettingsIdentity from './components/main/settings/Identity'
@@ -81,6 +82,7 @@ const router = createBrowserRouter([
       { path: 'report', element: <Report /> },
       { path: 'password/forgotten', element: <ForgottenPassword /> },
       { path: 'password/reset', element: <ResetPassword /> },
+      { path: 'email/verify', element: <VerifyEmail /> },
       {
         path: 'settings',
         element: <Settings />,

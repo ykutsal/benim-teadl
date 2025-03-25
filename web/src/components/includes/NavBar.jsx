@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
 import styled from 'styled-components'
 import { Modal, Menu, Button, Container, Dropdown, Popup, Icon, List } from 'semantic-ui-react'
+import { toast } from 'react-toastify'
 import api from '../../api'
 import actions from '../../actions'
 import utils from '../../utils/utils.js'
@@ -15,7 +16,6 @@ import SearchBar from './SearchBar'
 const GROUPS_ENABLED = import.meta.env.VITE_GROUPS_ENABLED === 'true'
 
 const StyledNavBar = styled.div`
-  height:60px;
   background: linen;
   padding: 5px 0px;
   .logo{
@@ -49,6 +49,12 @@ export default function NavBar () {
     const { isAuthenticated } = state.auth
     const { helpModalOpen } = state.app
     return { isAuthenticated, user, groups, helpModalOpen }
+  })
+
+  const sendVerificationEmail = () => api.accounts.requestEmailVerification(() => {
+    toast.success('Verification email sent')
+  }, err => {
+    toast.error(err.message)
   })
 
   const logout = () => api.auth.logout(() => {
@@ -156,6 +162,13 @@ export default function NavBar () {
           </Menu>
         </div>
       </Container>
+      {user && !user.emailVerified &&
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', background: 'lightCoral', padding: '5px 5px', verticalAlign: 'middle', color: 'white' }}>
+          <Icon name='warning sign' />
+          <span style={{ marginLeft: 5 }}>Please verify your email address to access all features</span>
+          <Button style={{ marginLeft: 5 }} basic inverted size='mini' onClick={sendVerificationEmail}>Resend verification email</Button>
+          <Button size='mini' basic inverted as={Link} to='/settings/account'>Update email</Button>
+        </div>}
       <AboutModal open={helpModalOpen} onClose={e => dispatch(actions.app.openHelpModal(false))} />
     </StyledNavBar>
   )

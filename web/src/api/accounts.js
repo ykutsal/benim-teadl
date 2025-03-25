@@ -9,5 +9,11 @@ export const accounts = {
   },
   delete (password, success, fail) {
     api.authenticatedRequest('DELETE', '/accounts', { password }, success, fail)
+  },
+  requestEmailVerification (success, fail) {
+    api.authenticatedRequest('POST', '/accounts/email/verificationRequests', {}, success, fail)
+  },
+  verifyEmail (token, success, fail) {
+    api.authenticatedRequest('PUT', '/accounts/email/verified', { token }, success, fail)
   }
 }
