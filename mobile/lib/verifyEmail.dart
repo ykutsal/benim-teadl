@@ -8,7 +8,7 @@ import 'model.dart';
 
 class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   final String? token;
-  bool loading = true;
+  bool loading = false;
   String? error;
   Api api = Api();
   _VerifyEmailScreenState({required this.token});
@@ -18,17 +18,21 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       error = 'No token provided';
       return;
     }
+    setState(() {
+      loading = true;
+      error = null;
+    });
     AppModel model = Provider.of<AppModel>(context, listen: false);
     var data = await api.request('PUT', '/accounts/email/verified', {'token': token});
     if (data['success'] == true) {
+      //TODO Update local state to represent valid email
       //model.setUser(response.data['user']);
-      context.go('/home');
+      context.go('/');
     } else {
       setState(() {
         error = data['message'];
       });
     }
-    context.go('/');
   }
 
   void _resend(BuildContext context) async {
