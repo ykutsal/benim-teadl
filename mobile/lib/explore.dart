@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
 import 'api.dart';
 import 'util.dart';
 import 'lib.dart';
@@ -78,6 +79,10 @@ class _ExploreTabState extends State<ExploreTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              TextButton(
+                onPressed: () => context.go('/email/verify?token=1234'),
+                child: Text('Search'),
+              ),
               SizedBox(height: 10),
               CustomText('Discover projects', 'h1', margin: 5),
               SizedBox(height: 5),

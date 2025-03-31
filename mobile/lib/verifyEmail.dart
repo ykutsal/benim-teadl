@@ -1,0 +1,87 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
+import 'api.dart';
+import 'model.dart';
+
+class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
+  final String? token;
+  bool loading = true;
+  String? error;
+  Api api = Api();
+  _VerifyEmailScreenState({required this.token});
+ 
+  void _verify(BuildContext context) async {
+    if (token == null) {
+      error = 'No token provided';
+      return;
+    }
+    AppModel model = Provider.of<AppModel>(context, listen: false);
+    var data = await api.request('PUT', '/accounts/email/verified', {'token': token});
+    if (data['success'] == true) {
+      //model.setUser(response.data['user']);
+      context.go('/home');
+    } else {
+      setState(() {
+        error = data['message'];
+      });
+    }
+    context.go('/');
+  }
+
+  void _resend(BuildContext context) async {
+    setState(() {
+      loading = true;
+      error = null;
+    });
+    var data = await api.request('POST', '/accounts/email/verificationRequests', null);
+    print(data);
+    if (data['success'] == true) {
+       
+    } else {
+      setState(() {
+        error = data['message'];
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    AppModel model = Provider.of<AppModel>(context);
+    User? user = model.user;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Email Verification'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(8),
+        children: <Widget>[
+          Text('Please verify your email address', style: Theme.of(context).textTheme.titleLarge),
+          SizedBox(height: 20),
+          if (loading) Container(
+            alignment: Alignment.center,
+            child: CircularProgressIndicator(),
+          ),
+          SizedBox(height: 20),
+          Text('We have sent you an email with a verification link. Please tap the link in the email to verify your email address.', style: Theme.of(context).textTheme.bodyMedium),
+          SizedBox(height: 20),
+          if (error != null) Text(error!, style: TextStyle(color: Colors.red)),
+          SizedBox(height: 20),
+          TextButton(
+            onPressed: () => _resend(context),
+            child: Text('Resend Verification Email'),
+          ), 
+        ]
+      ),
+    );
+  }
+}
+
+class VerifyEmailScreen extends StatefulWidget {
+  final String? token;
+  @override
+  VerifyEmailScreen({required this.token});
+  _VerifyEmailScreenState createState() => _VerifyEmailScreenState(token: token);
+}
