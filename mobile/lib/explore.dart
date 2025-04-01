@@ -79,10 +79,6 @@ class _ExploreTabState extends State<ExploreTab> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextButton(
-                onPressed: () => context.go('/email/verify?token=1234'),
-                child: Text('Search'),
-              ),
               SizedBox(height: 10),
               CustomText('Discover projects', 'h1', margin: 5),
               SizedBox(height: 5),

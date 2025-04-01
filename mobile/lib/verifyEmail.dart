@@ -10,26 +10,33 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   final String? token;
   bool loading = false;
   String? error;
+  String? success;
   Api api = Api();
   _VerifyEmailScreenState({required this.token});
+
+  @override
+  initState() {
+    super.initState();
+    _verify(context);
+  }
  
   void _verify(BuildContext context) async {
     if (token == null) {
-      error = 'No token provided';
       return;
     }
     setState(() {
       loading = true;
       error = null;
+      success = null;
     });
     AppModel model = Provider.of<AppModel>(context, listen: false);
     var data = await api.request('PUT', '/accounts/email/verified', {'token': token});
     if (data['success'] == true) {
-      //TODO Update local state to represent valid email
-      //model.setUser(response.data['user']);
+      model.verifyEmail();
       context.go('/');
     } else {
       setState(() {
+        loading = false;
         error = data['message'];
       });
     }
@@ -39,14 +46,17 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     setState(() {
       loading = true;
       error = null;
+      success = null;
     });
     var data = await api.request('POST', '/accounts/email/verificationRequests', null);
-    print(data);
     if (data['success'] == true) {
-       
+      setState(() {
+        success = 'Verification email sent. Remember to check your spam folder.';
+      }); 
     } else {
       setState(() {
         error = data['message'];
+        loading = false;
       });
     }
   }
@@ -71,12 +81,18 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           SizedBox(height: 20),
           Text('We have sent you an email with a verification link. Please tap the link in the email to verify your email address.', style: Theme.of(context).textTheme.bodyMedium),
           SizedBox(height: 20),
+          if (success != null) Text(success!, style: TextStyle(color: Colors.green)),
           if (error != null) Text(error!, style: TextStyle(color: Colors.red)),
           SizedBox(height: 20),
-          TextButton(
+          ElevatedButton(
             onPressed: () => _resend(context),
             child: Text('Resend Verification Email'),
           ), 
+          SizedBox(height: 20),
+          TextButton(
+            onPressed: () => context.go('/'),
+            child: Text('Cancel'),
+          ),
         ]
       ),
     );

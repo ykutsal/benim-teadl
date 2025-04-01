@@ -139,6 +139,13 @@ class _ProjectsTabState extends State<ProjectsTab> {
       appBar: AppBar(
         title: Text('My Projects'),
         actions: <Widget>[
+          if (user != null && user.emailVerified != true) IconButton(
+            onPressed: () {
+              context.push('/email/verify');
+            },
+            icon: Icon(Icons.warning),
+            color: Colors.red,
+          ),
           IconButton(
             icon: Icon(Icons.info_outline),
             onPressed: () {

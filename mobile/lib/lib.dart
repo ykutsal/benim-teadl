@@ -366,6 +366,7 @@ class LoginNeeded extends StatelessWidget {
         Text('You need to login to see this', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
         Image(image: AssetImage('assets/login.png'), width: 300),
         text != null ? Text(text!, textAlign: TextAlign.center) : SizedBox(height: 10),
+        SizedBox(height: 20),
         ElevatedButton(
           onPressed: () {
             context.push('/welcome');
