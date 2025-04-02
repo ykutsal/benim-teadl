@@ -3,8 +3,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'api.dart';
 import 'model.dart';
+import 'lib.dart';
 
 class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   final String? token;
@@ -33,6 +35,19 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     var data = await api.request('PUT', '/accounts/email/verified', {'token': token});
     if (data['success'] == true) {
       model.verifyEmail();
+      setState(() {
+        loading = false;
+        success = 'Email verified successfully';
+      });
+      Fluttertoast.showToast(
+        msg: "Email verified successfully",
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.CENTER,
+        timeInSecForIosWeb: 10,
+        backgroundColor: Colors.green[800],
+        textColor: Colors.white,
+        fontSize: 20.0
+      );
       context.go('/');
     } else {
       setState(() {
@@ -81,8 +96,16 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           SizedBox(height: 20),
           Text('We have sent you an email with a verification link. Please tap the link in the email to verify your email address.', style: Theme.of(context).textTheme.bodyMedium),
           SizedBox(height: 20),
-          if (success != null) Text(success!, style: TextStyle(color: Colors.green)),
-          if (error != null) Text(error!, style: TextStyle(color: Colors.red)),
+          if (success != null) Alert(
+            title: 'Success',
+            description: success!,
+            type: 'success',
+          ),
+          if (error != null) Alert(
+            title: 'There was a problem',
+            description: error!,
+            type: 'failure',
+          ),
           SizedBox(height: 20),
           ElevatedButton(
             onPressed: () => _resend(context),
