@@ -18,6 +18,7 @@ import 'settings.dart';
 import 'verifyEmail.dart';
 import 'group.dart';
 import 'user.dart';
+import 'account.dart';
 
 final router = GoRouter(
   routes: [
@@ -43,6 +44,7 @@ final router = GoRouter(
     GoRoute(path: '/settings', builder: (context, state) => SettingsScreen()),
     GoRoute(path: '/groups/:id', builder: (context, state) => GroupScreen(state.pathParameters['id']!)),
     GoRoute(path: '/email/verify', builder: (context, state) => VerifyEmailScreen(token: state.uri.queryParameters['token'])),
+    GoRoute(path: '/account', builder: (context, state) => AccountScreen()),
     GoRoute(path: '/:username', builder: (context, state) => UserScreen(state.pathParameters['username']!)),
     GoRoute(path: '/:username/:path', builder: (context, state) => ProjectScreen(state.pathParameters['username']!, state.pathParameters['path']!)),
     GoRoute(path: '/:username/:path/:id', builder: (context, state) => ObjectScreen(state.pathParameters['username']!, state.pathParameters['path']!, state.pathParameters['id']!)),

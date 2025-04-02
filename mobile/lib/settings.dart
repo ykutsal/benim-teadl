@@ -107,6 +107,11 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () => _logout(context),
               ),
               ListTile(
+                leading: Icon(Icons.mode_edit),
+                title: Text('Edit Account'),
+                onTap: () => context.push('/account'),
+              ),
+              ListTile(
                 leading: Icon(Icons.delete),
                 title: Text('Delete Account'),
                 onTap: () => _deleteAccount(context),

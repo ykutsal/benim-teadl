@@ -1,0 +1,91 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'api.dart';
+import 'model.dart';
+import 'lib.dart';
+
+class _AccountScreenState extends State<AccountScreen> {
+  bool loading = false;
+  String? error;
+  String? success;
+  Api api = Api();
+
+  @override
+  initState() {
+    super.initState();
+  }
+ 
+  void _resend(BuildContext context) async {
+    setState(() {
+      loading = true;
+      error = null;
+      success = null;
+    });
+    var data = await api.request('POST', '/accounts/email/verificationRequests', null);
+    if (data['success'] == true) {
+      setState(() {
+        success = 'Verification email sent. Remember to check your spam folder.';
+      }); 
+    } else {
+      setState(() {
+        error = data['message'];
+        loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    AppModel model = Provider.of<AppModel>(context);
+    User? user = model.user;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Email Verification'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(8),
+        children: <Widget>[
+          Text('Please verify your email address', style: Theme.of(context).textTheme.titleLarge),
+          SizedBox(height: 20),
+          if (loading) Container(
+            alignment: Alignment.center,
+            child: CircularProgressIndicator(),
+          ),
+          SizedBox(height: 20),
+          Text('We have sent you an email with a verification link. Please tap the link in the email to verify your email address.', style: Theme.of(context).textTheme.bodyMedium),
+          SizedBox(height: 20),
+          if (success != null) Alert(
+            title: 'Success',
+            description: success!,
+            type: 'success',
+          ),
+          if (error != null) Alert(
+            title: 'There was a problem',
+            description: error!,
+            type: 'failure',
+          ),
+          SizedBox(height: 20),
+          ElevatedButton(
+            onPressed: () => _resend(context),
+            child: Text('Resend Verification Email'),
+          ), 
+          SizedBox(height: 20),
+          TextButton(
+            onPressed: () => context.go('/'),
+            child: Text('Cancel'),
+          ),
+        ]
+      ),
+    );
+  }
+}
+
+class AccountScreen extends StatefulWidget {
+  @override
+  AccountScreen();
+  _AccountScreenState createState() => _AccountScreenState();
+}
