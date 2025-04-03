@@ -111,7 +111,8 @@ def update_email(user, data):
                 "email": data["email"],
                 "emailVerified": False,
                 "emailVerifiedAt": None,
-            }
+            },
+            "$unset": {"tokens.emailVerification": ""},
         },
     )
     send_verification_email(db.users.find_one({"_id": user["_id"]}))

@@ -67,7 +67,7 @@ class _ExploreTabState extends State<ExploreTab> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Explore'),
+        title: Text('Explore Treadl'),
       ),
       body: loading ?
         Container(
