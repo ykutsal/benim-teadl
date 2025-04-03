@@ -4,7 +4,8 @@ import 'api.dart';
 
 class User {
   final String id;
-  final String username;
+  String username;
+  String? email;
   String? avatar;
   String? avatarUrl;
   bool? emailVerified;
@@ -13,6 +14,7 @@ class User {
 
   static User loadJSON(Map<String,dynamic> input) {
     User newUser = User(input['_id'], input['username'], avatar: input['avatar'], avatarUrl: input['avatarUrl']);
+    newUser.email = input['email'];
     newUser.emailVerified = input['emailVerified'];
     return newUser;
   }
@@ -28,6 +30,20 @@ class AppModel extends ChangeNotifier {
   void verifyEmail() {
     if (user != null) {
       user!.emailVerified = true;
+      notifyListeners();
+    }
+  }
+
+  void setUserEmail(String? email) {
+    if (user != null) {
+      user!.email = email;
+      notifyListeners();
+    }
+  }
+
+  void setUserUsername(String username) {
+    if (user != null) {
+      user!.username = username;
       notifyListeners();
     }
   }

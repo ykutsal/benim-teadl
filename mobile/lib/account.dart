@@ -9,34 +9,89 @@ import 'model.dart';
 import 'lib.dart';
 
 class _AccountScreenState extends State<AccountScreen> {
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _usernameController = TextEditingController();
   bool loading = false;
-  String? error;
-  String? success;
   Api api = Api();
 
   @override
   initState() {
     super.initState();
-  }
- 
-  void _resend(BuildContext context) async {
-    setState(() {
-      loading = true;
-      error = null;
-      success = null;
-    });
-    var data = await api.request('POST', '/accounts/email/verificationRequests', null);
-    if (data['success'] == true) {
-      setState(() {
-        success = 'Verification email sent. Remember to check your spam folder.';
-      }); 
-    } else {
-      setState(() {
-        error = data['message'];
-        loading = false;
-      });
+    AppModel model = Provider.of<AppModel>(context, listen: false);
+    if (model.user != null) {
+      _emailController.text = model.user!.email! ?? '';
+      _usernameController.text = model.user!.username! ?? '';
     }
   }
+
+  void _saveEmail(BuildContext context) async {
+    setState(() {
+      loading = true;
+    });
+    AppModel model = Provider.of<AppModel>(context, listen: false);
+    var data = await api.request('PUT', '/accounts/email', {'email': _emailController.text});
+    if (data['success'] == true) {
+      model.setUserEmail(_emailController.text);
+      setState(() {
+        loading = false;
+      });
+      Fluttertoast.showToast(
+        msg: "Email updated successfully",
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        timeInSecForIosWeb: 10,
+        backgroundColor: Colors.green[800],
+        textColor: Colors.white,
+      );
+    } else {
+      setState(() {
+        loading = false;
+      });
+      Fluttertoast.showToast(
+        msg: data['message'],
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        timeInSecForIosWeb: 10,
+        backgroundColor: Colors.red[800],
+        textColor: Colors.white,
+      );
+    }
+  }
+
+  void _saveUsername(BuildContext context) async {
+    setState(() {
+      loading = true;
+    });
+    AppModel model = Provider.of<AppModel>(context, listen: false);
+    var data = await api.request('PUT', '/users/${model.user?.username}', {'username': _usernameController.text});
+    if (data['success'] == true) {
+      model.setUserUsername(_usernameController.text);
+      setState(() {
+        loading = false;
+      });
+      Fluttertoast.showToast(
+        msg: "Username updated successfully",
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        timeInSecForIosWeb: 10,
+        backgroundColor: Colors.green[800],
+        textColor: Colors.white,
+      );
+    } else {
+      setState(() {
+        loading = false;
+      });
+      Fluttertoast.showToast(
+        msg: data['message'],
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        timeInSecForIosWeb: 10,
+        backgroundColor: Colors.red[800],
+        textColor: Colors.white,
+      );
+    }
+  }
+  
 
   @override
   Widget build(BuildContext context) {
@@ -44,39 +99,58 @@ class _AccountScreenState extends State<AccountScreen> {
     User? user = model.user;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Email Verification'),
+        title: Text('Edit Account'),
       ),
       body: ListView(
         padding: const EdgeInsets.all(8),
         children: <Widget>[
-          Text('Please verify your email address', style: Theme.of(context).textTheme.titleLarge),
-          SizedBox(height: 20),
-          if (loading) Container(
-            alignment: Alignment.center,
-            child: CircularProgressIndicator(),
+          Text('Account email address', style: Theme.of(context).textTheme.titleLarge),
+          SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: TextField(
+                controller: _emailController,
+                decoration: InputDecoration(
+                  hintText: 'sam@example.com', labelText: 'Account email address',
+                  border: OutlineInputBorder(),
+                ),
+              )),
+              TextButton(
+                child: Text('Save'),
+                onPressed: () => _saveEmail(context),
+              ),
+            ],
           ),
+
           SizedBox(height: 20),
-          Text('We have sent you an email with a verification link. Please tap the link in the email to verify your email address.', style: Theme.of(context).textTheme.bodyMedium),
+          Text('Account username', style: Theme.of(context).textTheme.titleLarge),
+          SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: TextField(
+                controller: _usernameController,
+                decoration: InputDecoration(
+                  hintText: 'sam', labelText: 'Account username',
+                  border: OutlineInputBorder(),
+                ),
+              )),
+              TextButton(
+                child: Text('Save'),
+                onPressed: () {
+                  _saveUsername(context);
+                },
+              ),
+            ],
+          ),
+
           SizedBox(height: 20),
-          if (success != null) Alert(
-            title: 'Success',
-            description: success!,
-            type: 'success',
-          ),
-          if (error != null) Alert(
-            title: 'There was a problem',
-            description: error!,
-            type: 'failure',
-          ),
+          Text('To edit your profile or change your password, please use the Treadl website.', style: Theme.of(context).textTheme.bodyMedium),
           SizedBox(height: 20),
           ElevatedButton(
-            onPressed: () => _resend(context),
-            child: Text('Resend Verification Email'),
-          ), 
-          SizedBox(height: 20),
-          TextButton(
-            onPressed: () => context.go('/'),
-            child: Text('Cancel'),
+            child: Text('Open Treadl website'),
+            onPressed: () {
+              launch('https://treadl.com/${model.user?.username}');
+            },
           ),
         ]
       ),

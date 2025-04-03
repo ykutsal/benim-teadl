@@ -96,6 +96,27 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
           SizedBox(height: 20),
           Text('We have sent you an email with a verification link. Please tap the link in the email to verify your email address.', style: Theme.of(context).textTheme.bodyMedium),
           SizedBox(height: 20),
+          if (user != null && user.email != null)
+            Row(
+              children: [
+                Expanded(
+                 child: TextField(
+                    enabled: false,
+                    controller: TextEditingController()..text = user.email!,
+                    decoration: InputDecoration(
+                      labelText: 'Email address to verify',
+                      hintText: user.email,
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => context.push('/account'),
+                  child: Text('Edit Email'),
+                ),
+              ]
+            ),
+          SizedBox(height: 20),
           if (success != null) Alert(
             title: 'Success',
             description: success!,
