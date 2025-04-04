@@ -6,6 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_expandable_fab/flutter_expandable_fab.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'dart:io';
 import 'api.dart';
 import 'util.dart';
@@ -16,8 +17,6 @@ class _ProjectScreenState extends State<ProjectScreen> {
   final String username;
   final String projectPath;
   final String fullPath;
-  final Function? onUpdate;
-  final Function? onDelete;
   final picker = ImagePicker();
   final Api api = Api();
   Map<String,dynamic>? project;
@@ -25,7 +24,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
   bool _loading = false;
   Map<String,dynamic>? _creatingObject;
   
-  _ProjectScreenState(this.username, this.projectPath, {this.project, this.onUpdate, this.onDelete}) :
+  _ProjectScreenState(this.username, this.projectPath, {this.project}) :
       fullPath = username + '/' + projectPath;
 
   @override
@@ -62,31 +61,11 @@ class _ProjectScreenState extends State<ProjectScreen> {
   }
 
   void _onDeleteProject() {
-    context.pop();
-    onDelete!(project!['_id']);
+    context.go('/');
   }
-  void _onUpdateProject(project) {
+  void _onUpdateProject(p) {
     setState(() {
-      project = project;
-    });
-    onUpdate!(project!['_id'], project!);
-  }
-
-  void _onUpdateObject(String id, Map<String,dynamic> update) {
-    List<dynamic> _newObjects = _objects.map((o) {
-      if (o['_id'] == id) {
-        o.addAll(update);
-      }
-      return o;
-    }).toList();
-    setState(() {
-      _objects = _newObjects;
-    });
-  }
-  void _onDeleteObject(String id) {
-    List<dynamic> _newObjects = _objects.where((p) => p['_id'] != id).toList();
-    setState(() {
-      _objects = _newObjects;
+      project = p;
     });
   }
 
@@ -300,12 +279,12 @@ class _ProjectScreenState extends State<ProjectScreen> {
               _shareProject(); 
             },
           ),
-          onUpdate != null ? IconButton(
+          IconButton(
             icon: Icon(Icons.settings),
             onPressed: () {
               showSettingsModal(); 
             },
-          ) : SizedBox(width: 0),
+          ),
         ]
       ),
       body: Container(
@@ -363,11 +342,9 @@ class ProjectScreen extends StatefulWidget {
   final String username;
   final String projectPath;
   final Map<String,dynamic>? project;
-  final Function? onUpdate;
-  final Function? onDelete;
-  ProjectScreen(this.username, this.projectPath, {this.project, this.onUpdate, this.onDelete}) { }
+  ProjectScreen(this.username, this.projectPath, {this.project, }) { }
   @override
-  _ProjectScreenState createState() => _ProjectScreenState(username, projectPath, project: project, onUpdate: onUpdate, onDelete: onDelete); 
+  _ProjectScreenState createState() => _ProjectScreenState(username, projectPath, project: project); 
 }
 
 class _ProjectSettingsDialog extends StatelessWidget {
@@ -405,6 +382,15 @@ class _ProjectSettingsDialog extends StatelessWidget {
                 if (data['success']) {
                   context.pop(); 
                   _onUpdateProject(data['payload']);
+                } else {
+                  Fluttertoast.showToast(
+                    msg: data['message'],
+                    toastLength: Toast.LENGTH_LONG,
+                    gravity: ToastGravity.BOTTOM,
+                    timeInSecForIosWeb: 10,
+                    backgroundColor: Colors.red[800],
+                    textColor: Colors.white,
+                  );
                 }
                 context.pop();
               },
@@ -426,8 +412,6 @@ class _ProjectSettingsDialog extends StatelessWidget {
   void _deleteProject(BuildContext context, BuildContext modalContext) async {
     var data = await api.request('DELETE', '/projects/' + fullPath);
     if (data['success']) {
-      context.pop();
-      context.pop();
       _onDelete();
     }
   }

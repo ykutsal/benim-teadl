@@ -47,18 +47,6 @@ class _ProjectsTabState extends State<ProjectsTab> {
     });
   }
   
-  void _onUpdateProject(String id, Map<String,dynamic> update) {
-    List<dynamic> _newProjects = _projects.map((p) {
-      if (p['_id'] == id) {
-        p.addAll(update);
-      }
-      return p;
-    }).toList();
-    setState(() {
-      _projects = _newProjects;
-    });
-  }
-
   void _onDeleteProject(String id) {
     List<dynamic> _newProjects = _projects.where((p) => p['_id'] != id).toList();
     setState(() {
