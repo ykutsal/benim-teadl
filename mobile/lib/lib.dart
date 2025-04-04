@@ -51,11 +51,12 @@ class Alert extends StatelessWidget {
           Icon(icon, color: color),
           SizedBox(height: 20),
           Text(description, textAlign: TextAlign.center),
-          descriptionWidget != null ? descriptionWidget! : Text(""),
-          action != null ? CupertinoButton(
-            child: Text(actionText),
-            onPressed: () => action!(),
-          ) : Text("")
+          if (descriptionWidget != null) descriptionWidget!,
+          if (actionText != null && action != null)
+            ElevatedButton(
+              child: Text(actionText),
+              onPressed: () => action!(),
+            )
         ]
       )
     );

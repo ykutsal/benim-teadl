@@ -48,6 +48,7 @@ class _ObjectScreenState extends State<ObjectScreen> {
       }
     } else {
       String fileName = Uri.file(object!['url']).pathSegments.last;
+      fileName = fileName.split('?').first;
       file = await api.downloadFile(object!['url'], fileName);
     }
 

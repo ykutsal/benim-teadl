@@ -86,7 +86,7 @@ class SettingsScreen extends StatelessWidget {
         title: Text('About Treadl'),
       ),
       body:ListView(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(10),
         children: <Widget>[
           Container(
             margin: const EdgeInsets.only(top: 10.0, bottom: 10.0),
@@ -124,6 +124,21 @@ class SettingsScreen extends StatelessWidget {
 
           SizedBox(height: 30),
 
+          ListTile(
+            leading: Icon(Icons.email),
+            title: Text('Email Us'),
+            onTap: () {
+              Uri emailLaunchUri = Uri(
+               scheme: 'mailto',
+               path: 'hello@treadl.com',
+               queryParameters: {
+                'subject': 'Mobile App Contact',
+                'body': ''
+               },
+              );
+              launch(emailLaunchUri.toString());
+            }
+          ),
           ListTile(
             leading: Icon(Icons.link),
             trailing: Icon(Icons.explore),

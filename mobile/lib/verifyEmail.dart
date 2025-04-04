@@ -88,10 +88,11 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
         padding: const EdgeInsets.all(8),
         children: <Widget>[
           Text('Please verify your email address', style: Theme.of(context).textTheme.titleLarge),
-          SizedBox(height: 20),
-          if (loading) Container(
-            alignment: Alignment.center,
-            child: CircularProgressIndicator(),
+          if (loading) Column(
+            children: [
+              SizedBox(height: 20),
+              CircularProgressIndicator(),
+            ]
           ),
           SizedBox(height: 20),
           Text('We have sent you an email with a verification link. Please tap the link in the email to verify your email address.', style: Theme.of(context).textTheme.bodyMedium),
