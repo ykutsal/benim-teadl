@@ -1,0 +1,2 @@
+/Users/will/code/treadl/mobile/android/app/.cxx/RelWithDebInfo/612a1815/x86/CMakeFiles/edit_cache.dir
+/Users/will/code/treadl/mobile/android/app/.cxx/RelWithDebInfo/612a1815/x86/CMakeFiles/rebuild_cache.dir
