@@ -68,6 +68,7 @@ class _ExploreTabState extends State<ExploreTab> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Explore Treadl'),
+        forceMaterialTransparency: true,
       ),
       body: loading ?
         Container(

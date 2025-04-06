@@ -166,6 +166,7 @@ def update_password(user, data):
 
     mail.send(
         {
+            "force": True,
             "to_user": user,
             "subject": "Your {} password has changed".format(
                 os.environ.get("APP_NAME")
@@ -357,6 +358,7 @@ def reset_password(data):
         token = jwt.encode(payload, jwt_secret, algorithm="HS256")
         mail.send(
             {
+                "force": True,
                 "to_user": user,
                 "subject": "Reset your password",
                 "text": "Dear {0},\n\nA password reset email was recently requested for your {2} account. If this was you and you want to continue, please follow the link below:\n\n{1}\n\nThis link will expire after 24 hours.\n\nIf this was not you, then someone may be trying to gain access to your account. We recommend using a strong and unique password for your account.".format(

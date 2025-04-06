@@ -272,6 +272,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(project?['name'] ?? 'Project'),
+        forceMaterialTransparency: true,
         actions: <Widget>[
           IconButton(
             icon: Icon(Icons.ios_share),
