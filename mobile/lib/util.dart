@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'dart:io';
-import 'dart:convert';
 import 'model.dart';
 
 String APP_URL = 'https://www.treadl.com';
@@ -10,7 +9,7 @@ String APP_URL = 'https://www.treadl.com';
 class Util {
 
   static ImageProvider? avatarUrl(Map<String,dynamic> user) {
-    if (user != null && user['avatar'] != null) {
+    if (user['avatar'] != null) {
       if (user['avatar'].length < 3) {
         return AssetImage('assets/avatars/${user['avatar']}.png');
       }

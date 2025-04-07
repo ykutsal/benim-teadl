@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
-import 'package:go_router/go_router.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'api.dart';
 import 'model.dart';
-import 'lib.dart';
 
 class _AccountScreenState extends State<AccountScreen> {
   final TextEditingController _emailController = TextEditingController();
@@ -19,8 +16,8 @@ class _AccountScreenState extends State<AccountScreen> {
     super.initState();
     AppModel model = Provider.of<AppModel>(context, listen: false);
     if (model.user != null) {
-      _emailController.text = model.user!.email! ?? '';
-      _usernameController.text = model.user!.username! ?? '';
+      _emailController.text = model.user!.email ?? '';
+      _usernameController.text = model.user!.username;
     }
   }
 
@@ -96,7 +93,6 @@ class _AccountScreenState extends State<AccountScreen> {
   @override
   Widget build(BuildContext context) {
     AppModel model = Provider.of<AppModel>(context);
-    User? user = model.user;
     return Scaffold(
       appBar: AppBar(
         title: Text('Edit Account'),
@@ -149,7 +145,7 @@ class _AccountScreenState extends State<AccountScreen> {
           ElevatedButton(
             child: Text('Open Treadl website'),
             onPressed: () {
-              launch('https://treadl.com/${model.user?.username}');
+              launchUrl(Uri.parse('https://treadl.com/${model.user?.username}'));
             },
           ),
         ]

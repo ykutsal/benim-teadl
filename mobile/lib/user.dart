@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:intl/intl.dart';
 import 'util.dart';
@@ -23,7 +22,6 @@ class _UserScreenState extends State<UserScreen> with SingleTickerProviderStateM
   }
 
   void getUser(String username) async {
-    if (username == null) return;
     setState(() => _loading = true);
     var data = await api.request('GET', '/users/' + username);
     if (data['success'] == true) {
@@ -63,7 +61,7 @@ class _UserScreenState extends State<UserScreen> with SingleTickerProviderStateM
                       Text(u['location'])
                     ]) : SizedBox(height: 1),
                   SizedBox(height: 10),
-                  Text('Member' + (created != null ? (' since ' + created!) : ''),
+                  Text('Member' + (created != null ? (' since ' + created) : ''),
                     style: TextStyle(color: Colors.grey[500])
                   ),
                   SizedBox(height: 10),
@@ -74,7 +72,7 @@ class _UserScreenState extends State<UserScreen> with SingleTickerProviderStateM
                         if (!url.startsWith('http')) {
                           url = 'http://' + url;
                         }
-                        launch(url);
+                        launchUrl(Uri.parse(url));
                       },
                       child: Text(u['website'],
                         style: TextStyle(color: Colors.pink))
@@ -148,7 +146,7 @@ class _UserScreenState extends State<UserScreen> with SingleTickerProviderStateM
           IconButton(
             icon: Icon(Icons.person),
             onPressed: () {
-              launch('https://www.treadl.com/' + username);
+              launchUrl(Uri.parse('https://www.treadl.com/' + username));
             },
           ),
         ]

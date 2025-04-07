@@ -15,18 +15,13 @@ class WeftPainter extends CustomPainter {
     var paint = Paint()
       ..color = Colors.black
       ..strokeWidth = 0.5;
-    var thickPaint = Paint()
-      ..color = Colors.black
-      ..strokeWidth = 1.5;
 
     // Draw grid
-    int rowsPainted = 0;
     for (double i = 0; i <= size.width; i += BASE_SIZE) {
       canvas.drawLine(Offset(i.toDouble(), size.height), Offset(i.toDouble(), 0), paint);
     }
   for (double y = 0; y <= size.height; y += BASE_SIZE) {
       canvas.drawLine(Offset(0, y.toDouble()), Offset(size.width, y.toDouble()), paint);
-      rowsPainted += 1;
     }
 
     for (var i = 0; i < weft['treadling'].length; i++) {
@@ -34,9 +29,9 @@ class WeftPainter extends CustomPainter {
       int? treadle = thread?['treadle'];
       String? colour = weft['defaultColour'];
       double y = i.toDouble()*BASE_SIZE;
-      if (treadle != null && treadle! > 0) {
+      if (treadle != null && treadle > 0) {
         canvas.drawRect(
-          Offset((treadle!.toDouble()-1)*BASE_SIZE, y) &
+          Offset((treadle.toDouble()-1)*BASE_SIZE, y) &
           Size(BASE_SIZE.toDouble(), BASE_SIZE.toDouble()),
           paint
         );
@@ -49,7 +44,7 @@ class WeftPainter extends CustomPainter {
           Offset(size.width - BASE_SIZE, y) &
           Size(BASE_SIZE.toDouble(), BASE_SIZE.toDouble()),
           Paint()
-            ..color = Util.rgb(colour!)
+            ..color = Util.rgb(colour)
         );
       }
     }

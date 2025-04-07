@@ -1,11 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:provider/provider.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'util.dart';
-import 'model.dart';
 
 class Api {
 
@@ -13,7 +10,7 @@ class Api {
   final String apiBase = 'https://api.treadl.com';
   //final String apiBase = 'http://localhost:2001';
 
-  Api({token: null}) {
+  Api({token = null}) {
     if (token != null) _token = token;
   }
 
@@ -29,7 +26,7 @@ class Api {
     Map<String,String> headers = {};
     String? token = await loadToken();
     if (token != null) {
-      headers['Authorization'] = 'Bearer ' + token!;
+      headers['Authorization'] = 'Bearer ' + token;
     }
     if (method == 'POST' || method == 'DELETE') {
       headers['Content-Type'] = 'application/json';
@@ -44,7 +41,7 @@ class Api {
   Future<http.Response> _post(Uri url, Map<String, dynamic>? data) async {
     String? json = null;
     if (data != null) {
-      json = jsonEncode(data!);
+      json = jsonEncode(data);
     }
     http.Client client = http.Client();
     return await client.post(url, headers: await getHeaders('POST'), body: json);
@@ -52,7 +49,7 @@ class Api {
   Future<http.Response> _put(Uri url, Map<String, dynamic>? data) async {
     String? json = null;
     if (data != null) {
-      json = jsonEncode(data!);
+      json = jsonEncode(data);
     }
     http.Client client = http.Client();
     return await client.put(url, headers: await getHeaders('POST'), body: json);
@@ -86,15 +83,15 @@ class Api {
     if (response == null) {
       return {'success': false, 'message': 'No response for your request'};
     }
-    int status = response!.statusCode;
+    int status = response.statusCode;
     if (status == 200) {
       print('SUCCESS');
-      Map<String, dynamic> respData = jsonDecode(response!.body);
+      Map<String, dynamic> respData = jsonDecode(response.body);
       return {'success': true, 'payload': respData};
     }
     else {
       print('ERROR');
-      Map<String, dynamic> respData = jsonDecode(response!.body);
+      Map<String, dynamic> respData = jsonDecode(response.body);
       return {'success': false, 'code': status, 'message': respData['message']};
     }
   }

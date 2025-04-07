@@ -25,7 +25,7 @@ class TieupPainter extends CustomPainter {
     for (var i = 0; i < tieup.length; i++) {
       List<dynamic>? tie = tieup[i];
       if (tie != null) {
-        for (var j = 0; j < tie!.length; j++) {
+        for (var j = 0; j < tie.length; j++) {
           canvas.drawRect(
             Offset(i.toDouble()*BASE_SIZE, size.height - (tie[j]*BASE_SIZE)) &
             Size(BASE_SIZE.toDouble(), BASE_SIZE.toDouble()),

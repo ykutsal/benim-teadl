@@ -136,26 +136,26 @@ class SettingsScreen extends StatelessWidget {
                 'body': ''
                },
               );
-              launch(emailLaunchUri.toString());
+              launchUrl(Uri.parse(emailLaunchUri.toString()));
             }
           ),
           ListTile(
             leading: Icon(Icons.link),
             trailing: Icon(Icons.explore),
             title: Text('Visit Our Website'),
-            onTap: () => launch('https://treadl.com'),
+            onTap: () => launchUrl(Uri.parse('https://treadl.com')),
           ),
           ListTile(
             leading: Icon(Icons.insert_drive_file),
             trailing: Icon(Icons.explore),
             title: Text('Terms of Use'),
-            onTap: () => launch('https://treadl.com/terms-of-use'),
+            onTap: () => launchUrl(Uri.parse('https://treadl.com/terms-of-use')),
           ),
           ListTile(
             leading: Icon(Icons.insert_drive_file),
             trailing: Icon(Icons.explore),
             title: Text('Privacy Policy'),
-            onTap: () => launch('https://treadl.com/privacy'),
+            onTap: () => launchUrl(Uri.parse('https://treadl.com/privacy')),
           ),
         ]
       ),

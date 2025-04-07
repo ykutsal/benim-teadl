@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'api.dart';
@@ -47,13 +46,6 @@ class _ProjectsTabState extends State<ProjectsTab> {
     });
   }
   
-  void _onDeleteProject(String id) {
-    List<dynamic> _newProjects = _projects.where((p) => p['_id'] != id).toList();
-    setState(() {
-      _projects = _newProjects;
-    });
-  }
-
   void showNewProjectDialog() async {
     Widget simpleDialog = new _NewProjectDialog(_onCreatingProject, _onCreateProject);
     showDialog(context: context, builder: (BuildContext context) => simpleDialog);
@@ -61,7 +53,7 @@ class _ProjectsTabState extends State<ProjectsTab> {
 
   Widget buildProjectCard(Map<String,dynamic> project) {
     String description = project['description'] != null ? project['description'].replaceAll("\n", " ") : '';
-    if (description != null && description.length > 80) {
+    if (description.length > 80) {
       description = description.substring(0, 77) + '...';
     }
     if (project['visibility'] == 'public') {
@@ -101,7 +93,7 @@ class _ProjectsTabState extends State<ProjectsTab> {
       return LoginNeeded(text: 'Once logged in, you\'ll find your own projects shown here.');
     if (_loading) 
       return CircularProgressIndicator();
-    else if (_projects != null && _projects.length > 0)
+    else if (_projects.length > 0)
       return ListView.builder(
         itemCount: _projects.length,
         itemBuilder: (BuildContext context, int index) {
@@ -164,7 +156,6 @@ class _NewProjectDialogState extends State<_NewProjectDialog> {
   final TextEditingController _newProjectNameController = TextEditingController();
   final Function _onStart;
   final Function _onComplete;
-  String _newProjectName = '';
   bool _newProjectPrivate = false;
   final Api api = Api();
 

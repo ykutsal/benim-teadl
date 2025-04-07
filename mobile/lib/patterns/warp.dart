@@ -15,15 +15,10 @@ class WarpPainter extends CustomPainter {
     var paint = Paint()
       ..color = Colors.black
       ..strokeWidth = 0.5;
-    var thickPaint = Paint()
-      ..color = Colors.black
-      ..strokeWidth = 1.5;
 
     // Draw grid
-    int columnsPainted = 0;
     for (double i = size.width; i >= 0; i -= BASE_SIZE) {
       canvas.drawLine(Offset(i.toDouble(), size.height), Offset(i.toDouble(), 0), paint);
-      columnsPainted += 1;
     }
   for (double y = 0; y <= size.height; y += BASE_SIZE) {
       canvas.drawLine(Offset(0, y.toDouble()), Offset(size.width, y.toDouble()), paint);
@@ -36,9 +31,9 @@ class WarpPainter extends CustomPainter {
       String? colour = warp['defaultColour'];
       double x = size.width - (i+1)*BASE_SIZE;
       if (shaft != null) {
-        if (shaft! > 0) {
+        if (shaft > 0) {
           canvas.drawRect(
-            Offset(x, size.height - shaft!*BASE_SIZE) &
+            Offset(x, size.height - shaft*BASE_SIZE) &
             Size(BASE_SIZE.toDouble(), BASE_SIZE.toDouble()),
             paint
           );
@@ -53,7 +48,7 @@ class WarpPainter extends CustomPainter {
           Offset(x, 0) &
           Size(BASE_SIZE.toDouble(), BASE_SIZE.toDouble()),
           Paint()
-            ..color = Util.rgb(colour!)
+            ..color = Util.rgb(colour)
         );
       }
     }

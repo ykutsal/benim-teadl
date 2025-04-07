@@ -21,7 +21,7 @@ class _PatternViewerState extends State<PatternViewer> {
 
   void updatePattern(update) {
     setState(() {
-      pattern!.addAll(update);
+      pattern.addAll(update);
     });
   }
 

@@ -55,7 +55,7 @@ class _GroupsTabState extends State<GroupsTab> {
       return LoginNeeded(text: 'Once logged in, you\'ll find your groups here.');
     else if (_loading)
       return CircularProgressIndicator();
-    else if (_groups != null && _groups.length > 0)
+    else if (_groups.length > 0)
       return ListView.builder(
         itemCount: _groups.length,
         itemBuilder: (BuildContext context, int index) {

@@ -1,5 +1,4 @@
 import 'dart:core';
-import 'package:flutter/widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:intl/intl.dart';
@@ -7,9 +6,6 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:go_router/go_router.dart';
 import 'api.dart';
 import 'util.dart';
-import 'user.dart';
-import 'object.dart';
-import 'project.dart';
 
 class Alert extends StatelessWidget {
   final String type;
@@ -52,7 +48,7 @@ class Alert extends StatelessWidget {
           SizedBox(height: 20),
           Text(description, textAlign: TextAlign.center),
           if (descriptionWidget != null) descriptionWidget!,
-          if (actionText != null && action != null)
+          if (action != null)
             ElevatedButton(
               child: Text(actionText),
               onPressed: () => action!(),
@@ -137,7 +133,7 @@ class _NoticeboardPostState extends State<NoticeboardPost> {
                 ElevatedButton(
                   //color: Colors.orange,
                   onPressed: () {
-                    launch('https://www.treadl.com');
+                    launchUrl(Uri.parse('https://www.treadl.com/report'));
                   },
                   child: Text('Report this post'),
                 ),
@@ -218,7 +214,7 @@ class NoticeboardInput extends StatelessWidget {
             ),
           )),
           IconButton(
-            onPressed: () => _onPost!(),
+            onPressed: () => _onPost(),
             color: Colors.pink,
             icon: _posting ? CircularProgressIndicator() : Icon(Icons.send),
           )
@@ -337,17 +333,18 @@ class CustomText extends StatelessWidget {
   final String text;
   final String type;
   final double margin;
-  TextStyle? style;
-  CustomText(this.text, this.type, {this.margin = 0}) { }
-
-  @override
-  Widget build(BuildContext context) {
-    if (this.type == 'h1') {
-      style = Theme.of(context).textTheme.titleLarge;
+  late final TextStyle style;
+  CustomText(this.text, this.type, {this.margin = 0}) {
+    if (type == 'h1') {
+      style = TextStyle(fontSize: 30, fontWeight: FontWeight.bold);
     }
     else {
       style = TextStyle();
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       margin: EdgeInsets.all(this.margin), 
       child: Text(text, style: style)

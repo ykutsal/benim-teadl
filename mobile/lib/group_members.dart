@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'api.dart';
 import 'util.dart';
-import 'user.dart';
 
 class _GroupMembersTabState extends State<GroupMembersTab> {
   final Map<String,dynamic> _group;
