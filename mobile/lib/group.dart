@@ -4,11 +4,8 @@ import 'group_noticeboard.dart';
 import 'group_members.dart';
 
 class _GroupScreenState extends State<GroupScreen> {
-  final String id;
   Map<String, dynamic>? _group;
   int _selectedIndex = 0;
-
-  _GroupScreenState(this.id) { }
 
   @override
   void initState() {
@@ -18,7 +15,7 @@ class _GroupScreenState extends State<GroupScreen> {
 
   void fetchGroup() async {
     Api api = Api();
-    var data = await api.request('GET', '/groups/' + id);
+    var data = await api.request('GET', '/groups/${widget.id}');
     if (data['success'] == true) {
       setState(() {
         _group = data['payload'];
@@ -63,7 +60,7 @@ class _GroupScreenState extends State<GroupScreen> {
 
 class GroupScreen extends StatefulWidget {
   final String id;
-  GroupScreen(this.id) { }
+  const GroupScreen(this.id, {super.key});
   @override
-  _GroupScreenState createState() => _GroupScreenState(id); 
+  State<GroupScreen> createState() => _GroupScreenState(); 
 }

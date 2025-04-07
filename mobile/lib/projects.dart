@@ -38,40 +38,42 @@ class _ProjectsTabState extends State<ProjectsTab> {
     });
   }
   void _onCreateProject(newProject) {
-    List<dynamic> _newProjects = _projects;
-    _newProjects.insert(0, newProject);
+    List<dynamic> newProjects = _projects;
+    newProjects.insert(0, newProject);
     setState(() {
-      _projects = _newProjects;
+      _projects = newProjects;
       _creatingProject = false;
     });
   }
   
   void showNewProjectDialog() async {
-    Widget simpleDialog = new _NewProjectDialog(_onCreatingProject, _onCreateProject);
+    Widget simpleDialog = _NewProjectDialog(_onCreatingProject, _onCreateProject);
     showDialog(context: context, builder: (BuildContext context) => simpleDialog);
   }
 
   Widget buildProjectCard(Map<String,dynamic> project) {
     String description = project['description'] != null ? project['description'].replaceAll("\n", " ") : '';
     if (description.length > 80) {
-      description = description.substring(0, 77) + '...';
+      description = '${description.substring(0, 77)}...';
     }
     if (project['visibility'] == 'public') {
-      description = "PUBLIC PROJECT\n" + description;
+      description = "PUBLIC PROJECT\n$description";
     }
-    else description = "PRIVATE PROJECT\n" + description;
-    return new Card(
+    else {
+      description = "PRIVATE PROJECT\n$description";
+    }
+    return Card(
         child: InkWell(
           onTap: () {
-            context.push('/' + project['owner']['username'] + '/' + project['path']);
+            context.push('/${project["owner"]["username"]}/${project["path"]}');
           },
           child: Container(
             padding: EdgeInsets.all(5),
             child: ListTile(
-            leading: new AspectRatio(
+            leading: AspectRatio(
               aspectRatio: 1 / 1,
-              child: new Container(
-                decoration: new BoxDecoration(
+              child: Container(
+                decoration: BoxDecoration(
                   color: Colors.grey[100],
                   borderRadius: BorderRadius.circular(10.0),
                 ),
@@ -79,7 +81,7 @@ class _ProjectsTabState extends State<ProjectsTab> {
               ),
             ),
             trailing: Icon(Icons.keyboard_arrow_right),
-            title: Text(project['name'] != null ? project['name'] : 'Untitled project'),
+            title: Text(project['name'] ?? 'Untitled project'),
             subtitle: Text(description),
           ),
         ))
@@ -89,26 +91,29 @@ class _ProjectsTabState extends State<ProjectsTab> {
 
   Widget getBody() {
     AppModel model = Provider.of<AppModel>(context);
-    if (model.user == null)
+    if (model.user == null) {
       return LoginNeeded(text: 'Once logged in, you\'ll find your own projects shown here.');
-    if (_loading) 
+    }
+    if (_loading) {
       return CircularProgressIndicator();
-    else if (_projects.length > 0)
+    } else if (_projects.isNotEmpty) {
       return ListView.builder(
         itemCount: _projects.length,
         itemBuilder: (BuildContext context, int index) {
           return buildProjectCard(_projects[index]);
         },
       );
-    else return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text('Create your first project', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
-        Image(image: AssetImage('assets/reading.png'), width: 300),
-        Text('Projects contain all the files and patterns that make up a piece of work. Create one using the + button below.', textAlign: TextAlign.center),
-      ]
-    );
+    } else {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text('Create your first project', style: TextStyle(fontSize: 20), textAlign: TextAlign.center),
+          Image(image: AssetImage('assets/reading.png'), width: 300),
+          Text('Projects contain all the files and patterns that make up a piece of work. Create one using the + button below.', textAlign: TextAlign.center),
+        ]
+      );
+    }
   }
 
   @override
@@ -148,18 +153,16 @@ class _ProjectsTabState extends State<ProjectsTab> {
 }
 
 class ProjectsTab extends StatefulWidget {
+  const ProjectsTab({super.key});
+
   @override
-  _ProjectsTabState createState() => _ProjectsTabState(); 
+  State<ProjectsTab> createState() => _ProjectsTabState(); 
 }
 
 class _NewProjectDialogState extends State<_NewProjectDialog> {
   final TextEditingController _newProjectNameController = TextEditingController();
-  final Function _onStart;
-  final Function _onComplete;
   bool _newProjectPrivate = false;
   final Api api = Api();
-
-  _NewProjectDialogState(this._onStart, this._onComplete) {}
 
   void _onToggleProjectVisibility(checked) {
     setState(() {
@@ -168,13 +171,15 @@ class _NewProjectDialogState extends State<_NewProjectDialog> {
   }
 
   void _createProject() async {
-    _onStart();
+    widget._onStart();
     String name = _newProjectNameController.text;
     bool priv = _newProjectPrivate;
     var data = await api.request('POST', '/projects', {'name': name, 'visibility': priv ? 'private' : 'public'});
     if (data['success'] == true) {
-      _onComplete(data['payload']);
-      context.pop();
+      widget._onComplete(data['payload']);
+      if (mounted) {
+        context.pop();
+      }
     }
   }
 
@@ -222,7 +227,7 @@ class _NewProjectDialogState extends State<_NewProjectDialog> {
 class _NewProjectDialog extends StatefulWidget {
   final Function _onComplete;
   final Function _onStart;
-  _NewProjectDialog(this._onStart, this._onComplete) {}
+  const _NewProjectDialog(this._onStart, this._onComplete);
   @override
-  _NewProjectDialogState createState() => _NewProjectDialogState(_onStart, _onComplete); 
+  State<_NewProjectDialog> createState() => _NewProjectDialogState(); 
 }

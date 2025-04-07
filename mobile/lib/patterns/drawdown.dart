@@ -4,10 +4,10 @@ import '../util.dart';
 
 class DrawdownPainter extends CustomPainter {
   final Map<String,dynamic> pattern;
-  final double BASE_SIZE;
+  final double baseSize;
 
   @override
-  DrawdownPainter(this.BASE_SIZE, this.pattern) {}
+  DrawdownPainter(this.baseSize, this.pattern);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -20,10 +20,10 @@ class DrawdownPainter extends CustomPainter {
       ..strokeWidth = 1;
 
     // Draw grid
-    for (double i = 0; i <= size.width; i += BASE_SIZE) {
+    for (double i = 0; i <= size.width; i += baseSize) {
       canvas.drawLine(Offset(i.toDouble(), size.height), Offset(i.toDouble(), 0), paint);
     }
-    for (double y = 0; y <= size.height; y += BASE_SIZE) {
+    for (double y = 0; y <= size.height; y += baseSize) {
       canvas.drawLine(Offset(0, y.toDouble()), Offset(size.width, y.toDouble()), paint);
     }
 
@@ -42,9 +42,9 @@ class DrawdownPainter extends CustomPainter {
         String threadType = filteredTieup.contains(shaft) ? 'warp' : 'weft';
        
         Rect rect = Offset(
-            size.width - BASE_SIZE * (thread + 1),
-            tread * BASE_SIZE
-          ) & Size(BASE_SIZE, BASE_SIZE);
+            size.width - baseSize * (thread + 1),
+            tread * baseSize
+          ) & Size(baseSize, baseSize);
         canvas.drawRect(
           rect,
           Paint()

@@ -4,33 +4,29 @@ import 'pattern.dart';
 class PatternViewer extends StatefulWidget {
   final Map<String,dynamic> pattern;
   final bool withEditor;
-  PatternViewer(this.pattern, {this.withEditor = false}) {}
+  const PatternViewer(this.pattern, {super.key, this.withEditor = false});
 
   @override
-  State<PatternViewer> createState() => _PatternViewerState(this.pattern, this.withEditor);
+  State<PatternViewer> createState() => _PatternViewerState();
 }
 
 class _PatternViewerState extends State<PatternViewer> {
-  Map<String,dynamic> pattern; 
-  final bool withEditor;
   bool controllerInitialised = false;
   final controller = TransformationController();
-  final double BASE_SIZE = 5;
-
-  _PatternViewerState(this.pattern, this.withEditor) {} 
+  final double baseSize = 5;
 
   void updatePattern(update) {
     setState(() {
-      pattern.addAll(update);
+      widget.pattern.addAll(update);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     if (!controllerInitialised) {
-      var warp = pattern['warp'];
-      var weft = pattern['weft'];
-      double draftWidth = warp['threading']?.length * BASE_SIZE + weft['treadles'] * BASE_SIZE + BASE_SIZE;
+      var warp = widget.pattern['warp'];
+      var weft = widget.pattern['weft'];
+      double draftWidth = warp['threading']?.length * baseSize + weft['treadles'] * baseSize + baseSize;
       final zoomFactor = 1.0;
       final xTranslate = draftWidth - MediaQuery.of(context).size.width - 0; 
       final yTranslate = 0.0;
@@ -47,7 +43,7 @@ class _PatternViewerState extends State<PatternViewer> {
       maxScale: 5,
       constrained: false,
       transformationController: controller,
-      child: RepaintBoundary(child: Pattern(pattern))
+      child: RepaintBoundary(child: Pattern(widget.pattern))
     );
   }
 }

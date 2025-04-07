@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class WelcomeScreen extends StatelessWidget {
+  const WelcomeScreen({super.key});
+
   void _login(BuildContext context) {
     context.push('/login');
   }
@@ -25,7 +27,7 @@ class WelcomeScreen extends StatelessWidget {
           SizedBox(height: 30),
           ElevatedButton(
             onPressed: () => _login(context),
-            child: new Text("Login",
+            child: Text("Login",
               style: TextStyle(color: Colors.pink),
               textAlign: TextAlign.center,
             )
@@ -33,14 +35,14 @@ class WelcomeScreen extends StatelessWidget {
           SizedBox(height: 15),
           ElevatedButton(
             onPressed: () => _register(context),
-            child: new Text("Register",
+            child: Text("Register",
               textAlign: TextAlign.center,
             )
           ),
           SizedBox(height: 35),
           TextButton(
             onPressed: () => context.pop(),
-            child: new Text("Cancel",
+            child: Text("Cancel",
               style: TextStyle(color: Colors.white),
               textAlign: TextAlign.center,
             )

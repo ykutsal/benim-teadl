@@ -156,6 +156,7 @@ class _AccountScreenState extends State<AccountScreen> {
 
 class AccountScreen extends StatefulWidget {
   @override
-  AccountScreen();
-  _AccountScreenState createState() => _AccountScreenState();
+  const AccountScreen({super.key});
+  @override
+  State<AccountScreen> createState() => _AccountScreenState();
 }

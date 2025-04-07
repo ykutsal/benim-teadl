@@ -3,10 +3,10 @@ import '../util.dart';
 
 class WarpPainter extends CustomPainter {
   final Map<String,dynamic> pattern;
-  final double BASE_SIZE;
+  final double baseSize;
 
   @override
-  WarpPainter(this.BASE_SIZE, this.pattern) {}
+  WarpPainter(this.baseSize, this.pattern);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -17,10 +17,10 @@ class WarpPainter extends CustomPainter {
       ..strokeWidth = 0.5;
 
     // Draw grid
-    for (double i = size.width; i >= 0; i -= BASE_SIZE) {
+    for (double i = size.width; i >= 0; i -= baseSize) {
       canvas.drawLine(Offset(i.toDouble(), size.height), Offset(i.toDouble(), 0), paint);
     }
-  for (double y = 0; y <= size.height; y += BASE_SIZE) {
+  for (double y = 0; y <= size.height; y += baseSize) {
       canvas.drawLine(Offset(0, y.toDouble()), Offset(size.width, y.toDouble()), paint);
     }
 
@@ -29,12 +29,12 @@ class WarpPainter extends CustomPainter {
       var thread = warp['threading'][i];
       int? shaft = thread?['shaft'];
       String? colour = warp['defaultColour'];
-      double x = size.width - (i+1)*BASE_SIZE;
+      double x = size.width - (i+1)*baseSize;
       if (shaft != null) {
         if (shaft > 0) {
           canvas.drawRect(
-            Offset(x, size.height - shaft*BASE_SIZE) &
-            Size(BASE_SIZE.toDouble(), BASE_SIZE.toDouble()),
+            Offset(x, size.height - shaft*baseSize) &
+            Size(baseSize.toDouble(), baseSize.toDouble()),
             paint
           );
         }
@@ -46,7 +46,7 @@ class WarpPainter extends CustomPainter {
       if (colour != null) {
         canvas.drawRect(
           Offset(x, 0) &
-          Size(BASE_SIZE.toDouble(), BASE_SIZE.toDouble()),
+          Size(baseSize.toDouble(), baseSize.toDouble()),
           Paint()
             ..color = Util.rgb(colour)
         );

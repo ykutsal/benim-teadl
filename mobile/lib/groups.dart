@@ -32,13 +32,13 @@ class _GroupsTabState extends State<GroupsTab> {
   Widget buildGroupCard(Map<String,dynamic> group) {
     String? description = group['description'];
     if (description != null && description.length > 80) {
-      description = description.substring(0, 77) + '...';
-    } else if (description == null) {
-      description = 'This group doesn\'t have a description.';
+      description = '${description.substring(0, 77)}...';
+    } else {
+      description ??= 'This group doesn\'t have a description.';
     }
     return Card(
       child: InkWell(
-        onTap: () => context.push('/groups/' + group['_id']),
+        onTap: () => context.push('/groups/${group["_id"]}'),
         child: ListTile(
           leading: Icon(Icons.people, size: 40, color: Colors.pink[300]),
           trailing: Icon(Icons.keyboard_arrow_right),
@@ -51,18 +51,18 @@ class _GroupsTabState extends State<GroupsTab> {
 
   Widget getBody() {
     AppModel model = Provider.of<AppModel>(context);
-    if (model.user == null)
+    if (model.user == null) {
       return LoginNeeded(text: 'Once logged in, you\'ll find your groups here.');
-    else if (_loading)
+    } else if (_loading) {
       return CircularProgressIndicator();
-    else if (_groups.length > 0)
+    } else if (_groups.isNotEmpty) {
       return ListView.builder(
         itemCount: _groups.length,
         itemBuilder: (BuildContext context, int index) {
           return buildGroupCard(_groups[index]);
         },
       );
-    else
+    } else {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -72,6 +72,7 @@ class _GroupsTabState extends State<GroupsTab> {
           Text('Groups let you meet and keep in touch with others in the weaving community.', textAlign: TextAlign.center),
           Text('Please use our website to join and leave groups.', textAlign: TextAlign.center),
       ]);
+    }
   }
 
   @override
@@ -90,6 +91,8 @@ class _GroupsTabState extends State<GroupsTab> {
 }
 
 class GroupsTab extends StatefulWidget {
+  const GroupsTab({super.key});
+
   @override
-  _GroupsTabState createState() => _GroupsTabState(); 
+  State<GroupsTab> createState() => _GroupsTabState(); 
 }

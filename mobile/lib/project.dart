@@ -14,9 +14,7 @@ import 'model.dart';
 import 'lib.dart';
 
 class _ProjectScreenState extends State<ProjectScreen> {
-  final String username;
-  final String projectPath;
-  final String fullPath;
+  late final String fullPath;
   final picker = ImagePicker();
   final Api api = Api();
   Map<String,dynamic>? project;
@@ -24,19 +22,17 @@ class _ProjectScreenState extends State<ProjectScreen> {
   bool _loading = false;
   Map<String,dynamic>? _creatingObject;
   
-  _ProjectScreenState(this.username, this.projectPath, {this.project}) :
-      fullPath = username + '/' + projectPath;
-
   @override
   initState() {
     super.initState();
+    fullPath = '${widget.username}/${widget.projectPath}';
     getProject(fullPath);
     getObjects(fullPath);
   }
 
   void getProject(String fullName) async {
     setState(() => _loading = true);
-    var data = await api.request('GET', '/projects/' + fullName);
+    var data = await api.request('GET', '/projects/$fullName');
     if (data['success'] == true) {
       setState(() {
         project = data['payload'];
@@ -47,7 +43,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
 
   void getObjects(String fullName) async {
     setState(() => _loading = true);
-    var data = await api.request('GET', '/projects/' + fullName + '/objects');
+    var data = await api.request('GET', '/projects/$fullName/objects');
     if (data['success'] == true) {
       setState(() {
         _objects = data['payload']['objects'];
@@ -137,12 +133,13 @@ class _ProjectScreenState extends State<ProjectScreen> {
     try {
       final XFile? imageFile = await picker.pickImage(source: ImageSource.gallery);
       if (imageFile == null) return;
-      final f = new DateFormat('yyyy-MM-dd_hh-mm-ss');
-      String time = f.format(new DateTime.now());
-      String name = project!['name'] + ' ' + time + '.' + imageFile.name.split('.').last;
+      final f = DateFormat('yyyy-MM-dd_hh-mm-ss');
+      String time = f.format(DateTime.now());
+      String name = '${project!["name"]} $time.${imageFile.name.split(".").last}';
       _createObjectFromFile(name, imageFile);
     }
     on Exception {
+      if (!mounted) return;
       showDialog(
         context: context,
         builder: (BuildContext context) => CupertinoAlertDialog(
@@ -161,30 +158,30 @@ class _ProjectScreenState extends State<ProjectScreen> {
   }
   
   void showSettingsModal() {
-    Widget settingsDialog = new _ProjectSettingsDialog(project!, _onDeleteProject, _onUpdateProject);
+    Widget settingsDialog = _ProjectSettingsDialog(project!, _onDeleteProject, _onUpdateProject);
     showCupertinoModalPopup(context: context, builder: (BuildContext context) => settingsDialog);
   }
 
   Widget getNetworkImageBox(String url) {
-    return new AspectRatio(
+    return AspectRatio(
       aspectRatio: 1 / 1,
-      child: new Container(
-        decoration: new BoxDecoration(
+      child: Container(
+        decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10.0),
-          image: new DecorationImage(
+          image: DecorationImage(
             fit: BoxFit.cover,
             alignment: FractionalOffset.topCenter,
-            image: new NetworkImage(url),
+            image: NetworkImage(url),
           )
         ),
       ),
     );
   }
   Widget getIconBox(Icon icon) {
-    return new AspectRatio(
+    return AspectRatio(
       aspectRatio: 1 / 1,
-      child: new Container(
-        decoration: new BoxDecoration(
+      child: Container(
+        decoration: BoxDecoration(
           color: Colors.grey[100],
           borderRadius: BorderRadius.circular(10.0),
         ),
@@ -235,10 +232,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
       leader = CircularProgressIndicator();
     }
 
-    return new Card(
+    return Card(
       child: InkWell(
         onTap: () {
-          context.push('/' + username + '/' + projectPath + '/' + object['_id']);
+          context.push('/${widget.username}/${widget.projectPath}/${object["_id"]}');
         },
         child: ListTile(
           leading: leader,
@@ -251,17 +248,18 @@ class _ProjectScreenState extends State<ProjectScreen> {
   }
 
   Widget getBody() {
-    if (_loading || project == null)
+    if (_loading || project == null) {
       return CircularProgressIndicator();
-    else if ((_objects.length > 0) || _creatingObject != null)
+    } else if ((_objects.isNotEmpty) || _creatingObject != null) {
       return ListView.builder(
         itemCount: _objects.length + (_creatingObject != null ? 1 : 0),
         itemBuilder: (BuildContext context, int index) {
           return getObjectCard(index);
         },
       );
-    else 
+    } else {
       return EmptyBox('This project is currently empty', description: 'If this is your project, you can add a pattern file, an image, or something else to this project using the + button below.');
+    }
   }
 
   @override
@@ -328,8 +326,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
             SizedBox(width: 10),
             FloatingActionButton(
               heroTag: null,
-              child: const Icon(Icons.insert_drive_file_outlined),
               onPressed: _chooseFile,
+              child: const Icon(Icons.insert_drive_file_outlined),
             ),
           ]),
         ],
@@ -341,10 +339,9 @@ class _ProjectScreenState extends State<ProjectScreen> {
 class ProjectScreen extends StatefulWidget {
   final String username;
   final String projectPath;
-  final Map<String,dynamic>? project;
-  ProjectScreen(this.username, this.projectPath, {this.project, }) { }
+  const ProjectScreen(this.username, this.projectPath, {super.key});
   @override
-  _ProjectScreenState createState() => _ProjectScreenState(username, projectPath, project: project); 
+  State<ProjectScreen> createState() => _ProjectScreenState(); 
 }
 
 class _ProjectSettingsDialog extends StatelessWidget {
@@ -354,7 +351,7 @@ class _ProjectSettingsDialog extends StatelessWidget {
   final Function _onUpdateProject;
   final Api api = Api();
   _ProjectSettingsDialog(this.project, this._onDelete, this._onUpdateProject) :
-    fullPath = project['owner']['username'] + '/' + project['path'];
+    fullPath = '${project["owner"]["username"]}/${project["path"]}';
   
   void _renameProject(BuildContext context) async {
     TextEditingController renameController = TextEditingController();
@@ -378,8 +375,9 @@ class _ProjectSettingsDialog extends StatelessWidget {
             TextButton(
               child: Text('OK'),
               onPressed: () async {
-                var data = await api.request('PUT', '/projects/' + fullPath, {'name': renameController.text});
+                var data = await api.request('PUT', '/projects/$fullPath', {'name': renameController.text});
                 if (data['success']) {
+                  if (!context.mounted) return;
                   context.pop(); 
                   _onUpdateProject(data['payload']);
                 } else {
@@ -392,6 +390,7 @@ class _ProjectSettingsDialog extends StatelessWidget {
                     textColor: Colors.white,
                   );
                 }
+                if (!context.mounted) return;
                 context.pop();
               },
             ),
@@ -402,15 +401,16 @@ class _ProjectSettingsDialog extends StatelessWidget {
   }
 
   void _toggleVisibility(BuildContext context, bool checked) async {
-    var data = await api.request('PUT', '/projects/' + fullPath, {'visibility': checked ? 'private': 'public'});
+    var data = await api.request('PUT', '/projects/$fullPath', {'visibility': checked ? 'private': 'public'});
     if (data['success']) {
+      if (!context.mounted) return;
       context.pop(); 
       _onUpdateProject(data['payload']);
     }
   }
 
   void _deleteProject(BuildContext context, BuildContext modalContext) async {
-    var data = await api.request('DELETE', '/projects/' + fullPath);
+    var data = await api.request('DELETE', '/projects/$fullPath');
     if (data['success']) {
       _onDelete();
     }
@@ -420,8 +420,8 @@ class _ProjectSettingsDialog extends StatelessWidget {
     showDialog(
       context: modalContext,
       builder: (BuildContext context) => CupertinoAlertDialog(
-        title: new Text('Really delete this project?'),
-        content: new Text('This will remove any files and objects inside the project. This action cannot be undone.'),
+        title: Text('Really delete this project?'),
+        content: Text('This will remove any files and objects inside the project. This action cannot be undone.'),
         actions: <Widget>[
           CupertinoDialogAction(
             isDefaultAction: true,
@@ -467,8 +467,8 @@ class _ProjectSettingsDialog extends StatelessWidget {
         ),
         CupertinoActionSheetAction(
           onPressed: () { _confirmDeleteProject(context); },
-          child: Text('Delete project'),
           isDestructiveAction: true,
+          child: Text('Delete project'),
         ),
       ]
     );

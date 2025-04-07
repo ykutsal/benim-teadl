@@ -3,10 +3,10 @@ import '../util.dart';
 
 class WeftPainter extends CustomPainter {
   final Map<String,dynamic> pattern;
-  final double BASE_SIZE;
+  final double baseSize;
 
   @override
-  WeftPainter(this.BASE_SIZE, this.pattern) {}
+  WeftPainter(this.baseSize, this.pattern);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -17,10 +17,10 @@ class WeftPainter extends CustomPainter {
       ..strokeWidth = 0.5;
 
     // Draw grid
-    for (double i = 0; i <= size.width; i += BASE_SIZE) {
+    for (double i = 0; i <= size.width; i += baseSize) {
       canvas.drawLine(Offset(i.toDouble(), size.height), Offset(i.toDouble(), 0), paint);
     }
-  for (double y = 0; y <= size.height; y += BASE_SIZE) {
+  for (double y = 0; y <= size.height; y += baseSize) {
       canvas.drawLine(Offset(0, y.toDouble()), Offset(size.width, y.toDouble()), paint);
     }
 
@@ -28,11 +28,11 @@ class WeftPainter extends CustomPainter {
       var thread = weft['treadling'][i];
       int? treadle = thread?['treadle'];
       String? colour = weft['defaultColour'];
-      double y = i.toDouble()*BASE_SIZE;
+      double y = i.toDouble()*baseSize;
       if (treadle != null && treadle > 0) {
         canvas.drawRect(
-          Offset((treadle.toDouble()-1)*BASE_SIZE, y) &
-          Size(BASE_SIZE.toDouble(), BASE_SIZE.toDouble()),
+          Offset((treadle.toDouble()-1)*baseSize, y) &
+          Size(baseSize.toDouble(), baseSize.toDouble()),
           paint
         );
       }
@@ -41,8 +41,8 @@ class WeftPainter extends CustomPainter {
       }
       if (colour != null) {
         canvas.drawRect(
-          Offset(size.width - BASE_SIZE, y) &
-          Size(BASE_SIZE.toDouble(), BASE_SIZE.toDouble()),
+          Offset(size.width - baseSize, y) &
+          Size(baseSize.toDouble(), baseSize.toDouble()),
           Paint()
             ..color = Util.rgb(colour)
         );

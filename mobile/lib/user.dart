@@ -7,23 +7,21 @@ import 'api.dart';
 import 'lib.dart';
 
 class _UserScreenState extends State<UserScreen> with SingleTickerProviderStateMixin {
-  final String username;
   final Api api = Api();
   TabController? _tabController;
   Map<String,dynamic>? _user;
   bool _loading = false;
-  _UserScreenState(this.username) { }
 
   @override
   initState() {
     super.initState();
-    _tabController = new TabController(length: 2, vsync: this);
-    getUser(username);
+    _tabController = TabController(length: 2, vsync: this);
+    getUser(widget.username);
   }
 
   void getUser(String username) async {
     setState(() => _loading = true);
-    var data = await api.request('GET', '/users/' + username);
+    var data = await api.request('GET', '/users/$username');
     if (data['success'] == true) {
       setState(() {
         _user = data['payload'];
@@ -33,9 +31,9 @@ class _UserScreenState extends State<UserScreen> with SingleTickerProviderStateM
   }
 
   Widget getBody() {
-    if (_loading)
+    if (_loading) {
       return CircularProgressIndicator();
-    else if (_user != null && _tabController != null) {
+    } else if (_user != null && _tabController != null) {
       var u = _user!;
       String? created;
       if (u['createdAt'] != null) {
@@ -61,7 +59,7 @@ class _UserScreenState extends State<UserScreen> with SingleTickerProviderStateM
                       Text(u['location'])
                     ]) : SizedBox(height: 1),
                   SizedBox(height: 10),
-                  Text('Member' + (created != null ? (' since ' + created) : ''),
+                  Text('Member${created != null ? (' since $created') : ''}',
                     style: TextStyle(color: Colors.grey[500])
                   ),
                   SizedBox(height: 10),
@@ -70,7 +68,7 @@ class _UserScreenState extends State<UserScreen> with SingleTickerProviderStateM
                       onTap: () {
                         String url = u['website'];
                         if (!url.startsWith('http')) {
-                          url = 'http://' + url;
+                          url = 'http://$url';
                         }
                         launchUrl(Uri.parse(url));
                       },
@@ -132,8 +130,9 @@ class _UserScreenState extends State<UserScreen> with SingleTickerProviderStateM
             )
           ]);
     }
-    else
+    else {
       return Text('User not found');
+    }
   }
 
   @override
@@ -141,12 +140,12 @@ class _UserScreenState extends State<UserScreen> with SingleTickerProviderStateM
     
     return Scaffold(
       appBar: AppBar(
-        title: Text(username),
+        title: Text(widget.username),
         actions: <Widget>[
           IconButton(
             icon: Icon(Icons.person),
             onPressed: () {
-              launchUrl(Uri.parse('https://www.treadl.com/' + username));
+              launchUrl(Uri.parse('https://www.treadl.com/${widget.username}'));
             },
           ),
         ]
@@ -162,7 +161,7 @@ class _UserScreenState extends State<UserScreen> with SingleTickerProviderStateM
 
 class UserScreen extends StatefulWidget {
   final String username;
-  UserScreen(this.username) { }
+  const UserScreen(this.username, {super.key});
   @override
-  _UserScreenState createState() => _UserScreenState(username); 
+  State<UserScreen> createState() => _UserScreenState(); 
 }

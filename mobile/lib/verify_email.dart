@@ -7,17 +7,18 @@ import 'model.dart';
 import 'lib.dart';
 
 class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
-  final String? token;
+  String? token;
   bool loading = false;
   String? error;
   String? success;
   Api api = Api();
-  _VerifyEmailScreenState({required this.token});
+  _VerifyEmailScreenState();
 
   @override
   initState() {
     super.initState();
     _verify(context);
+    token = widget.token;
   }
  
   void _verify(BuildContext context) async {
@@ -46,6 +47,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
         textColor: Colors.white,
         fontSize: 20.0
       );
+      if (!context.mounted) return;
       context.go('/');
     } else {
       setState(() {
@@ -145,6 +147,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
 class VerifyEmailScreen extends StatefulWidget {
   final String? token;
   @override
-  VerifyEmailScreen({required this.token});
-  _VerifyEmailScreenState createState() => _VerifyEmailScreenState(token: token);
+  const VerifyEmailScreen({super.key, required this.token});
+  @override
+  State<VerifyEmailScreen> createState() => _VerifyEmailScreenState();
 }

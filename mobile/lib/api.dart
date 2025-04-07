@@ -10,7 +10,7 @@ class Api {
   final String apiBase = 'https://api.treadl.com';
   //final String apiBase = 'http://localhost:2001';
 
-  Api({token = null}) {
+  Api({token}) {
     if (token != null) _token = token;
   }
 
@@ -26,7 +26,7 @@ class Api {
     Map<String,String> headers = {};
     String? token = await loadToken();
     if (token != null) {
-      headers['Authorization'] = 'Bearer ' + token;
+      headers['Authorization'] = 'Bearer $token';
     }
     if (method == 'POST' || method == 'DELETE') {
       headers['Content-Type'] = 'application/json';
@@ -39,7 +39,7 @@ class Api {
     return await client.get(url, headers: await getHeaders('GET'));
   }
   Future<http.Response> _post(Uri url, Map<String, dynamic>? data) async {
-    String? json = null;
+    String? json;
     if (data != null) {
       json = jsonEncode(data);
     }
@@ -47,7 +47,7 @@ class Api {
     return await client.post(url, headers: await getHeaders('POST'), body: json);
   }
   Future<http.Response> _put(Uri url, Map<String, dynamic>? data) async {
-    String? json = null;
+    String? json;
     if (data != null) {
       json = jsonEncode(data);
     }
@@ -85,12 +85,10 @@ class Api {
     }
     int status = response.statusCode;
     if (status == 200) {
-      print('SUCCESS');
       Map<String, dynamic> respData = jsonDecode(response.body);
       return {'success': true, 'payload': respData};
     }
     else {
-      print('ERROR');
       Map<String, dynamic> respData = jsonDecode(response.body);
       return {'success': false, 'code': status, 'message': respData['message']};
     }

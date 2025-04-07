@@ -20,7 +20,7 @@ class _ExploreTabState extends State<ExploreTab> {
 
   void getExploreData() async {
     if (explorePage == -1) return;
-    var data = await api.request('GET', '/search/explore?page=${explorePage}');
+    var data = await api.request('GET', '/search/explore?page=$explorePage');
     if (data['success'] == true) {
       setState(() {
         loading = false;
@@ -73,42 +73,42 @@ class _ExploreTabState extends State<ExploreTab> {
           alignment: Alignment.center,
           child: CircularProgressIndicator()
         )
-      : Container(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(height: 10),
-              CustomText('Discover projects', 'h1', margin: 5),
-              SizedBox(height: 5),
-              Container(
-                height: 130,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  children: projects.map((p) => ProjectCard(p)).toList()
-                )
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(height: 10),
+            CustomText('Discover projects', 'h1', margin: 5),
+            SizedBox(height: 5),
+            SizedBox(
+              height: 130,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: projects.map((p) => ProjectCard(p)).toList()
+              )
+            ),
+            SizedBox(height: 10),
+            CustomText('Recent patterns', 'h1', margin: 5),
+            SizedBox(height: 5),
+            Expanded(child: Container(
+              margin: EdgeInsets.only(left: 15, right: 15),
+              child: GridView.count(
+                crossAxisCount: 2,
+                mainAxisSpacing: 5,
+                crossAxisSpacing: 5,
+                childAspectRatio: 0.9,
+                children: patternCards,
               ),
-              SizedBox(height: 10),
-              CustomText('Recent patterns', 'h1', margin: 5),
-              SizedBox(height: 5),
-              Expanded(child: Container(
-                margin: EdgeInsets.only(left: 15, right: 15),
-                child: GridView.count(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 5,
-                  crossAxisSpacing: 5,
-                  childAspectRatio: 0.9,
-                  children: patternCards,
-                ),
-              )),
-            ]
-          )
+            )),
+          ]
         ),
     ); 
   }
 }
 
 class ExploreTab extends StatefulWidget {
+  const ExploreTab({super.key});
+
   @override
-  _ExploreTabState createState() => _ExploreTabState(); 
+  State<ExploreTab> createState() => _ExploreTabState(); 
 }
 

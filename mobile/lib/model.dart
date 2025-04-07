@@ -10,7 +10,7 @@ class User {
   String? avatarUrl;
   bool? emailVerified;
 
-  User(this.id, this.username, {this.avatar, this.avatarUrl}) {}
+  User(this.id, this.username, {this.avatar, this.avatarUrl});
 
   static User loadJSON(Map<String,dynamic> input) {
     User newUser = User(input['_id'], input['username'], avatar: input['avatar'], avatarUrl: input['avatarUrl']);
@@ -58,7 +58,6 @@ class AppModel extends ChangeNotifier {
       var data = await api.request('GET', '/users/me');
       if (data['success'] == true) {
         setUser(User.loadJSON(data['payload']));
-        print(data);
       }
     } else {
       prefs.remove('apiToken');

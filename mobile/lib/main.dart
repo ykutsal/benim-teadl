@@ -14,7 +14,7 @@ import 'home.dart';
 import 'project.dart';
 import 'object.dart';
 import 'settings.dart';
-import 'verifyEmail.dart';
+import 'verify_email.dart';
 import 'group.dart';
 import 'user.dart';
 import 'account.dart';
@@ -60,9 +60,11 @@ void main() {
 }
 
 class MyApp extends StatefulWidget {
+  const MyApp({super.key});
+
   // Create the initialization Future outside of `build`:
   @override
-  _AppState createState() => _AppState();
+  State<MyApp> createState() => _AppState();
 }
 
 class _AppState extends State<MyApp> {
@@ -90,7 +92,7 @@ class _AppState extends State<MyApp> {
 
 class Startup extends StatelessWidget {
 
-  Startup() {
+  Startup({super.key}) {
     /*FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       if (message.notification != null) {
         print(message.notification!);
@@ -115,10 +117,11 @@ class Startup extends StatelessWidget {
     SharedPreferences prefs = await SharedPreferences.getInstance();      
     String? token = prefs.getString('apiToken');
     if (token != null) {
+      if (!context.mounted) return;
       AppModel model = Provider.of<AppModel>(context, listen: false);
       await model.setToken(token);
-      FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
-      await _firebaseMessaging.requestPermission(
+      FirebaseMessaging firebaseMessaging = FirebaseMessaging.instance;
+      await firebaseMessaging.requestPermission(
         alert: true,
         announcement: false,
         badge: true,
@@ -127,13 +130,13 @@ class Startup extends StatelessWidget {
         provisional: false,
         sound: true,
       );
-      String? _pushToken = await _firebaseMessaging.getToken();
-      if (_pushToken != null) {
-        print("sending push");
+      String? pushToken = await firebaseMessaging.getToken();
+      if (pushToken != null) {
         Api api = Api();
-        api.request('PUT', '/accounts/pushToken', {'pushToken': _pushToken});
+        api.request('PUT', '/accounts/pushToken', {'pushToken': pushToken});
       }
     }
+    if (!context.mounted) return;
     context.go('/home');
   }
 

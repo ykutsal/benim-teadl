@@ -4,22 +4,19 @@ import 'api.dart';
 import 'util.dart';
 
 class _GroupMembersTabState extends State<GroupMembersTab> {
-  final Map<String,dynamic> _group;
   final Api api = Api();
   List<dynamic> _members = [];
   bool _loading = false;
   
-  _GroupMembersTabState(this._group) { }
-
   @override
   initState() {
     super.initState();
-    getMembers(_group['_id']);
+    getMembers(widget.group['_id']);
   }
 
   void getMembers(String id) async {
     setState(() => _loading = true);
-    var data = await api.request('GET', '/groups/' + id + '/members');
+    var data = await api.request('GET', '/groups/$id/members');
     if (data['success'] == true) {
       setState(() {
         _members = data['payload']['members'];
@@ -29,8 +26,8 @@ class _GroupMembersTabState extends State<GroupMembersTab> {
   }
 
   Widget getMemberCard(member) {
-    return new ListTile(
-      onTap: () => context.push('/' + member['username']),
+    return ListTile(
+      onTap: () => context.push('/${member["username"]}'),
       leading: Util.avatarImage(Util.avatarUrl(member), size: 40),
       trailing: Icon(Icons.keyboard_arrow_right),
       title: Text(member['username'])
@@ -47,17 +44,15 @@ class _GroupMembersTabState extends State<GroupMembersTab> {
       )
     :Column(
       children: [
-        Container(
-          child: Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(8),
-              itemCount: _members.length,
-              itemBuilder: (BuildContext context, int index) {
-                return getMemberCard(_members[index]);
-              },
-            ),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.all(8),
+            itemCount: _members.length,
+            itemBuilder: (BuildContext context, int index) {
+              return getMemberCard(_members[index]);
+            },
           ),
-	)
+        ),
       ]
     ); 
   }
@@ -65,7 +60,7 @@ class _GroupMembersTabState extends State<GroupMembersTab> {
 
 class GroupMembersTab extends StatefulWidget {
   final Map<String,dynamic> group;
-  GroupMembersTab(this.group) { }
+  const GroupMembersTab(this.group, {super.key});
   @override
-  _GroupMembersTabState createState() => _GroupMembersTabState(group); 
+  State<GroupMembersTab> createState() => _GroupMembersTabState(); 
 }

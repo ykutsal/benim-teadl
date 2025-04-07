@@ -10,16 +10,11 @@ import 'model.dart';
 import 'patterns/viewer.dart';
 
 class _ObjectScreenState extends State<ObjectScreen> {
-  final String username;
-  final String projectPath;
-  final String id;
   Map<String,dynamic>? object;
   Map<String,dynamic>? pattern;
   bool _isLoading = false;
   final Api api = Api();
   
-  _ObjectScreenState(this.username, this.projectPath, this.id) { }
-
   @override
   initState() {
     super.initState();
@@ -27,7 +22,7 @@ class _ObjectScreenState extends State<ObjectScreen> {
   }
 
   void fetchObject() async {
-    var data = await api.request('GET', '/objects/' + id);
+    var data = await api.request('GET', '/objects/${widget.id}');
     if (data['success'] == true) {
       setState(() {
         object = data['payload'];
@@ -40,7 +35,7 @@ class _ObjectScreenState extends State<ObjectScreen> {
     setState(() => _isLoading = true);
     File? file;
     if (object!['type'] == 'pattern') {
-      var data = await api.request('GET', '/objects/' + id + '/wif');
+      var data = await api.request('GET', '/objects/${widget.id}/wif');
       if (data['success'] == true) {
         file = await Util.writeFile(object!['name'] + '.wif', data['payload']['wif']);
       }
@@ -57,8 +52,9 @@ class _ObjectScreenState extends State<ObjectScreen> {
   }
 
   void _deleteObject(BuildContext context, BuildContext modalContext) async {
-    var data = await api.request('DELETE', '/objects/' + id);
+    var data = await api.request('DELETE', '/objects/${widget.id}');
     if (data['success']) {
+      if (!context.mounted) return;
       context.go('/home');
     }
   }
@@ -67,8 +63,8 @@ class _ObjectScreenState extends State<ObjectScreen> {
     showDialog(
       context: modalContext,
       builder: (BuildContext context) => CupertinoAlertDialog(
-        title: new Text('Really delete this item?'),
-        content: new Text('This action cannot be undone.'),
+        title: Text('Really delete this item?'),
+        content: Text('This action cannot be undone.'),
         actions: <Widget>[
           CupertinoDialogAction(
             isDefaultAction: true,
@@ -107,7 +103,8 @@ class _ObjectScreenState extends State<ObjectScreen> {
             TextButton(
               child: Text('OK'),
               onPressed: () async {
-                var data = await api.request('PUT', '/objects/' + id, {'name': renameController.text});
+                var data = await api.request('PUT', '/objects/${widget.id}', {'name': renameController.text});
+                if (!context.mounted) return;
                 if (data['success']) {
                   context.pop();
                   object!['name'] = data['payload']['name'];
@@ -141,8 +138,8 @@ class _ObjectScreenState extends State<ObjectScreen> {
             ),
             CupertinoActionSheetAction(
               onPressed: () => _confirmDeleteObject(modalContext),
-              child: Text('Delete item'),
               isDestructiveAction: true,
+              child: Text('Delete item'),
             ),
           ]
         );
@@ -165,7 +162,7 @@ class _ObjectScreenState extends State<ObjectScreen> {
         return PatternViewer(pattern!, withEditor: true);
       }
       else if (object!['previewUrl'] != null) {
-        return Image.network(object!['previewUrl']!);;
+        return Image.network(object!['previewUrl']!);
       }
       else {
         return Column(
@@ -231,8 +228,8 @@ class ObjectScreen extends StatefulWidget {
   final String username;
   final String projectPath;
   final String id;
-  ObjectScreen(this.username, this.projectPath, this.id, ) { }
+  const ObjectScreen(this.username, this.projectPath, this.id, {super.key});
   @override
-  _ObjectScreenState createState() => _ObjectScreenState(username, projectPath, id); 
+  State<ObjectScreen> createState() => _ObjectScreenState(); 
 }
 

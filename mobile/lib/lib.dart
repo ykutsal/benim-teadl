@@ -14,7 +14,7 @@ class Alert extends StatelessWidget {
   final String actionText;
   final Widget? descriptionWidget;
   final Function? action;
-  Alert({this.type = 'info', this.title = '', this.description = '', this.descriptionWidget = null, this.actionText = 'Click here', this.action}) {}
+  const Alert({super.key, this.type = 'info', this.title = '', this.description = '', this.descriptionWidget, this.actionText = 'Click here', this.action});
 
   @override
   Widget build(BuildContext context) {
@@ -34,9 +34,9 @@ class Alert extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(15),
       margin: EdgeInsets.all(15),
-      decoration: new BoxDecoration(
+      decoration: BoxDecoration(
         color: accentColor,
-        borderRadius: new BorderRadius.all(Radius.circular(10.0)),
+        borderRadius: BorderRadius.all(Radius.circular(10.0)),
         boxShadow: [
           BoxShadow(color: Colors.grey[50]!, spreadRadius: 5),
         ],
@@ -63,28 +63,25 @@ class NoticeboardPost extends StatefulWidget {
   final Map<String,dynamic> _entry;
   final Function? onDelete;
   final Function? onReply;
-  NoticeboardPost(this._entry, {this.onDelete = null, this.onReply = null});
-  _NoticeboardPostState createState() => _NoticeboardPostState(_entry, onDelete: onDelete, onReply: onReply);
+  const NoticeboardPost(this._entry, {super.key, this.onDelete, this.onReply});
+  @override
+  State<NoticeboardPost> createState() => _NoticeboardPostState();
 }
 class _NoticeboardPostState extends State<NoticeboardPost> {
-  final Map<String,dynamic> _entry;
-  final Api api = new Api();
-  final Function? onDelete;
-  final Function? onReply;
+  final Api api = Api();
   final TextEditingController _replyController = TextEditingController();
   bool _isReplying = false;
   bool _replying = false;
 
-  _NoticeboardPostState(this._entry, {this.onDelete = null, this.onReply = null}) { }
-
   void _sendReply() async {
     setState(() => _replying = true);
-    var data = await api.request('POST', '/groups/' + _entry['group'] + '/entries/' + _entry['_id'] + '/replies', {'content': _replyController.text});
+    var data = await api.request('POST', '/groups/${widget._entry["group"]}/entries/${widget._entry["_id"]}/replies', {'content': _replyController.text});
     if (data['success'] == true) {
       _replyController.value = TextEditingValue(text: '');
+      if (!mounted) return;
       FocusScope.of(context).requestFocus(FocusNode());
-      if (onReply != null) {
-        onReply!(data['payload']);
+      if (widget.onReply != null) {
+        widget.onReply!(data['payload']);
       }
       setState(() {
         _replying = false;
@@ -94,38 +91,40 @@ class _NoticeboardPostState extends State<NoticeboardPost> {
   }
 
   void _deletePost() async {
-    var data = await api.request('DELETE', '/groups/' + _entry['group'] + '/entries/' + _entry['_id']);
+    var data = await api.request('DELETE', '/groups/${widget._entry["group"]}/entries/${widget._entry["_id"]}');
     if (data['success'] == true) {
-      if (onDelete != null) {
-        onDelete!(_entry);
+      if (widget.onDelete != null) {
+        widget.onDelete!(widget._entry);
       }
-      context.pop();
+      if (mounted) {
+        context.pop();
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    var createdAt = DateTime.parse(_entry['createdAt']);
-    bool isReply = _entry['inReplyTo'] != null;
-    int replyCount = _entry['replies'] == null ? 0 : _entry['replies']!.length;
+    var createdAt = DateTime.parse(widget._entry['createdAt']);
+    bool isReply = widget._entry['inReplyTo'] != null;
+    int replyCount = widget._entry['replies'] == null ? 0 : widget._entry['replies']!.length;
     String replyText = 'Write a reply...';
     if (replyCount == 1) replyText = '1 Reply';
-    if (replyCount > 1) replyText = replyCount.toString() + ' replies';
+    if (replyCount > 1) replyText = '$replyCount replies';
     if (_isReplying) replyText = 'Cancel reply';
     List<Widget> replyWidgets = [];
-    if (_entry['replies'] != null) {
-      for (int i = 0; i < _entry['replies']!.length; i++) {
-        replyWidgets.add(new Container(
-          key: Key(_entry['replies']![i]['_id']),
-          child: NoticeboardPost(_entry['replies']![i], onDelete: onDelete)
+    if (widget._entry['replies'] != null) {
+      for (int i = 0; i < widget._entry['replies']!.length; i++) {
+        replyWidgets.add(Container(
+          key: Key(widget._entry['replies']![i]['_id']),
+          child: NoticeboardPost(widget._entry['replies']![i], onDelete: widget.onDelete)
         ));
       }
     }
-    return new GestureDetector(
-      key: Key(_entry['_id']),
+    return GestureDetector(
+      key: Key(widget._entry['_id']),
       onLongPress: () async {
         Dialog simpleDialog = Dialog(
-          child: Container(
+          child: SizedBox(
             height: 160.0,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -164,11 +163,11 @@ class _NoticeboardPostState extends State<NoticeboardPost> {
           Row(
             children: <Widget>[
               GestureDetector(
-                onTap: () => context.push('/' + _entry['authorUser']['username']),
-                child: Util.avatarImage(Util.avatarUrl(_entry['authorUser']), size: isReply ? 30 : 40)
+                onTap: () => context.push('/${widget._entry["authorUser"]["username"]}'),
+                child: Util.avatarImage(Util.avatarUrl(widget._entry['authorUser']), size: isReply ? 30 : 40)
               ),
               SizedBox(width: 5),
-              Text(_entry['authorUser']['username'], style: TextStyle(color: Colors.pink)),
+              Text(widget._entry['authorUser']['username'], style: TextStyle(color: Colors.pink)),
               SizedBox(width: 5),
               Text(DateFormat('kk:mm on MMMM d y').format(createdAt), style: TextStyle(color: Colors.grey, fontSize: 10)),
               SizedBox(width: 10),
@@ -180,7 +179,7 @@ class _NoticeboardPostState extends State<NoticeboardPost> {
           ),
           Row(children: [
             SizedBox(width: 45),
-            Expanded(child: Text(_entry['content'], textAlign: TextAlign.left))
+            Expanded(child: Text(widget._entry['content'], textAlign: TextAlign.left))
           ]),
           _isReplying ? NoticeboardInput(_replyController, _sendReply, _replying, label: 'Reply to this post') : SizedBox(width: 0),
           Column(
@@ -197,7 +196,7 @@ class NoticeboardInput extends StatelessWidget {
   final Function _onPost;
   final bool _posting;
   final String label;
-  NoticeboardInput(this._controller, this._onPost, this._posting, {this.label = 'Write a new post'}) {}
+  const NoticeboardInput(this._controller, this._onPost, this._posting, {super.key, this.label = 'Write a new post'});
 
   @override
   Widget build(BuildContext context) {
@@ -226,13 +225,13 @@ class NoticeboardInput extends StatelessWidget {
 
 class UserChip extends StatelessWidget {
   final Map<String,dynamic> user;
-  UserChip(this.user) {}
+  const UserChip(this.user, {super.key});
 
   @override
   Widget build(BuildContext context) {
     ImageProvider? avatar = Util.avatarUrl(user);
     return GestureDetector(
-      onTap: () => context.push('/' + user['username']),
+      onTap: () => context.push('/${user["username"]}'),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -247,7 +246,7 @@ class UserChip extends StatelessWidget {
 
 class PatternCard extends StatelessWidget {
   final Map<String,dynamic> object;
-  PatternCard(this.object) {}
+  const PatternCard(this.object, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -259,7 +258,7 @@ class PatternCard extends StatelessWidget {
       ),
       child: InkWell(
         onTap: () {
-          context.push('/' + object['projectObject']['owner']['username'] + '/' + object['projectObject']['path'] + '/' + object['_id']);
+          context.push('/${object["projectObject"]["owner"]["username"]}/${object["projectObject"]["path"]}/${object["_id"]}');
         },
         child: Column(
           children: [
@@ -292,7 +291,7 @@ class PatternCard extends StatelessWidget {
 
 class ProjectCard extends StatelessWidget {
   final Map<String,dynamic> project;
-  ProjectCard(this.project) {}
+  const ProjectCard(this.project, {super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -304,7 +303,7 @@ class ProjectCard extends StatelessWidget {
       ),
       child: InkWell(
         onTap: () {
-          context.push('/' + this.project['owner']['username'] + '/' + this.project['path']);
+          context.push('/${project["owner"]["username"]}/${project["path"]}');
         },
         child: Column(
           children: [
@@ -334,7 +333,7 @@ class CustomText extends StatelessWidget {
   final String type;
   final double margin;
   late final TextStyle style;
-  CustomText(this.text, this.type, {this.margin = 0}) {
+  CustomText(this.text, this.type, {super.key, this.margin = 0}) {
     if (type == 'h1') {
       style = TextStyle(fontSize: 30, fontWeight: FontWeight.bold);
     }
@@ -346,7 +345,7 @@ class CustomText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.all(this.margin), 
+      margin: EdgeInsets.all(margin), 
       child: Text(text, style: style)
     );
   }
@@ -354,7 +353,7 @@ class CustomText extends StatelessWidget {
 
 class LoginNeeded extends StatelessWidget {
   final String? text;
-  LoginNeeded({this.text}) {}
+  const LoginNeeded({super.key, this.text});
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -369,7 +368,7 @@ class LoginNeeded extends StatelessWidget {
           onPressed: () {
             context.push('/welcome');
           },
-          child: new Text("Login or register",
+          child: Text("Login or register",
             textAlign: TextAlign.center,
           )
         )
@@ -382,7 +381,7 @@ class EmptyBox extends StatelessWidget {
   final String title;
   final String? description;
 
-  EmptyBox(this.title, {this.description}) {}
+  const EmptyBox(this.title, {super.key, this.description});
 
   @override
   Widget build(BuildContext context) {

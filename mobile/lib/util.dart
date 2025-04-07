@@ -4,7 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import 'dart:io';
 import 'model.dart';
 
-String APP_URL = 'https://www.treadl.com';
+String appBaseUrl = 'https://www.treadl.com';
 
 class Util {
 
@@ -22,19 +22,19 @@ class Util {
 
   static Widget avatarImage(ImageProvider? image, {double size=30}) {
     if (image != null) {
-      return new Container(
+      return Container(
         width: size,
         height: size,
-        decoration: new BoxDecoration(
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
-          image: new DecorationImage(
+          image: DecorationImage(
             fit: BoxFit.fill,
             image: image
           )
         )
       );
     }
-    return new Container(
+    return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -53,7 +53,7 @@ class Util {
   }
 
   static String appUrl(String path) {
-    return APP_URL + '/' + path;
+    return '$appBaseUrl/$path';
   }
 
   static Future<String> storagePath() async {
