@@ -67,6 +67,7 @@ tasks:
     deps:
       - lint-web
       - lint-api
+      - lint-mobile
 
   lint-web:
     desc: Lint web frontend
@@ -82,6 +83,14 @@ tasks:
       - echo "[FLASK] Linting Flask app..."
       - bash -c "source {{.VENV}} && ruff format ."
       - bash -c "source {{.VENV}} && ruff check --fix ."
+
+  lint-mobile:
+    desc: Lint mobile app
+    dir: 'mobile'
+    cmds:
+      - echo "[MOBILE] Linting Flutter app..."
+      - dart fix --apply
+      - dart analyze
 
   clean:
     desc: Remove all dependencies
