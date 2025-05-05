@@ -197,7 +197,10 @@ def loads(wif_file):
         color_table = config["color table"]
         draft["colours"] = [None] * len(color_table)
         for x in color_table:
-            draft["colours"][int(x) - 1] = normalise_colour(max_color, color_table[x])
+            try:
+                draft["colours"][int(x) - 1] = normalise_colour(max_color, color_table[x])
+            except:
+                pass
     if not draft.get("colours"):
         draft["colours"] = []
     if len(draft["colours"]) < 2:
@@ -322,7 +325,7 @@ def generate_images(obj):
     thr.start()
 
 
-def draw_image(obj, with_plan=False):
+def draw_image(obj, with_plan=False, as_liftplan=False):
     if not obj or not obj["pattern"]:
         raise Exception("Invalid pattern")
     BASE_SIZE = 10
@@ -334,7 +337,7 @@ def draw_image(obj, with_plan=False):
     full_width = (
         len(warp["threading"]) * BASE_SIZE
         + BASE_SIZE
-        + weft["treadles"] * BASE_SIZE
+        + ((weft["treadles"] * BASE_SIZE) if with_plan else (warp["shafts"] * BASE_SIZE))
         + BASE_SIZE
         if with_plan
         else len(warp["threading"]) * BASE_SIZE
@@ -353,6 +356,8 @@ def draw_image(obj, with_plan=False):
     weft_left = warp_right + BASE_SIZE
     weft_top = warp["shafts"] * BASE_SIZE + BASE_SIZE * 2
     weft_right = warp_right + BASE_SIZE + weft["treadles"] * BASE_SIZE + BASE_SIZE
+    if as_liftplan:
+        weft_right = warp_right + BASE_SIZE + (warp["shafts"] * BASE_SIZE) + BASE_SIZE
     weft_bottom = weft_top + len(weft["treadling"]) * BASE_SIZE
 
     tieup_left = warp_right + BASE_SIZE
@@ -461,13 +466,19 @@ def draw_image(obj, with_plan=False):
                 joint=None,
             )
             if thread.get("treadle", 0) > 0:
-                xcoord = weft_left + (thread["treadle"] - 1) * BASE_SIZE
-                draw.rectangle(
-                    [(xcoord, ycoord), (xcoord + BASE_SIZE, ycoord + BASE_SIZE)],
-                    fill=BLACK,
-                    outline=None,
-                    width=1,
-                )
+                picks = []
+                if as_liftplan:
+                    picks = tieups[thread["treadle"] - 1]
+                else:
+                    picks = [thread["treadle"]]
+                for pick in picks:
+                    xcoord = weft_left + (pick - 1) * BASE_SIZE
+                    draw.rectangle(
+                        [(xcoord, ycoord), (xcoord + BASE_SIZE, ycoord + BASE_SIZE)],
+                        fill=BLACK,
+                        outline=None,
+                        width=1,
+                    )
             colour = weft["defaultColour"]
             if thread and thread.get("colour"):
                 colour = thread["colour"]
@@ -479,44 +490,45 @@ def draw_image(obj, with_plan=False):
                 fill=colour_tuple(colour),
             )
 
-        # Draw tieups
-        draw.rectangle(
-            [(tieup_left, tieup_top), (tieup_right, tieup_bottom)],
-            fill=None,
-            outline=GREY,
-            width=1,
-        )
-        for y in range(1, warp["shafts"] + 1):
-            ycoord = y * BASE_SIZE
-            draw.line(
-                [
-                    (tieup_left, ycoord),
-                    (tieup_right, ycoord),
-                ],
-                fill=GREY,
+        # Draw tieups if not as_liftplan
+        if not as_liftplan:
+            draw.rectangle(
+                [(tieup_left, tieup_top), (tieup_right, tieup_bottom)],
+                fill=None,
+                outline=GREY,
                 width=1,
-                joint=None,
             )
-        for x, tieup in enumerate(tieups):
-            xcoord = tieup_left + x * BASE_SIZE
-            draw.line(
-                [
-                    (xcoord, tieup_top),
-                    (xcoord, tieup_bottom),
-                ],
-                fill=GREY,
-                width=1,
-                joint=None,
-            )
-            for entry in tieup:
-                if entry > 0:
-                    ycoord = tieup_bottom - (entry * BASE_SIZE)
-                    draw.rectangle(
-                        [(xcoord, ycoord), (xcoord + BASE_SIZE, ycoord + BASE_SIZE)],
-                        fill=BLACK,
-                        outline=None,
-                        width=1,
-                    )
+            for y in range(1, warp["shafts"] + 1):
+                ycoord = y * BASE_SIZE
+                draw.line(
+                    [
+                        (tieup_left, ycoord),
+                        (tieup_right, ycoord),
+                    ],
+                    fill=GREY,
+                    width=1,
+                    joint=None,
+                )
+            for x, tieup in enumerate(tieups):
+                xcoord = tieup_left + x * BASE_SIZE
+                draw.line(
+                    [
+                        (xcoord, tieup_top),
+                        (xcoord, tieup_bottom),
+                    ],
+                    fill=GREY,
+                    width=1,
+                    joint=None,
+                )
+                for entry in tieup:
+                    if entry > 0:
+                        ycoord = tieup_bottom - (entry * BASE_SIZE)
+                        draw.rectangle(
+                            [(xcoord, ycoord), (xcoord + BASE_SIZE, ycoord + BASE_SIZE)],
+                            fill=BLACK,
+                            outline=None,
+                            width=1,
+                        )
 
     # Draw drawdown
     draw.rectangle(

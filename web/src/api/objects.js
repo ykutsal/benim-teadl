@@ -16,6 +16,9 @@ export const objects = {
   getWif (id, success, fail) {
     api.authenticatedRequest('GET', `/objects/${id}/wif`, null, success, fail)
   },
+  getImage (id, success, fail) {
+    api.authenticatedRequest('GET', `/objects/${id}/image`, null, success, fail)
+  },
   getPdf (id, success, fail) {
     api.authenticatedRequest('GET', `/objects/${id}/pdf`, null, success, fail)
   },

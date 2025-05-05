@@ -111,27 +111,22 @@ const utils = {
     if (IMAGE_SERVER) return `${IMAGE_SERVER}/resize?width=${width}&url=${url}`
     return url
   },
-  downloadDrawdownImage (object) {
+  downloadUrl (url, name) {
     const element = document.createElement('a')
     element.setAttribute('target', '_blank')
-    element.setAttribute('href', object.previewUrl)
-    element.setAttribute('download', `${object.name.replace(/ /g, '_')}-drawdown.png`)
+    element.setAttribute('href', url)
+    element.setAttribute('download', name)
     element.style.display = 'none'
     document.body.appendChild(element)
     element.click()
     document.body.removeChild(element)
     toast.info('The file has been downloaded')
   },
+  downloadDrawdownImage (object) {
+    utils.downloadUrl(object.previewUrl, `${object.name.replace(/ /g, '_')}-drawdown.png`)
+  },
   downloadPatternImage (object) {
-    const element = document.createElement('a')
-    element.setAttribute('target', '_blank')
-    element.setAttribute('href', object.fullPreviewUrl || object.patternImage)
-    element.setAttribute('download', `${object.name.replace(/ /g, '_')}-pattern.png`)
-    element.style.display = 'none'
-    document.body.appendChild(element)
-    element.click()
-    document.body.removeChild(element)
-    toast.info('The file has been downloaded')
+    utils.downloadUrl(object.fullPreviewUrl || object.patternImage, `${object.name.replace(/ /g, '_')}-pattern.png`)
   },
   generateCompletePattern (pattern, parentSelector, cb) {
     if (!pattern) return

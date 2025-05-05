@@ -410,6 +410,10 @@ def objects_get_wif(id):
     return util.jsonify(objects.get_wif(util.get_user(required=False), id))
 
 
+@app.route("/objects/<id>/image", methods=["GET"])
+def objects_get_image(id):
+    return util.jsonify(objects.get_image(util.get_user(required=False), id))
+
 @app.route("/objects/<id>/pdf", methods=["GET"])
 def objects_get_pdf(id):
     return util.jsonify(objects.get_pdf(util.get_user(required=False), id))

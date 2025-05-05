@@ -115,6 +115,26 @@ def get_wif(user, id):
     except Exception:
         raise util.errors.BadRequest("Unable to create WIF file")
 
+def get_image(user, id):
+    db = database.get_db()
+    obj = db.objects.find_one(ObjectId(id))
+    if not obj:
+        raise util.errors.NotFound("Object not found")
+    project = db.projects.find_one(obj["project"])
+    if not project.get("openSource") and not util.can_edit_project(user, project):
+        raise util.errors.Forbidden("This project is not open-source")
+    if project.get("visibility") != "public" and not util.can_edit_project(
+        user, project
+    ):
+        raise util.errors.Forbidden("This project is not public")
+    try:
+        file_name = wif.draw_image(obj, with_plan=True, as_liftplan=True)
+        url = uploads.get_presigned_url(
+            "projects/{0}/{1}".format(project["_id"], file_name)
+        )
+        return {"url": url}
+    except Exception:
+        raise util.errors.BadRequest("Unable to create Image")
 
 def get_pdf(user, id):
     db = database.get_db()

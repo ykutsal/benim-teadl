@@ -84,6 +84,23 @@ function ObjectViewer () {
     })
   }
 
+  const downloadImage = (object) => {
+    setDownloading(true)
+    api.objects.getImage(object._id, ({ url }) => {
+      const element = document.createElement('a')
+      element.setAttribute('href', url)
+      element.setAttribute('download', `${object.name.replace(/ /g, '_')}.wif`)
+      element.style.display = 'none'
+      document.body.appendChild(element)
+      element.click()
+      document.body.removeChild(element)
+      setDownloading(false)
+    }, err => {
+      toast.error(err.message)
+      setDownloading(false)
+    })
+  }
+
   const copyPattern = (project) => {
     api.objects.copyTo(object._id, project._id, newObject => {
       window.location = `/${project.fullName}/${newObject._id}`
@@ -104,11 +121,12 @@ function ObjectViewer () {
             <Dropdown direction='left' icon={null} trigger={<Button size='tiny' secondary icon='download' content='Download pattern' loading={downloading} disabled={downloading} />}>
               <Dropdown.Menu>
                 {object.previewUrl &&
-                  <Dropdown.Item onClick={e => utils.downloadDrawdownImage(object)} content='Download drawdown as an image' icon='file outline' />}
+                  <Dropdown.Item onClick={e => utils.downloadDrawdownImage(object)} content='Download just the drawdown as an image' icon='file outline' />}
                 {(utils.canEditProject(user, project) || project.openSource) &&
                   <>
                     {(object.fullPreviewUrl || object.patternImage) &&
                       <Dropdown.Item icon='file outline' content='Download complete pattern as an image' onClick={e => utils.downloadPatternImage(object)} />}
+                    <Dropdown.Item icon='file outline' content='Download pattern in liftplan format' onClick={e => downloadImage(object)} />
                     <Dropdown.Divider />
                     <Dropdown.Item onClick={e => downloadWif(object)} content='Download pattern in WIF format' icon='text file' />
                   </>}
