@@ -115,7 +115,7 @@ def get_wif(user, id):
     except Exception:
         raise util.errors.BadRequest("Unable to create WIF file")
 
-def get_image(user, id):
+def get_image(user, id, with_plan=False, as_liftplan=False):
     db = database.get_db()
     obj = db.objects.find_one(ObjectId(id))
     if not obj:
@@ -128,7 +128,7 @@ def get_image(user, id):
     ):
         raise util.errors.Forbidden("This project is not public")
     try:
-        file_name = wif.draw_image(obj, with_plan=True, as_liftplan=True)
+        file_name = wif.draw_image(obj, with_plan=with_plan, as_liftplan=as_liftplan)
         url = uploads.get_presigned_url(
             "projects/{0}/{1}".format(project["_id"], file_name)
         )

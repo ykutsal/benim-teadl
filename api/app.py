@@ -411,8 +411,16 @@ def objects_get_wif(id):
 
 
 @app.route("/objects/<id>/image", methods=["GET"])
-def objects_get_image(id):
-    return util.jsonify(objects.get_image(util.get_user(required=False), id))
+@use_args(
+    {
+        "withPlan": fields.Bool(missing=False),
+        "asLiftPlan": fields.Bool(missing=False),
+    },
+    location="query",
+)
+def objects_get_image(args, id):
+    print(args)
+    return util.jsonify(objects.get_image(util.get_user(required=False), id, with_plan=args["withPlan"], as_liftplan=args["asLiftPlan"]))
 
 @app.route("/objects/<id>/pdf", methods=["GET"])
 def objects_get_pdf(id):

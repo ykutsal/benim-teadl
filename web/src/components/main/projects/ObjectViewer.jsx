@@ -70,13 +70,7 @@ function ObjectViewer () {
   const downloadWif = (object) => {
     setDownloading(true)
     api.objects.getWif(object._id, ({ wif }) => {
-      const element = document.createElement('a')
-      element.setAttribute('href', `data:text/plain;charset=utf-8,${encodeURIComponent(wif.replace(/\\n/g, '\n'))}`)
-      element.setAttribute('download', `${object.name.replace(/ /g, '_')}.wif`)
-      element.style.display = 'none'
-      document.body.appendChild(element)
-      element.click()
-      document.body.removeChild(element)
+      utils.downloadUrl(`data:text/plain;charset=utf-8,${encodeURIComponent(wif.replace(/\\n/g, '\n'))}`, `${object.name.replace(/ /g, '_')}.wif`)
       setDownloading(false)
     }, err => {
       toast.error(err.message)
@@ -84,16 +78,10 @@ function ObjectViewer () {
     })
   }
 
-  const downloadImage = (object) => {
+  const downloadImage = (object, withPlan, asLiftPlan) => {
     setDownloading(true)
-    api.objects.getImage(object._id, ({ url }) => {
-      const element = document.createElement('a')
-      element.setAttribute('href', url)
-      element.setAttribute('download', `${object.name.replace(/ /g, '_')}.wif`)
-      element.style.display = 'none'
-      document.body.appendChild(element)
-      element.click()
-      document.body.removeChild(element)
+    api.objects.getImage(object._id, withPlan, asLiftPlan, ({ url }) => {
+      utils.downloadUrl(url, `${object.name.replace(/ /g, '_')}_liftplan.png`)
       setDownloading(false)
     }, err => {
       toast.error(err.message)
@@ -121,12 +109,12 @@ function ObjectViewer () {
             <Dropdown direction='left' icon={null} trigger={<Button size='tiny' secondary icon='download' content='Download pattern' loading={downloading} disabled={downloading} />}>
               <Dropdown.Menu>
                 {object.previewUrl &&
-                  <Dropdown.Item onClick={e => utils.downloadDrawdownImage(object)} content='Download just the drawdown as an image' icon='file outline' />}
+                  <Dropdown.Item onClick={e => utils.downloadDrawdownImage(object)} content='Download pattern' icon='file outline' />}
                 {(utils.canEditProject(user, project) || project.openSource) &&
                   <>
-                    {(object.fullPreviewUrl || object.patternImage) &&
-                      <Dropdown.Item icon='file outline' content='Download complete pattern as an image' onClick={e => utils.downloadPatternImage(object)} />}
-                    <Dropdown.Item icon='file outline' content='Download pattern in liftplan format' onClick={e => downloadImage(object)} />
+                    <Dropdown.Divider /> 
+                    <Dropdown.Item icon='file outline' content='Download plan' onClick={e => downloadImage(object, true, false)} />
+                    <Dropdown.Item icon='file outline' content='Download plan (liftplan)' onClick={e => downloadImage(object, true, true)} />
                     <Dropdown.Divider />
                     <Dropdown.Item onClick={e => downloadWif(object)} content='Download pattern in WIF format' icon='text file' />
                   </>}
