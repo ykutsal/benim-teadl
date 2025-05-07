@@ -155,7 +155,9 @@ def dumps(obj, as_liftplan=False):
 
         wif.append("\n[TIEUP]")
         for index, tieup in enumerate(obj["pattern"]["tieups"]):
-            wif.append("{0}={1}".format(str(index + 1), ",".join(str(x) for x in tieup)))
+            wif.append(
+                "{0}={1}".format(str(index + 1), ",".join(str(x) for x in tieup))
+            )
 
     return "\n".join(wif)
 
@@ -207,7 +209,9 @@ def loads(wif_file):
         draft["colours"] = [None] * len(color_table)
         for x in color_table:
             try:
-                draft["colours"][int(x) - 1] = normalise_colour(max_color, color_table[x])
+                draft["colours"][int(x) - 1] = normalise_colour(
+                    max_color, color_table[x]
+                )
             except:
                 pass
     if not draft.get("colours"):
@@ -346,7 +350,11 @@ def draw_image(obj, with_plan=False, as_liftplan=False):
     full_width = (
         len(warp["threading"]) * BASE_SIZE
         + BASE_SIZE
-        + ((weft["treadles"] * BASE_SIZE) if not as_liftplan else (warp["shafts"] * BASE_SIZE))
+        + (
+            (weft["treadles"] * BASE_SIZE)
+            if not as_liftplan
+            else (warp["shafts"] * BASE_SIZE)
+        )
         + BASE_SIZE
         if with_plan
         else len(warp["threading"]) * BASE_SIZE
@@ -533,7 +541,10 @@ def draw_image(obj, with_plan=False, as_liftplan=False):
                     if entry > 0:
                         ycoord = tieup_bottom - (entry * BASE_SIZE)
                         draw.rectangle(
-                            [(xcoord, ycoord), (xcoord + BASE_SIZE, ycoord + BASE_SIZE)],
+                            [
+                                (xcoord, ycoord),
+                                (xcoord + BASE_SIZE, ycoord + BASE_SIZE),
+                            ],
                             fill=BLACK,
                             outline=None,
                             width=1,

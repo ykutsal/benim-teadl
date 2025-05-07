@@ -115,6 +115,7 @@ def get_wif(user, id, as_liftplan=False):
     except Exception:
         raise util.errors.BadRequest("Unable to create WIF file")
 
+
 def get_image(user, id, with_plan=False, as_liftplan=False):
     db = database.get_db()
     obj = db.objects.find_one(ObjectId(id))
@@ -135,6 +136,7 @@ def get_image(user, id, with_plan=False, as_liftplan=False):
         return {"url": url}
     except Exception:
         raise util.errors.BadRequest("Unable to create Image")
+
 
 def get_pdf(user, id):
     db = database.get_db()

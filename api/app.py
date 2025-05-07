@@ -413,7 +413,11 @@ def copy_object_route(id, project_id):
     location="query",
 )
 def objects_get_wif(args, id):
-    return util.jsonify(objects.get_wif(util.get_user(required=False), id, as_liftplan=args["asLiftPlan"]))
+    return util.jsonify(
+        objects.get_wif(
+            util.get_user(required=False), id, as_liftplan=args["asLiftPlan"]
+        )
+    )
 
 
 @app.route("/objects/<id>/image", methods=["GET"])
@@ -426,7 +430,15 @@ def objects_get_wif(args, id):
 )
 def objects_get_image(args, id):
     print(args)
-    return util.jsonify(objects.get_image(util.get_user(required=False), id, with_plan=args["withPlan"], as_liftplan=args["asLiftPlan"]))
+    return util.jsonify(
+        objects.get_image(
+            util.get_user(required=False),
+            id,
+            with_plan=args["withPlan"],
+            as_liftplan=args["asLiftPlan"],
+        )
+    )
+
 
 @app.route("/objects/<id>/pdf", methods=["GET"])
 def objects_get_pdf(id):
