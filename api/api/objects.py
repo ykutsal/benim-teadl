@@ -97,7 +97,7 @@ def copy_to_project(user, id, project_id):
     return obj
 
 
-def get_wif(user, id):
+def get_wif(user, id, as_liftplan=False):
     db = database.get_db()
     obj = db.objects.find_one(ObjectId(id))
     if not obj:
@@ -110,7 +110,7 @@ def get_wif(user, id):
     ):
         raise util.errors.Forbidden("This project is not public")
     try:
-        output = wif.dumps(obj).replace("\n", "\\n")
+        output = wif.dumps(obj, as_liftplan=as_liftplan).replace("\n", "\\n")
         return {"wif": output}
     except Exception:
         raise util.errors.BadRequest("Unable to create WIF file")

@@ -406,8 +406,14 @@ def copy_object_route(id, project_id):
 
 
 @app.route("/objects/<id>/wif", methods=["GET"])
-def objects_get_wif(id):
-    return util.jsonify(objects.get_wif(util.get_user(required=False), id))
+@use_args(
+    {
+        "asLiftPlan": fields.Bool(missing=False),
+    },
+    location="query",
+)
+def objects_get_wif(args, id):
+    return util.jsonify(objects.get_wif(util.get_user(required=False), id, as_liftplan=args["asLiftPlan"]))
 
 
 @app.route("/objects/<id>/image", methods=["GET"])

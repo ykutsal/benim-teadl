@@ -67,9 +67,9 @@ function ObjectViewer () {
     }, err => toast.error(err.message))
   }
 
-  const downloadWif = (object) => {
+  const downloadWif = (object, asLiftPlan) => {
     setDownloading(true)
-    api.objects.getWif(object._id, ({ wif }) => {
+    api.objects.getWif(object._id, asLiftPlan, ({ wif }) => {
       utils.downloadUrl(`data:text/plain;charset=utf-8,${encodeURIComponent(wif.replace(/\\n/g, '\n'))}`, `${object.name.replace(/ /g, '_')}.wif`)
       setDownloading(false)
     }, err => {
@@ -116,7 +116,8 @@ function ObjectViewer () {
                     <Dropdown.Item icon='file outline' content='Download plan' onClick={e => downloadImage(object, true, false)} />
                     <Dropdown.Item icon='file outline' content='Download plan (liftplan)' onClick={e => downloadImage(object, true, true)} />
                     <Dropdown.Divider />
-                    <Dropdown.Item onClick={e => downloadWif(object)} content='Download pattern in WIF format' icon='text file' />
+                    <Dropdown.Item onClick={e => downloadWif(object, false)} content='Download pattern in WIF format' icon='text file' />
+                    <Dropdown.Item onClick={e => downloadWif(object, true)} content='Download pattern in WIF format (liftplan)' icon='text file' />
                   </>}
               </Dropdown.Menu>
             </Dropdown>

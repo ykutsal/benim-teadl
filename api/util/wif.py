@@ -51,7 +51,7 @@ def get_colour_index(colours, colour):
     return 1
 
 
-def dumps(obj):
+def dumps(obj, as_liftplan=False):
     if not obj or not obj["pattern"]:
         raise Exception("Invalid pattern")
     wif = []
@@ -65,14 +65,17 @@ def dumps(obj):
     wif.append("COLOR PALETTE=true")
     wif.append("TEXT=true")
     wif.append("WEAVING=true")
+    wif.append("COLOR TABLE=true")
     wif.append("WARP=true")
     wif.append("WARP COLORS=true")
-    wif.append("WEFT COLORS=true")
-    wif.append("WEFT=true")
-    wif.append("COLOR TABLE=true")
     wif.append("THREADING=true")
-    wif.append("TIEUP=true")
-    wif.append("TREADLING=true")
+    wif.append("WEFT=true")
+    wif.append("WEFT COLORS=true")
+    if as_liftplan:
+        wif.append("LIFTPLAN=true")
+    else:
+        wif.append("TREADLING=true")
+        wif.append("TIEUP=true")
 
     wif.append("\n[TEXT]")
     wif.append("Title={0}".format(obj["name"]))
@@ -140,13 +143,19 @@ def dumps(obj):
                 )
             )
 
-    wif.append("\n[TREADLING]")
-    for index, thread in enumerate(obj["pattern"]["weft"]["treadling"]):
-        wif.append("{0}={1}".format(index + 1, thread["treadle"]))
+    if as_liftplan:
+        wif.append("\n[LIFTPLAN]")
+        for index, thread in enumerate(obj["pattern"]["weft"]["treadling"]):
+            picks = obj["pattern"]["tieups"][thread["treadle"] - 1]
+            wif.append("{0}={1}".format(index + 1, ",".join(str(x) for x in picks)))
+    else:
+        wif.append("\n[TREADLING]")
+        for index, thread in enumerate(obj["pattern"]["weft"]["treadling"]):
+            wif.append("{0}={1}".format(index + 1, thread["treadle"]))
 
-    wif.append("\n[TIEUP]")
-    for index, tieup in enumerate(obj["pattern"]["tieups"]):
-        wif.append("{0}={1}".format(str(index + 1), ",".join(str(x) for x in tieup)))
+        wif.append("\n[TIEUP]")
+        for index, tieup in enumerate(obj["pattern"]["tieups"]):
+            wif.append("{0}={1}".format(str(index + 1), ",".join(str(x) for x in tieup)))
 
     return "\n".join(wif)
 
