@@ -346,7 +346,7 @@ def draw_image(obj, with_plan=False, as_liftplan=False):
     full_width = (
         len(warp["threading"]) * BASE_SIZE
         + BASE_SIZE
-        + ((weft["treadles"] * BASE_SIZE) if with_plan else (warp["shafts"] * BASE_SIZE))
+        + ((weft["treadles"] * BASE_SIZE) if not as_liftplan else (warp["shafts"] * BASE_SIZE))
         + BASE_SIZE
         if with_plan
         else len(warp["threading"]) * BASE_SIZE
