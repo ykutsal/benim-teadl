@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { Dropdown, Button } from 'semantic-ui-react'
 import { useParams } from 'react-router'
 import { useSelector } from 'react-redux'
@@ -6,7 +6,7 @@ import { toast } from 'react-toastify'
 import api from '../../api'
 import utils from '../../utils/utils'
 
-export default function PatternDownloader({ object, text }) {
+export default function PatternDownloader ({ object, text }) {
   const [downloading, setDownloading] = useState(false)
   const { username, projectPath } = useParams()
   const { user, project } = useSelector(state => {
@@ -45,7 +45,7 @@ export default function PatternDownloader({ object, text }) {
           <Dropdown.Item onClick={e => utils.downloadDrawdownImage(object)} content='Download pattern' icon='file outline' />}
         {(utils.canEditProject(user, project) || project.openSource) &&
           <>
-            <Dropdown.Divider /> 
+            <Dropdown.Divider />
             <Dropdown.Item icon='file outline' content='Download plan' onClick={e => downloadImage(object, true, false)} />
             <Dropdown.Item icon='file outline' content='Download plan (liftplan)' onClick={e => downloadImage(object, true, true)} />
             <Dropdown.Divider />
@@ -53,5 +53,6 @@ export default function PatternDownloader({ object, text }) {
             <Dropdown.Item onClick={e => downloadWif(object, true)} content='Download pattern in WIF format (liftplan)' icon='text file' />
           </>}
       </Dropdown.Menu>
-    </Dropdown>)
+    </Dropdown>
+  )
 }

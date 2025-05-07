@@ -212,7 +212,7 @@ def loads(wif_file):
                 draft["colours"][int(x) - 1] = normalise_colour(
                     max_color, color_table[x]
                 )
-            except:
+            except Exception:
                 pass
     if not draft.get("colours"):
         draft["colours"] = []
