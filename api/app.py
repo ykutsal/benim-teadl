@@ -429,7 +429,6 @@ def objects_get_wif(args, id):
     location="query",
 )
 def objects_get_image(args, id):
-    print(args)
     return util.jsonify(
         objects.get_image(
             util.get_user(required=False),
