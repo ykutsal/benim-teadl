@@ -6,7 +6,7 @@ import { toast } from 'react-toastify'
 import api from '../../api'
 import utils from '../../utils/utils'
 
-export default function PatternDownloader({ object }) {
+export default function PatternDownloader({ object, text }) {
   const [downloading, setDownloading] = useState(false)
   const { username, projectPath } = useParams()
   const { user, project } = useSelector(state => {
@@ -39,7 +39,7 @@ export default function PatternDownloader({ object }) {
 
   if (!object) return null
   return (
-    <Dropdown direction='left' icon={null} trigger={<Button size='tiny' secondary icon='download' content='Download pattern' loading={downloading} disabled={downloading} />}>
+    <Dropdown direction='left' icon={null} trigger={<Button size='tiny' secondary icon='download' content={text || 'Download pattern'} loading={downloading} disabled={downloading} />}>
       <Dropdown.Menu>
         {object.previewUrl &&
           <Dropdown.Item onClick={e => utils.downloadDrawdownImage(object)} content='Download pattern' icon='file outline' />}

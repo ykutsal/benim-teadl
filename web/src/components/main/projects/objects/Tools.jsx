@@ -10,6 +10,7 @@ import Slider from 'rc-slider'
 import styled from 'styled-components'
 import SnippetSaver from '../../../includes/SnippetSaver'
 import SnippetChooser from '../../../includes/SnippetChooser'
+import PatternDownloader from '../../../includes/PatternDownloader'
 
 import 'rc-slider/assets/index.css'
 
@@ -419,6 +420,8 @@ function Tools ({ object, pattern, warp, weft, unsaved, saving, baseSize, update
                   </div>
                 }
               />
+              {!unsaved &&
+                <PatternDownloader object={object} text='Export' />}
               <Confirm
                 open={deleteModalOpen}
                 content='Really delete this pattern?'
