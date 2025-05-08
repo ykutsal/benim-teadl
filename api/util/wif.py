@@ -146,7 +146,10 @@ def dumps(obj, as_liftplan=False):
     if as_liftplan:
         wif.append("\n[LIFTPLAN]")
         for index, thread in enumerate(obj["pattern"]["weft"]["treadling"]):
-            picks = obj["pattern"]["tieups"][thread["treadle"] - 1]
+            thread_index = thread["treadle"] - 1
+            picks = []
+            if thread_index >= 0 and thread_index < len(obj["pattern"]["tieups"]):
+                picks = obj["pattern"]["tieups"][thread_index]
             wif.append("{0}={1}".format(index + 1, ",".join(str(x) for x in picks)))
     else:
         wif.append("\n[TREADLING]")
@@ -263,12 +266,8 @@ def loads(wif_file):
     if not draft["warp"]["threading"]:  # Make a bunch of empty threads
         draft["warp"]["threading"] = [{"shaft": 0} for i in range(20)]
 
-    treadling = config["treadling"] if "treadling" in config else []
     weft = config["weft"] if "weft" in config else None
     draft["weft"] = {}
-    draft["weft"]["treadles"] = weaving.getint("treadles") if weaving else 0
-    draft["weft"]["treadling"] = []
-
     # Work out default weft colour
     if weft and weft.get("color"):
         weft_colour_index = weft.getint("color") - 1
@@ -278,18 +277,52 @@ def loads(wif_file):
         # In case of no color table or colour index out of bounds
         draft["weft"]["defaultColour"] = draft["colours"][1]
 
-    for x in treadling:
-        treadle = treadling[x].strip()
-        if "," in treadle:
-            treadle = treadle.split(",")[0]
-        treadle = int(treadle) if treadle else 0
-        while int(x) > len(
-            draft["weft"]["treadling"]
-        ):  # grow treadling array to current x
-            draft["weft"]["treadling"].append({"treadle": 0})
-        draft["weft"]["treadling"][int(x) - 1] = {"treadle": treadle}
-        if treadle > draft["weft"]["treadles"]:
-            draft["weft"]["treadles"] = treadle
+    if "liftplan" in config:
+        liftplan = config["liftplan"] or []
+        draft["tieups"] = []
+        draft["weft"]["treadling"] = []
+        for x in liftplan:
+            picks = liftplan[x].strip()
+            picks = picks.split(",")
+            picks.sort()
+            as_tuple = tuple([int(i) for i in picks if i])
+            if as_tuple not in draft["tieups"]:
+                draft["tieups"].append(as_tuple)
+            draft["weft"]["treadling"].append(
+                {"treadle": draft["tieups"].index(as_tuple) + 1}
+            )
+        draft["weft"]["treadles"] = len(draft["tieups"])
+
+    else:  # tieup plan (not liftplan)
+        treadling = config["treadling"] if "treadling" in config else []
+        draft["weft"]["treadles"] = weaving.getint("treadles") if weaving else 0
+        draft["weft"]["treadling"] = []
+        for x in treadling:
+            treadle = treadling[x].strip()
+            if "," in treadle:
+                treadle = treadle.split(",")[0]
+            treadle = int(treadle) if treadle else 0
+            while int(x) > len(
+                draft["weft"]["treadling"]
+            ):  # grow treadling array to current x
+                draft["weft"]["treadling"].append({"treadle": 0})
+            draft["weft"]["treadling"][int(x) - 1] = {"treadle": treadle}
+            if treadle > draft["weft"]["treadles"]:
+                draft["weft"]["treadles"] = treadle
+
+        tieup = config["tieup"] if "tieup" in config else None
+        draft["tieups"] = []
+        if tieup:
+            for x in tieup:
+                while int(x) >= len(draft["tieups"]) - 1:
+                    draft["tieups"].append([])
+                try:
+                    split = tieup[x].split(",")
+                    draft["tieups"][int(x) - 1] = [int(i) for i in split]
+                except Exception:
+                    draft["tieups"][int(x) - 1] = []
+
+    # Post-process treadling (whether liftplan or not)
     draft["weft"]["guideFrequency"] = draft["weft"]["treadles"]
     try:
         weft_colours = config["weft colors"]
@@ -301,18 +334,6 @@ def loads(wif_file):
         pass
     if not draft["weft"]["treadling"]:  # Make a bunch of empty threads
         draft["weft"]["treadling"] = [{"treadle": 0} for i in range(20)]
-
-    tieup = config["tieup"] if "tieup" in config else None
-    draft["tieups"] = []
-    if tieup:
-        for x in tieup:
-            while int(x) >= len(draft["tieups"]) - 1:
-                draft["tieups"].append([])
-            try:
-                split = tieup[x].split(",")
-                draft["tieups"][int(x) - 1] = [int(i) for i in split]
-            except Exception:
-                draft["tieups"][int(x) - 1] = []
 
     return draft
 
@@ -492,7 +513,7 @@ def draw_image(obj, with_plan=False, as_liftplan=False):
                     picks = [thread["treadle"]]
                 for pick in picks:
                     if pick < 1:
-                        continue # sometimes empty tieup may include 0s
+                        continue  # sometimes empty tieup may include 0s
                     xcoord = weft_left + (pick - 1) * BASE_SIZE
                     draw.rectangle(
                         [(xcoord, ycoord), (xcoord + BASE_SIZE, ycoord + BASE_SIZE)],
@@ -620,7 +641,7 @@ def draw_image(obj, with_plan=False, as_liftplan=False):
     file_name_prefix = "preview-{0}_{1}_{2}".format(
         "full" if with_plan else "base",
         "liftplan" if as_liftplan else "tieup",
-        obj["_id"]
+        obj["_id"],
     )
     file_name = "{0}-{1}.png".format(file_name_prefix, int(time.time()))
     folder = "projects/{}".format(obj["project"])
