@@ -485,10 +485,14 @@ def draw_image(obj, with_plan=False, as_liftplan=False):
             if thread.get("treadle", 0) > 0:
                 picks = []
                 if as_liftplan:
-                    picks = tieups[thread["treadle"] - 1]
+                    selected_treadle = thread["treadle"] - 1
+                    if selected_treadle >= 0 and selected_treadle < len(tieups):
+                        picks = tieups[selected_treadle]
                 else:
                     picks = [thread["treadle"]]
                 for pick in picks:
+                    if pick < 1:
+                        continue # sometimes empty tieup may include 0s
                     xcoord = weft_left + (pick - 1) * BASE_SIZE
                     draw.rectangle(
                         [(xcoord, ycoord), (xcoord + BASE_SIZE, ycoord + BASE_SIZE)],
@@ -613,8 +617,10 @@ def draw_image(obj, with_plan=False, as_liftplan=False):
     in_mem_file = io.BytesIO()
     img.save(in_mem_file, "PNG")
     in_mem_file.seek(0)
-    file_name_prefix = "preview-{0}_{1}".format(
-        "full" if with_plan else "base", obj["_id"]
+    file_name_prefix = "preview-{0}_{1}_{2}".format(
+        "full" if with_plan else "base",
+        "liftplan" if as_liftplan else "tieup",
+        obj["_id"]
     )
     file_name = "{0}-{1}.png".format(file_name_prefix, int(time.time()))
     folder = "projects/{}".format(obj["project"])

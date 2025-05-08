@@ -109,11 +109,8 @@ def get_wif(user, id, as_liftplan=False):
         user, project
     ):
         raise util.errors.Forbidden("This project is not public")
-    try:
-        output = wif.dumps(obj, as_liftplan=as_liftplan).replace("\n", "\\n")
-        return {"wif": output}
-    except Exception:
-        raise util.errors.BadRequest("Unable to create WIF file")
+    output = wif.dumps(obj, as_liftplan=as_liftplan).replace("\n", "\\n")
+    return {"wif": output}
 
 
 def get_image(user, id, with_plan=False, as_liftplan=False):
@@ -128,14 +125,11 @@ def get_image(user, id, with_plan=False, as_liftplan=False):
         user, project
     ):
         raise util.errors.Forbidden("This project is not public")
-    try:
-        file_name = wif.draw_image(obj, with_plan=with_plan, as_liftplan=as_liftplan)
-        url = uploads.get_presigned_url(
-            "projects/{0}/{1}".format(project["_id"], file_name)
-        )
-        return {"url": url}
-    except Exception:
-        raise util.errors.BadRequest("Unable to create Image")
+    file_name = wif.draw_image(obj, with_plan=with_plan, as_liftplan=as_liftplan)
+    url = uploads.get_presigned_url(
+        "projects/{0}/{1}".format(project["_id"], file_name)
+    )
+    return {"url": url}
 
 
 def get_pdf(user, id):
