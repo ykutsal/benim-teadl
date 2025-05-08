@@ -340,15 +340,13 @@ def loads(wif_file):
 
 def generate_images_thread(obj):
     preview_image = draw_image(obj)
-    full_preview_image = draw_image(obj, with_plan=True)
-    if preview_image or full_preview_image:
+    if preview_image:
         db = database.get_db()
         db.objects.update_one(
             {"_id": obj["_id"]},
             {
                 "$set": {
                     "preview": preview_image,
-                    "fullPreview": full_preview_image,
                 }
             },
         )
