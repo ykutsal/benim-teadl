@@ -200,7 +200,7 @@ def explore(page=1):
                 "name": {"$not": re.compile("my new project", re.IGNORECASE)},
                 "visibility": "public",
             },
-            {"name": 1, "path": 1, "user": 1},
+            {"name": 1, "path": 1, "user": 1, "openSource": 1, "visibility": 1},
         )
     )
     all_public_project_ids = list(map(lambda p: p["_id"], all_public_projects))

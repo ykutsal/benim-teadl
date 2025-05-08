@@ -51,7 +51,7 @@ def get_colour_index(colours, colour):
     return 1
 
 
-def dumps(obj):
+def dumps(obj, as_liftplan=False):
     if not obj or not obj["pattern"]:
         raise Exception("Invalid pattern")
     wif = []
@@ -65,14 +65,17 @@ def dumps(obj):
     wif.append("COLOR PALETTE=true")
     wif.append("TEXT=true")
     wif.append("WEAVING=true")
+    wif.append("COLOR TABLE=true")
     wif.append("WARP=true")
     wif.append("WARP COLORS=true")
-    wif.append("WEFT COLORS=true")
-    wif.append("WEFT=true")
-    wif.append("COLOR TABLE=true")
     wif.append("THREADING=true")
-    wif.append("TIEUP=true")
-    wif.append("TREADLING=true")
+    wif.append("WEFT=true")
+    wif.append("WEFT COLORS=true")
+    if as_liftplan:
+        wif.append("LIFTPLAN=true")
+    else:
+        wif.append("TREADLING=true")
+        wif.append("TIEUP=true")
 
     wif.append("\n[TEXT]")
     wif.append("Title={0}".format(obj["name"]))
@@ -140,13 +143,24 @@ def dumps(obj):
                 )
             )
 
-    wif.append("\n[TREADLING]")
-    for index, thread in enumerate(obj["pattern"]["weft"]["treadling"]):
-        wif.append("{0}={1}".format(index + 1, thread["treadle"]))
+    if as_liftplan:
+        wif.append("\n[LIFTPLAN]")
+        for index, thread in enumerate(obj["pattern"]["weft"]["treadling"]):
+            thread_index = thread["treadle"] - 1
+            picks = []
+            if thread_index >= 0 and thread_index < len(obj["pattern"]["tieups"]):
+                picks = obj["pattern"]["tieups"][thread_index]
+            wif.append("{0}={1}".format(index + 1, ",".join(str(x) for x in picks)))
+    else:
+        wif.append("\n[TREADLING]")
+        for index, thread in enumerate(obj["pattern"]["weft"]["treadling"]):
+            wif.append("{0}={1}".format(index + 1, thread["treadle"]))
 
-    wif.append("\n[TIEUP]")
-    for index, tieup in enumerate(obj["pattern"]["tieups"]):
-        wif.append("{0}={1}".format(str(index + 1), ",".join(str(x) for x in tieup)))
+        wif.append("\n[TIEUP]")
+        for index, tieup in enumerate(obj["pattern"]["tieups"]):
+            wif.append(
+                "{0}={1}".format(str(index + 1), ",".join(str(x) for x in tieup))
+            )
 
     return "\n".join(wif)
 
@@ -197,7 +211,12 @@ def loads(wif_file):
         color_table = config["color table"]
         draft["colours"] = [None] * len(color_table)
         for x in color_table:
-            draft["colours"][int(x) - 1] = normalise_colour(max_color, color_table[x])
+            try:
+                draft["colours"][int(x) - 1] = normalise_colour(
+                    max_color, color_table[x]
+                )
+            except Exception:
+                pass
     if not draft.get("colours"):
         draft["colours"] = []
     if len(draft["colours"]) < 2:
@@ -247,12 +266,8 @@ def loads(wif_file):
     if not draft["warp"]["threading"]:  # Make a bunch of empty threads
         draft["warp"]["threading"] = [{"shaft": 0} for i in range(20)]
 
-    treadling = config["treadling"] if "treadling" in config else []
     weft = config["weft"] if "weft" in config else None
     draft["weft"] = {}
-    draft["weft"]["treadles"] = weaving.getint("treadles") if weaving else 0
-    draft["weft"]["treadling"] = []
-
     # Work out default weft colour
     if weft and weft.get("color"):
         weft_colour_index = weft.getint("color") - 1
@@ -262,18 +277,52 @@ def loads(wif_file):
         # In case of no color table or colour index out of bounds
         draft["weft"]["defaultColour"] = draft["colours"][1]
 
-    for x in treadling:
-        treadle = treadling[x].strip()
-        if "," in treadle:
-            treadle = treadle.split(",")[0]
-        treadle = int(treadle) if treadle else 0
-        while int(x) > len(
-            draft["weft"]["treadling"]
-        ):  # grow treadling array to current x
-            draft["weft"]["treadling"].append({"treadle": 0})
-        draft["weft"]["treadling"][int(x) - 1] = {"treadle": treadle}
-        if treadle > draft["weft"]["treadles"]:
-            draft["weft"]["treadles"] = treadle
+    if "liftplan" in config:
+        liftplan = config["liftplan"] or []
+        draft["tieups"] = []
+        draft["weft"]["treadling"] = []
+        for x in liftplan:
+            picks = liftplan[x].strip()
+            picks = picks.split(",")
+            picks.sort()
+            as_tuple = tuple([int(i) for i in picks if i])
+            if as_tuple not in draft["tieups"]:
+                draft["tieups"].append(as_tuple)
+            draft["weft"]["treadling"].append(
+                {"treadle": draft["tieups"].index(as_tuple) + 1}
+            )
+        draft["weft"]["treadles"] = len(draft["tieups"])
+
+    else:  # tieup plan (not liftplan)
+        treadling = config["treadling"] if "treadling" in config else []
+        draft["weft"]["treadles"] = weaving.getint("treadles") if weaving else 0
+        draft["weft"]["treadling"] = []
+        for x in treadling:
+            treadle = treadling[x].strip()
+            if "," in treadle:
+                treadle = treadle.split(",")[0]
+            treadle = int(treadle) if treadle else 0
+            while int(x) > len(
+                draft["weft"]["treadling"]
+            ):  # grow treadling array to current x
+                draft["weft"]["treadling"].append({"treadle": 0})
+            draft["weft"]["treadling"][int(x) - 1] = {"treadle": treadle}
+            if treadle > draft["weft"]["treadles"]:
+                draft["weft"]["treadles"] = treadle
+
+        tieup = config["tieup"] if "tieup" in config else None
+        draft["tieups"] = []
+        if tieup:
+            for x in tieup:
+                while int(x) >= len(draft["tieups"]) - 1:
+                    draft["tieups"].append([])
+                try:
+                    split = tieup[x].split(",")
+                    draft["tieups"][int(x) - 1] = [int(i) for i in split]
+                except Exception:
+                    draft["tieups"][int(x) - 1] = []
+
+    # Post-process treadling (whether liftplan or not)
     draft["weft"]["guideFrequency"] = draft["weft"]["treadles"]
     try:
         weft_colours = config["weft colors"]
@@ -286,32 +335,18 @@ def loads(wif_file):
     if not draft["weft"]["treadling"]:  # Make a bunch of empty threads
         draft["weft"]["treadling"] = [{"treadle": 0} for i in range(20)]
 
-    tieup = config["tieup"] if "tieup" in config else None
-    draft["tieups"] = []
-    if tieup:
-        for x in tieup:
-            while int(x) >= len(draft["tieups"]) - 1:
-                draft["tieups"].append([])
-            try:
-                split = tieup[x].split(",")
-                draft["tieups"][int(x) - 1] = [int(i) for i in split]
-            except Exception:
-                draft["tieups"][int(x) - 1] = []
-
     return draft
 
 
 def generate_images_thread(obj):
     preview_image = draw_image(obj)
-    full_preview_image = draw_image(obj, with_plan=True)
-    if preview_image or full_preview_image:
+    if preview_image:
         db = database.get_db()
         db.objects.update_one(
             {"_id": obj["_id"]},
             {
                 "$set": {
                     "preview": preview_image,
-                    "fullPreview": full_preview_image,
                 }
             },
         )
@@ -322,7 +357,7 @@ def generate_images(obj):
     thr.start()
 
 
-def draw_image(obj, with_plan=False):
+def draw_image(obj, with_plan=False, as_liftplan=False):
     if not obj or not obj["pattern"]:
         raise Exception("Invalid pattern")
     BASE_SIZE = 10
@@ -334,7 +369,11 @@ def draw_image(obj, with_plan=False):
     full_width = (
         len(warp["threading"]) * BASE_SIZE
         + BASE_SIZE
-        + weft["treadles"] * BASE_SIZE
+        + (
+            (weft["treadles"] * BASE_SIZE)
+            if not as_liftplan
+            else (warp["shafts"] * BASE_SIZE)
+        )
         + BASE_SIZE
         if with_plan
         else len(warp["threading"]) * BASE_SIZE
@@ -353,6 +392,8 @@ def draw_image(obj, with_plan=False):
     weft_left = warp_right + BASE_SIZE
     weft_top = warp["shafts"] * BASE_SIZE + BASE_SIZE * 2
     weft_right = warp_right + BASE_SIZE + weft["treadles"] * BASE_SIZE + BASE_SIZE
+    if as_liftplan:
+        weft_right = warp_right + BASE_SIZE + (warp["shafts"] * BASE_SIZE) + BASE_SIZE
     weft_bottom = weft_top + len(weft["treadling"]) * BASE_SIZE
 
     tieup_left = warp_right + BASE_SIZE
@@ -461,13 +502,23 @@ def draw_image(obj, with_plan=False):
                 joint=None,
             )
             if thread.get("treadle", 0) > 0:
-                xcoord = weft_left + (thread["treadle"] - 1) * BASE_SIZE
-                draw.rectangle(
-                    [(xcoord, ycoord), (xcoord + BASE_SIZE, ycoord + BASE_SIZE)],
-                    fill=BLACK,
-                    outline=None,
-                    width=1,
-                )
+                picks = []
+                if as_liftplan:
+                    selected_treadle = thread["treadle"] - 1
+                    if selected_treadle >= 0 and selected_treadle < len(tieups):
+                        picks = tieups[selected_treadle]
+                else:
+                    picks = [thread["treadle"]]
+                for pick in picks:
+                    if pick < 1:
+                        continue  # sometimes empty tieup may include 0s
+                    xcoord = weft_left + (pick - 1) * BASE_SIZE
+                    draw.rectangle(
+                        [(xcoord, ycoord), (xcoord + BASE_SIZE, ycoord + BASE_SIZE)],
+                        fill=BLACK,
+                        outline=None,
+                        width=1,
+                    )
             colour = weft["defaultColour"]
             if thread and thread.get("colour"):
                 colour = thread["colour"]
@@ -479,44 +530,48 @@ def draw_image(obj, with_plan=False):
                 fill=colour_tuple(colour),
             )
 
-        # Draw tieups
-        draw.rectangle(
-            [(tieup_left, tieup_top), (tieup_right, tieup_bottom)],
-            fill=None,
-            outline=GREY,
-            width=1,
-        )
-        for y in range(1, warp["shafts"] + 1):
-            ycoord = y * BASE_SIZE
-            draw.line(
-                [
-                    (tieup_left, ycoord),
-                    (tieup_right, ycoord),
-                ],
-                fill=GREY,
+        # Draw tieups if not as_liftplan
+        if not as_liftplan:
+            draw.rectangle(
+                [(tieup_left, tieup_top), (tieup_right, tieup_bottom)],
+                fill=None,
+                outline=GREY,
                 width=1,
-                joint=None,
             )
-        for x, tieup in enumerate(tieups):
-            xcoord = tieup_left + x * BASE_SIZE
-            draw.line(
-                [
-                    (xcoord, tieup_top),
-                    (xcoord, tieup_bottom),
-                ],
-                fill=GREY,
-                width=1,
-                joint=None,
-            )
-            for entry in tieup:
-                if entry > 0:
-                    ycoord = tieup_bottom - (entry * BASE_SIZE)
-                    draw.rectangle(
-                        [(xcoord, ycoord), (xcoord + BASE_SIZE, ycoord + BASE_SIZE)],
-                        fill=BLACK,
-                        outline=None,
-                        width=1,
-                    )
+            for y in range(1, warp["shafts"] + 1):
+                ycoord = y * BASE_SIZE
+                draw.line(
+                    [
+                        (tieup_left, ycoord),
+                        (tieup_right, ycoord),
+                    ],
+                    fill=GREY,
+                    width=1,
+                    joint=None,
+                )
+            for x, tieup in enumerate(tieups):
+                xcoord = tieup_left + x * BASE_SIZE
+                draw.line(
+                    [
+                        (xcoord, tieup_top),
+                        (xcoord, tieup_bottom),
+                    ],
+                    fill=GREY,
+                    width=1,
+                    joint=None,
+                )
+                for entry in tieup:
+                    if entry > 0:
+                        ycoord = tieup_bottom - (entry * BASE_SIZE)
+                        draw.rectangle(
+                            [
+                                (xcoord, ycoord),
+                                (xcoord + BASE_SIZE, ycoord + BASE_SIZE),
+                            ],
+                            fill=BLACK,
+                            outline=None,
+                            width=1,
+                        )
 
     # Draw drawdown
     draw.rectangle(
@@ -581,8 +636,10 @@ def draw_image(obj, with_plan=False):
     in_mem_file = io.BytesIO()
     img.save(in_mem_file, "PNG")
     in_mem_file.seek(0)
-    file_name_prefix = "preview-{0}_{1}".format(
-        "full" if with_plan else "base", obj["_id"]
+    file_name_prefix = "preview-{0}_{1}_{2}".format(
+        "full" if with_plan else "base",
+        "liftplan" if as_liftplan else "tieup",
+        obj["_id"],
     )
     file_name = "{0}-{1}.png".format(file_name_prefix, int(time.time()))
     folder = "projects/{}".format(obj["project"])

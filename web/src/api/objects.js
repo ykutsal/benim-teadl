@@ -13,8 +13,11 @@ export const objects = {
   copyTo (id, projectId, success, fail) {
     api.authenticatedRequest('PUT', `/objects/${id}/projects/${projectId}`, null, success, fail)
   },
-  getWif (id, success, fail) {
-    api.authenticatedRequest('GET', `/objects/${id}/wif`, null, success, fail)
+  getWif (id, asLiftPlan, success, fail) {
+    api.authenticatedRequest('GET', `/objects/${id}/wif?asLiftPlan=${asLiftPlan ?? false}`, null, success, fail)
+  },
+  getImage (id, withPlan, asLiftPlan, success, fail) {
+    api.authenticatedRequest('GET', `/objects/${id}/image?withPlan=${withPlan ?? false}&asLiftPlan=${asLiftPlan ?? false}`, null, success, fail)
   },
   getPdf (id, success, fail) {
     api.authenticatedRequest('GET', `/objects/${id}/pdf`, null, success, fail)

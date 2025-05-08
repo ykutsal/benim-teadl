@@ -15,11 +15,11 @@ import DraftPreview from './objects/DraftPreview'
 import NewFeedMessage from '../../includes/NewFeedMessage'
 import FeedMessage from '../../includes/FeedMessage'
 import ReportLink from '../../includes/ReportLink'
+import PatternDownloader from '../../includes/PatternDownloader'
 
 function ObjectViewer () {
   const [editingName, setEditingName] = useState(false)
   const [editingDescription, setEditingDescription] = useState(false)
-  const [downloading, setDownloading] = useState(false)
   const navigate = useNavigate()
   const { username, projectPath, objectId } = useParams()
   const dispatch = useDispatch()
@@ -67,23 +67,6 @@ function ObjectViewer () {
     }, err => toast.error(err.message))
   }
 
-  const downloadWif = (object) => {
-    setDownloading(true)
-    api.objects.getWif(object._id, ({ wif }) => {
-      const element = document.createElement('a')
-      element.setAttribute('href', `data:text/plain;charset=utf-8,${encodeURIComponent(wif.replace(/\\n/g, '\n'))}`)
-      element.setAttribute('download', `${object.name.replace(/ /g, '_')}.wif`)
-      element.style.display = 'none'
-      document.body.appendChild(element)
-      element.click()
-      document.body.removeChild(element)
-      setDownloading(false)
-    }, err => {
-      toast.error(err.message)
-      setDownloading(false)
-    })
-  }
-
   const copyPattern = (project) => {
     api.objects.copyTo(object._id, project._id, newObject => {
       window.location = `/${project.fullName}/${newObject._id}`
@@ -101,19 +84,7 @@ function ObjectViewer () {
 
         {object.type === 'pattern' && (utils.canEditProject(user, project) || project.openSource || object.previewUrl) &&
           <>
-            <Dropdown direction='left' icon={null} trigger={<Button size='tiny' secondary icon='download' content='Download pattern' loading={downloading} disabled={downloading} />}>
-              <Dropdown.Menu>
-                {object.previewUrl &&
-                  <Dropdown.Item onClick={e => utils.downloadDrawdownImage(object)} content='Download drawdown as an image' icon='file outline' />}
-                {(utils.canEditProject(user, project) || project.openSource) &&
-                  <>
-                    {(object.fullPreviewUrl || object.patternImage) &&
-                      <Dropdown.Item icon='file outline' content='Download complete pattern as an image' onClick={e => utils.downloadPatternImage(object)} />}
-                    <Dropdown.Divider />
-                    <Dropdown.Item onClick={e => downloadWif(object)} content='Download pattern in WIF format' icon='text file' />
-                  </>}
-              </Dropdown.Menu>
-            </Dropdown>
+            <PatternDownloader object={object} project={project} />
 
             {user &&
               <Dropdown direction='left' icon={null} trigger={<Button size='tiny' icon='copy' secondary content='Copy to..' />}>

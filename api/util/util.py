@@ -8,7 +8,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from bson.objectid import ObjectId
 from api import accounts
-from util import util, mail
+from util import util, mail, database
 
 errors = werkzeug.exceptions
 
@@ -150,3 +150,14 @@ def jsonify(*args, **kwargs):
     resp = Response(resp_data)
     resp.headers["Content-Type"] = "application/json"
     return resp
+
+
+def log(user, action, data=None):
+    db = database.get_db()
+    log_entry = {
+        "user": user["_id"] if user else None,
+        "action": action,
+        "data": data,
+        "createdAt": datetime.datetime.utcnow(),
+    }
+    db.logs.insert_one(log_entry)

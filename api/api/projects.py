@@ -157,6 +157,7 @@ def create(user, data):
     }
     result = db.projects.insert_one(proj)
     proj["_id"] = result.inserted_id
+    util.log(user, "project_create", {"project": proj})
     proj["owner"] = {"_id": user["_id"], "username": user["username"]}
     proj["fullName"] = user["username"] + "/" + proj["path"]
     return proj
@@ -222,6 +223,7 @@ def update(user, username, project_path, update):
     updater = util.build_updater(update, allowed_keys)
     if updater:
         db.projects.update_one({"_id": project["_id"]}, updater)
+    util.log(user, "project_update", {"project": project["_id"], "update": update})
     return get(user, username, current_path)
 
 
@@ -236,6 +238,7 @@ def delete(user, username, project_path):
     db.objects.delete_many({"project": project["_id"]})
     db.comments.delete_many({"object": {"$in": [o["_id"] for o in objects]}})
     uploads.delete_folder("projects/" + str(project["_id"]))
+    util.log(user, "project_delete", {"project": project["_id"]})
     return {"deletedProject": project["_id"]}
 
 
@@ -324,6 +327,7 @@ def create_object(user, username, path, data):
                 "projects/" + str(project["_id"]) + "/" + data["storedName"], handle_cb
             )
         util.send_moderation_request(user, "object", obj)
+        util.log(user, "object_create", {"object": obj})
         return obj
     if data["type"] == "pattern":
         obj = {
@@ -337,6 +341,7 @@ def create_object(user, username, path, data):
                 if pattern:
                     obj["name"] = pattern["name"]
                     obj["pattern"] = pattern
+                util.log(user, "pattern_import_wif", {"wif": data["wif"]})
             except Exception as e:
                 mail.send(
                     {
@@ -362,5 +367,6 @@ def create_object(user, username, path, data):
         if images:
             db.objects.update_one({"_id": obj["_id"]}, {"$set": images})
 
+        util.log(user, "object_create", {"object": obj})
         return objects.get(user, obj["_id"])
     raise util.errors.BadRequest("Unable to create object")
