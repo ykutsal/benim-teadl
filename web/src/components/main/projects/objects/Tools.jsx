@@ -421,7 +421,7 @@ function Tools ({ object, pattern, warp, weft, unsaved, saving, baseSize, update
                 }
               />
               {!unsaved &&
-                <PatternDownloader object={object} text='Export' />}
+                <PatternDownloader object={object} project={project} text='Export' />}
               <Confirm
                 open={deleteModalOpen}
                 content='Really delete this pattern?'

@@ -84,7 +84,7 @@ function ObjectViewer () {
 
         {object.type === 'pattern' && (utils.canEditProject(user, project) || project.openSource || object.previewUrl) &&
           <>
-            <PatternDownloader object={object} />
+            <PatternDownloader object={object} project={project} />
 
             {user &&
               <Dropdown direction='left' icon={null} trigger={<Button size='tiny' icon='copy' secondary content='Copy to..' />}>

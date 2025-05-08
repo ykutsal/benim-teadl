@@ -23,6 +23,7 @@ def delete(user, id):
     db.objects.delete_one({"_id": ObjectId(id)})
     db.comments.delete_many({"object": ObjectId(id)})
     uploads.delete_file(f"projects/{project['_id']}/{obj.get('storedName')}")
+    util.log(user, "object_delete", {"object": ObjectId(id)})
     return {"deletedObject": id}
 
 
@@ -94,6 +95,9 @@ def copy_to_project(user, id, project_id):
         if images:
             obj.update(images)
     db.objects.insert_one(obj)
+    util.log(
+        user, "object_copy", {"object": obj["_id"], "project": target_project["_id"]}
+    )
     return obj
 
 
@@ -110,6 +114,7 @@ def get_wif(user, id, as_liftplan=False):
     ):
         raise util.errors.Forbidden("This project is not public")
     output = wif.dumps(obj, as_liftplan=as_liftplan).replace("\n", "\\n")
+    util.log(user, "pattern_export_wif", {"object": id, "asLiftplan": as_liftplan})
     return {"wif": output}
 
 
@@ -128,6 +133,11 @@ def get_image(user, id, with_plan=False, as_liftplan=False):
     file_name = wif.draw_image(obj, with_plan=with_plan, as_liftplan=as_liftplan)
     url = uploads.get_presigned_url(
         "projects/{0}/{1}".format(project["_id"], file_name)
+    )
+    util.log(
+        user,
+        "pattern_export_image",
+        {"object": id, "withPlan": with_plan, "asLiftplan": as_liftplan},
     )
     return {"url": url}
 
@@ -178,7 +188,7 @@ def update(user, id, data):
     if data.get("pattern"):
         obj.update(data)
         wif.generate_images(obj)
-
+    util.log(user, "object_update", {"object": ObjectId(id), "data": updater})
     return get(user, id)
 
 
@@ -207,6 +217,9 @@ def create_comment(user, id, data):
         ),
     }
     util.send_moderation_request(user, "comments", comment)
+    util.log(
+        user, "object_comment_create", {"object": ObjectId(id), "comment": comment}
+    )
     return comment
 
 
@@ -287,4 +300,5 @@ def delete_comment(user, id, comment_id):
         raise util.errors.Forbidden("You can't delete this comment")
     db.comments.delete_one({"_id": comment["_id"]})
     db.objects.update_one({"_id": ObjectId(id)}, {"$inc": {"commentCount": -1}})
+    util.log(user, "object_comment_delete", {"comment": comment["_id"]})
     return {"deletedComment": comment["_id"]}

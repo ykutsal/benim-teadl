@@ -1,18 +1,15 @@
 import React, { useState } from 'react'
 import { Dropdown, Button } from 'semantic-ui-react'
-import { useParams } from 'react-router'
 import { useSelector } from 'react-redux'
 import { toast } from 'react-toastify'
 import api from '../../api'
 import utils from '../../utils/utils'
 
-export default function PatternDownloader ({ object, text }) {
+export default function PatternDownloader ({ object, project, text, subtle }) {
   const [downloading, setDownloading] = useState(false)
-  const { username, projectPath } = useParams()
-  const { user, project } = useSelector(state => {
+  const { user } = useSelector(state => {
     const user = state.users.users.filter(u => state.auth.currentUserId === u._id)[0]
-    const project = state.projects.projects.filter(p => p.path === projectPath && p.owner && p.owner.username === username)[0]
-    return { user, project }
+    return { user }
   })
 
   const downloadWif = (object, asLiftPlan) => {
@@ -39,18 +36,18 @@ export default function PatternDownloader ({ object, text }) {
 
   if (!object) return null
   return (
-    <Dropdown direction='left' icon={null} trigger={<Button size='tiny' secondary icon='download' content={text || 'Download pattern'} loading={downloading} disabled={downloading} />}>
+    <Dropdown direction='left' icon={null} trigger={<Button size='tiny' secondary={!subtle} basic={subtle} icon='download' content={subtle ? null : (text || 'Download pattern')} loading={downloading} disabled={downloading} />}>
       <Dropdown.Menu>
         {object.previewUrl &&
           <Dropdown.Item onClick={e => utils.downloadDrawdownImage(object)} content='Download pattern' icon='file outline' />}
         {(utils.canEditProject(user, project) || project.openSource) &&
           <>
             <Dropdown.Divider />
-            <Dropdown.Item icon='file outline' content='Download plan' onClick={e => downloadImage(object, true, false)} />
-            <Dropdown.Item icon='file outline' content='Download plan (liftplan)' onClick={e => downloadImage(object, true, true)} />
+            <Dropdown.Item icon='file outline' content='Download draft' label='Tieup' onClick={e => downloadImage(object, true, false)} />
+            <Dropdown.Item icon='file outline' content='Download draft' label='Liftplan' onClick={e => downloadImage(object, true, true)} />
             <Dropdown.Divider />
-            <Dropdown.Item onClick={e => downloadWif(object, false)} content='Download pattern in WIF format' icon='text file' />
-            <Dropdown.Item onClick={e => downloadWif(object, true)} content='Download pattern in WIF format (liftplan)' icon='text file' />
+            <Dropdown.Item onClick={e => downloadWif(object, false)} content='Download in WIF format' label='Tieup' icon='text file' />
+            <Dropdown.Item onClick={e => downloadWif(object, true)} content='Download in WIF format' label='Liftplan' icon='text file' />
           </>}
       </Dropdown.Menu>
     </Dropdown>
