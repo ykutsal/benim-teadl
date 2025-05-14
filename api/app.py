@@ -439,11 +439,6 @@ def objects_get_image(args, id):
     )
 
 
-@app.route("/objects/<id>/pdf", methods=["GET"])
-def objects_get_pdf(id):
-    return util.jsonify(objects.get_pdf(util.get_user(required=False), id))
-
-
 @app.route("/objects/<id>/comments", methods=["GET"])
 def object_comments_get(id):
     return util.jsonify(objects.get_comments(util.get_user(required=False), id))

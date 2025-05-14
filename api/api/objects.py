@@ -1,8 +1,6 @@
 import datetime
-import base64
 import os
 from bson.objectid import ObjectId
-import requests
 from util import database, wif, util, mail
 from api import uploads
 
@@ -35,9 +33,8 @@ def get(user, id):
     proj = db.projects.find_one({"_id": obj["project"]})
     if not proj:
         raise util.errors.NotFound("Project not found")
-    is_owner = user and (user.get("_id") == proj["user"])
-    if not is_owner and proj["visibility"] != "public":
-        raise util.errors.Forbidden("Forbidden")
+    if not util.can_view_project(user, proj):
+        raise util.errors.Forbidden("This project is private")
     if not util.can_edit_project(user, proj) and obj.get("moderationRequired"):
         raise util.errors.Forbidden("Awaiting moderation")
     owner = db.users.find_one({"_id": proj["user"]}, {"username": 1, "avatar": 1})
@@ -76,10 +73,8 @@ def copy_to_project(user, id, project_id):
         user, original_project
     ):
         raise util.errors.Forbidden("This project is not open-source")
-    if original_project.get("visibility") != "public" and not util.can_edit_project(
-        user, original_project
-    ):
-        raise util.errors.Forbidden("This project is not public")
+    if not util.can_view_project(user, original_project):
+        raise util.errors.Forbidden("This project is private")
     target_project = db.projects.find_one(ObjectId(project_id))
     if not target_project or not util.can_edit_project(user, target_project):
         raise util.errors.Forbidden("You don't own the target project")
@@ -107,12 +102,12 @@ def get_wif(user, id, as_liftplan=False):
     if not obj:
         raise util.errors.NotFound("Object not found")
     project = db.projects.find_one(obj["project"])
+    if not project:
+        raise util.errors.NotFound("Project not found")
+    if not util.can_view_project(user, project):
+        raise util.errors.Forbidden("This project is private")
     if not project.get("openSource") and not util.can_edit_project(user, project):
         raise util.errors.Forbidden("This project is not open-source")
-    if project.get("visibility") != "public" and not util.can_edit_project(
-        user, project
-    ):
-        raise util.errors.Forbidden("This project is not public")
     output = wif.dumps(obj, as_liftplan=as_liftplan).replace("\n", "\\n")
     util.log(user, "pattern_export_wif", {"object": id, "asLiftplan": as_liftplan})
     return {"wif": output}
@@ -124,12 +119,12 @@ def get_image(user, id, with_plan=False, as_liftplan=False):
     if not obj:
         raise util.errors.NotFound("Object not found")
     project = db.projects.find_one(obj["project"])
-    if not project.get("openSource") and not util.can_edit_project(user, project):
+    if not project:
+        raise util.errors.NotFound("Project not found")
+    if not util.can_view_project(user, project):
+        raise util.errors.Forbidden("This project is private")
+    if with_plan and not project.get("openSource") and not util.can_edit_project(user, project):
         raise util.errors.Forbidden("This project is not open-source")
-    if project.get("visibility") != "public" and not util.can_edit_project(
-        user, project
-    ):
-        raise util.errors.Forbidden("This project is not public")
     file_name = wif.draw_image(obj, with_plan=with_plan, as_liftplan=as_liftplan)
     url = uploads.get_presigned_url(
         "projects/{0}/{1}".format(project["_id"], file_name)
@@ -140,33 +135,6 @@ def get_image(user, id, with_plan=False, as_liftplan=False):
         {"object": id, "withPlan": with_plan, "asLiftplan": as_liftplan},
     )
     return {"url": url}
-
-
-def get_pdf(user, id):
-    db = database.get_db()
-    obj = db.objects.find_one(ObjectId(id))
-    if not obj:
-        raise util.errors.NotFound("Object not found")
-    project = db.projects.find_one(obj["project"])
-    if not project.get("openSource") and not util.can_edit_project(user, project):
-        raise util.errors.Forbidden("This project is not open-source")
-    if project.get("visibility") != "public" and not util.can_edit_project(
-        user, project
-    ):
-        raise util.errors.Forbidden("This project is not public")
-    try:
-        response = requests.get(
-            "https://h2io6k3ovg.execute-api.eu-west-1.amazonaws.com/prod/pdf?object="
-            + id
-            + "&landscape=true&paperWidth=23.39&paperHeight=33.11"
-        )
-        response.raise_for_status()
-        pdf = uploads.get_file("objects/" + id + "/export.pdf")
-        body64 = base64.b64encode(pdf["Body"].read())
-        return {"pdf": body64.decode("ascii")}
-    except Exception as e:
-        print(e)
-        raise util.errors.BadRequest("Unable to export PDF")
 
 
 def update(user, id, data):
@@ -263,8 +231,7 @@ def get_comments(user, id):
     proj = db.projects.find_one({"_id": obj["project"]}, {"user": 1, "visibility": 1})
     if not proj:
         raise util.errors.NotFound("Project not found")
-    is_owner = user and (user.get("_id") == proj["user"])
-    if not is_owner and proj["visibility"] != "public":
+    if not util.can_view_project(user, proj):
         raise util.errors.Forbidden("This project is private")
     query = {
         "object": id,
