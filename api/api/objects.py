@@ -123,7 +123,11 @@ def get_image(user, id, with_plan=False, as_liftplan=False):
         raise util.errors.NotFound("Project not found")
     if not util.can_view_project(user, project):
         raise util.errors.Forbidden("This project is private")
-    if with_plan and not project.get("openSource") and not util.can_edit_project(user, project):
+    if (
+        with_plan
+        and not project.get("openSource")
+        and not util.can_edit_project(user, project)
+    ):
         raise util.errors.Forbidden("This project is not open-source")
     file_name = wif.draw_image(obj, with_plan=with_plan, as_liftplan=as_liftplan)
     url = uploads.get_presigned_url(

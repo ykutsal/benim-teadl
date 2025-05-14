@@ -408,7 +408,7 @@ def copy_object_route(id, project_id):
 @app.route("/objects/<id>/wif", methods=["GET"])
 @use_args(
     {
-        "asLiftPlan": fields.Bool(missing=False),
+        "asLiftPlan": fields.Bool(),
     },
     location="query",
 )
@@ -423,8 +423,8 @@ def objects_get_wif(args, id):
 @app.route("/objects/<id>/image", methods=["GET"])
 @use_args(
     {
-        "withPlan": fields.Bool(missing=False),
-        "asLiftPlan": fields.Bool(missing=False),
+        "withPlan": fields.Bool(),
+        "asLiftPlan": fields.Bool(),
     },
     location="query",
 )

@@ -249,6 +249,13 @@ function Tools ({ object, pattern, warp, weft, unsaved, saving, baseSize, update
     dispatch(actions.objects.updateEditor())
   }
 
+  const downloadDrawdown = () => {
+    const canvas = document.querySelector('.drawdown')
+    if (!canvas) return
+    const dataUrl = canvas.toDataURL('image/png')
+    utils.downloadUrl(dataUrl, `${object.name.replace(/ /g, '_')}-drawdown.png`)
+  }
+
   return (
     <div className='joyride-tools' style={{ position: 'sticky', top: 10, zIndex: 20 }}>
       <Segment>
@@ -287,11 +294,16 @@ function Tools ({ object, pattern, warp, weft, unsaved, saving, baseSize, update
                     <Dropdown text={`${VIEWS.find(v => v.value === editor.view)?.text} (${editor.viewingBack ? 'Back' : 'Front'})`} size='tiny'>
                       <Dropdown.Menu>
                         {VIEWS.map(view =>
-                          <Dropdown.Item key={view.value} text={view.text} onClick={e => setEditorView(view.value)} />
+                          <Dropdown.Item key={view.value} onClick={e => setEditorView(view.value)}>
+                            {view.text}
+                            {editor.view === view.value && <Icon style={{ marginLeft: 5 }} name='check' />}
+                          </Dropdown.Item>
                         )}
                         <Dropdown.Divider />
                         <Dropdown.Item onClick={() => setEditorViewingBack(false)}>Front{!editor.viewingBack && <Icon style={{ marginLeft: 5 }} name='check' />}</Dropdown.Item>
                         <Dropdown.Item onClick={() => setEditorViewingBack(true)}>Back {editor.viewingBack && <Icon style={{ marginLeft: 5 }} name='check' />}</Dropdown.Item>
+                        <Dropdown.Divider />
+                        <Dropdown.Item onClick={downloadDrawdown}><Icon name='download' /> Download current view</Dropdown.Item>
                       </Dropdown.Menu>
                     </Dropdown>
                   </small>
