@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useCallback } from 'react'
 import styled from 'styled-components'
 
 const StyledTieups = styled.canvas`
@@ -11,22 +11,22 @@ function Tieups ({ cellStyle, warp, weft, tieups, updatePattern, baseSize }) {
   useEffect(() => paintTieups())
   const tieupRef = useRef(null)
 
-  const fillUpTo = (t, limit) => {
+  const fillUpTo = useCallback((t, limit) => {
     let i = t.length
     while (i <= limit) {
       t.push([])
       i++
     }
-  }
-  const getTieupShaft = (event) => {
+  }, [tieups])
+  const getTieupShaft = useCallback((event) => {
     const rect = event.currentTarget.getBoundingClientRect()
     const y = event.clientY - rect.top
     const x = 0 - (event.clientX - rect.right)
     const shaft = warp.shafts - parseInt(y / baseSize)
     const tieup = weft.treadles - parseInt(x / baseSize) - 1
     return { tieup, shaft }
-  }
-  const click = (event) => {
+  }, [warp, weft])
+  const click = useCallback((event) => {
     const { tieup, shaft } = getTieupShaft(event)
     const newTieups = Object.assign([], tieups)
 
@@ -36,9 +36,9 @@ function Tieups ({ cellStyle, warp, weft, tieups, updatePattern, baseSize }) {
       else newTieups[tieup].splice(tieups[tieup].indexOf(shaft))
     }
     updatePattern({ tieups: newTieups })
-  }
+  }, [tieups, updatePattern, fillUpTo, getTieupShaft])
 
-  const paintTieups = () => {
+  const paintTieups = useCallback(() => {
     const canvas = tieupRef.current
     const ctx = canvas.getContext('2d')
 
@@ -60,7 +60,7 @@ function Tieups ({ cellStyle, warp, weft, tieups, updatePattern, baseSize }) {
         ctx.fillRect(tieup * baseSize, canvas.height - ((tieups[tieup][shaft]) * baseSize), baseSize, baseSize)
       }
     }
-  }
+  }, [tieups, baseSize])
 
   return (
     <StyledTieups ref={tieupRef} className='tieups joyride-tieups' width={weft.treadles * baseSize} height={warp.shafts * baseSize} style={{ width: weft.treadles * baseSize, height: warp.shafts * baseSize }} onClick={click} />

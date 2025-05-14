@@ -39,7 +39,7 @@ export default function PatternDownloader ({ object, project, text, subtle }) {
     <Dropdown direction='left' icon={null} trigger={<Button size='tiny' secondary={!subtle} basic={subtle} icon='download' content={subtle ? null : (text || 'Download pattern')} loading={downloading} disabled={downloading} />}>
       <Dropdown.Menu>
         {object.previewUrl &&
-          <Dropdown.Item onClick={e => utils.downloadDrawdownImage(object)} content='Download pattern' icon='file outline' />}
+          <Dropdown.Item onClick={e => downloadImage(object, false, false)} content='Download pattern' icon='file outline' />}
         {(utils.canEditProject(user, project) || project.openSource) &&
           <>
             <Dropdown.Divider />

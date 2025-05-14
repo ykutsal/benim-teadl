@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useCallback } from 'react'
 import { useSelector } from 'react-redux'
 import styled from 'styled-components'
 import utils from '../../../../utils/utils'
@@ -19,7 +19,7 @@ function Drawdown ({ baseSize, warp, weft, tieups }) {
   const { editor } = useSelector(state => ({ editor: state.objects.editor }))
   const { viewingBack } = editor
 
-  const getSquare = (thread, size, colour) => {
+  const getSquare = useCallback((thread, size, colour) => {
     const { view } = editor
     if (squares[view] && squares[view][thread] && squares[view][thread][size] && squares[view][thread][size][colour]) return squares[view][thread][size][colour]
     const mCanvas = document.createElement('canvas')
@@ -61,9 +61,9 @@ function Drawdown ({ baseSize, warp, weft, tieups }) {
     if (!squares[view][thread][size]) squares[view][thread][size] = {}
     squares[view][thread][size][colour] = mCanvas
     return mCanvas
-  }
+  }, [editor])
 
-  const paintDrawdown = () => {
+  const paintDrawdown = useCallback(() => {
     const canvas = drawdownRef.current
     const ctx = canvas.getContext('2d', { alpha: false })
 
@@ -87,7 +87,7 @@ function Drawdown ({ baseSize, warp, weft, tieups }) {
         }
       }
     }
-  }
+  }, [warp, weft, tieups, baseSize, viewingBack, getSquare])
 
   const warpThreads = warp.threading?.length || 0
   const weftThreads = weft.treadling?.length || 0

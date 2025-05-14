@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import {
   Confirm, Header, Segment, Grid, Icon, Input, Button, Popup, Checkbox, Dropdown
 } from 'semantic-ui-react'
@@ -85,7 +85,7 @@ function Tools ({ object, pattern, warp, weft, unsaved, saving, baseSize, update
     if (colours?.length && !editor.colour) setColour(colours[colours.length - 1])
   }, [colours])
 
-  const applyNextHistory = direction => {
+  const applyNextHistory = useCallback(direction => {
     const snapshot = snapshots[currentSnapshotIndex + direction]
     if (!snapshot) return
     const newWarp = Object.assign({}, snapshot.warp)
@@ -93,39 +93,39 @@ function Tools ({ object, pattern, warp, weft, unsaved, saving, baseSize, update
     const newTieups = Object.assign([], snapshot.tieups)
     updatePattern({ warp: newWarp, weft: newWeft, tieups: newTieups }, true)
     dispatch(actions.objects.traverseSnapshots(direction))
-  }
-  const undo = () => {
+  }, [snapshots, currentSnapshotIndex, updatePattern, dispatch])
+  const undo = useCallback(() => {
     applyNextHistory(1)
-  }
-  const redo = () => {
+  }, [applyNextHistory])
+  const redo = useCallback(() => {
     applyNextHistory(-1)
-  }
+  }, [applyNextHistory])
 
-  const enableTool = (tool) => {
+  const enableTool = useCallback((tool) => {
     dispatch(actions.objects.updateEditor({ tool, colour: editor.colour }))
-  }
+  }, [dispatch, editor.colour])
 
-  const setColour = (colour) => {
+  const setColour = useCallback((colour) => {
     dispatch(actions.objects.updateEditor({ tool: 'colour', colour }))
-  }
+  }, [dispatch])
 
-  const setEditorView = (view) => {
+  const setEditorView = useCallback((view) => {
     dispatch(actions.objects.updateEditor({ view }))
-  }
+  }, [dispatch])
 
-  const setEditorViewingBack = (viewingBack) => {
+  const setEditorViewingBack = useCallback((viewingBack) => {
     dispatch(actions.objects.updateEditor({ viewingBack }))
-  }
+  }, [dispatch])
 
-  const setName = (event) => {
+  const setName = useCallback((event) => {
     updateObject({ name: event.target.value })
-  }
+  }, [updateObject])
 
-  const setAutomaticallyExtend = (event, data) => {
+  const setAutomaticallyExtend = useCallback((event, data) => {
     dispatch(actions.objects.updateEditor({ autoExtend: data.checked }))
-  }
+  }, [dispatch])
 
-  const deleteSelectedThreads = () => {
+  const deleteSelectedThreads = useCallback(() => {
     const sure = window.confirm('Really delete the selected threads?')
     if (!sure) return
     const newWarp = Object.assign({}, pattern.warp)
@@ -137,28 +137,28 @@ function Tools ({ object, pattern, warp, weft, unsaved, saving, baseSize, update
       newWeft.treadling = newWeft.treadling.filter(t => !t.isSelected)
     }
     updatePattern({ warp: newWarp, weft: newWeft })
-  }
-  const deselectThreads = () => {
+  }, [pattern, updatePattern])
+  const deselectThreads = useCallback(() => {
     const newWarp = Object.assign({}, pattern.warp)
     const newWeft = Object.assign({}, pattern.weft)
     newWarp.threading = newWarp?.threading?.map(t => ({ ...t, isSelected: undefined }))
     newWeft.treadling = newWeft?.treadling?.map(t => ({ ...t, isSelected: undefined }))
     updatePattern({ warp: newWarp, weft: newWeft })
-  }
-  const saveSnippet = () => {
+  }, [pattern, updatePattern])
+  const saveSnippet = useCallback(() => {
     const selectedWarp = warp?.threading?.filter(t => t.isSelected)?.map(t => ({ shaft: t.shaft, colour: t.colour }))
     const selectedWeft = weft?.treadling?.filter(t => t.isSelected)?.map(t => ({ treadle: t.treadle, colour: t.colour }))
     if (selectedWarp?.length) setCreatingSnippet({ type: 'warp', threading: selectedWarp, treadling: null })
     else setCreatingSnippet({ type: 'weft', threading: null, treadling: selectedWeft })
-  }
-  const onSaveSnippet = (snippet) => {
+  }, [warp, weft])
+  const onSaveSnippet = useCallback((snippet) => {
     setCreatingSnippet(null)
     dispatch(actions.objects.receiveSnippet(snippet))
     if (snippet) {
       toast('📌 Snippet saved')
     }
-  }
-  const onInsertSnippet = (snippet) => {
+  }, [dispatch])
+  const onInsertSnippet = useCallback((snippet) => {
     if (snippet) {
       const newWarp = Object.assign({}, pattern.warp)
       const newWeft = Object.assign({}, pattern.weft)
@@ -170,50 +170,50 @@ function Tools ({ object, pattern, warp, weft, unsaved, saving, baseSize, update
       updatePattern({ warp: newWarp, weft: newWeft })
     }
     dispatch(actions.objects.updateEditor({ insertType: null, inseertPoint: null }))
-  }
+  }, [pattern, updatePattern, dispatch])
 
-  const onZoomChange = zoom => updatePattern({ baseSize: zoom || 10 })
+  const onZoomChange = useCallback(zoom => updatePattern({ baseSize: zoom || 10 }), [updatePattern])
 
-  const deleteObject = () => {
+  const deleteObject = useCallback(() => {
     api.objects.delete(objectId, () => {
       toast('🗑️ Pattern deleted')
       dispatch(actions.objects.delete(objectId))
       navigate(`/${project.fullName}`)
     })
-  }
+  }, [objectId, navigate, dispatch, project])
 
-  const revertChanges = () => {
+  const revertChanges = useCallback(() => {
     const sure = window.confirm('Really revert your changes to your last save point?\n\nAny updates to your pattern since you last saved, along with your "undo" history, will be lost.')
     if (sure) {
       window.location.reload()
     }
-  }
+  }, [objectId])
 
-  const changeWarpGuides = () => {
+  const changeWarpGuides = useCallback(() => {
     const newVal = window.prompt('How often should threads be marked? Leave blank to remove.')
     if (newVal === null) return
     updatePattern({ warp: { ...warp, guideFrequency: parseInt(newVal || 0) } })
-  }
+  }, [warp, updatePattern])
 
-  const changeWeftGuides = () => {
+  const changeWeftGuides = useCallback(() => {
     const newVal = window.prompt('How often should threads be marked? Leave blank to remove.')
     if (newVal === null) return
     updatePattern({ weft: { ...weft, guideFrequency: parseInt(newVal || 0) } })
-  }
+  }, [weft, updatePattern])
 
-  const changeShafts = () => {
+  const changeShafts = useCallback(() => {
     const newShafts = parseInt(window.prompt('Enter a new number of shafts for your pattern.'))
     if (!newShafts) return
     updatePattern({ warp: { ...warp, shafts: newShafts } })
-  }
+  }, [warp, updatePattern])
 
-  const changeTreadles = () => {
+  const changeTreadles = useCallback(() => {
     const newTreadles = parseInt(window.prompt('Enter a new number of treadles for your pattern.'))
     if (!newTreadles) return
     updatePattern({ weft: { ...weft, treadles: newTreadles } })
-  }
+  }, [weft, updatePattern])
 
-  const changeWidth = () => {
+  const changeWidth = useCallback(() => {
     const newWidth = parseInt(window.prompt('Enter a new width for your pattern.\n\nIMPORTANT: If your new width is less than the current width, then any shafts selected beyond the new width will be lost.'))
     if (!newWidth) return
     if (newWidth > warp.threading.length) {
@@ -230,8 +230,8 @@ function Tools ({ object, pattern, warp, weft, unsaved, saving, baseSize, update
     updatePattern({ warp })
     dispatch(actions.objects.updateEditor())
     dispatch(actions.objects.updateEditor({ tool: 'pan' }))
-  }
-  const changeHeight = () => {
+  }, [warp, updatePattern, dispatch])
+  const changeHeight = useCallback(() => {
     const newHeight = parseInt(window.prompt('Enter a new height for your pattern.\n\nIMPORTANT: If your new height is less than the current height, then any treadles selected beyond the new height will be lost.'))
     if (!newHeight) return
     if (newHeight > weft.treadling.length) {
@@ -247,14 +247,14 @@ function Tools ({ object, pattern, warp, weft, unsaved, saving, baseSize, update
     }
     updatePattern({ weft })
     dispatch(actions.objects.updateEditor())
-  }
+  }, [weft, updatePattern, dispatch])
 
-  const downloadDrawdown = () => {
+  const downloadDrawdown = useCallback(() => {
     const canvas = document.querySelector('.drawdown')
     if (!canvas) return
     const dataUrl = canvas.toDataURL('image/png')
     utils.downloadUrl(dataUrl, `${object.name.replace(/ /g, '_')}-drawdown.png`)
-  }
+  }, [object])
 
   return (
     <div className='joyride-tools' style={{ position: 'sticky', top: 10, zIndex: 20 }}>

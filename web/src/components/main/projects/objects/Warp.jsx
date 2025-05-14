@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState, useRef, useCallback } from 'react'
 import styled from 'styled-components'
 import { useDispatch, useSelector } from 'react-redux'
 import utils from '../../../../utils/utils.js'
@@ -95,28 +95,28 @@ function Warp ({ baseSize, cellStyle, warp, weft, updatePattern }) {
     warpTouchListeners.touchMove = onTouchMove
   }, [warpRef, tool, colour])
 
-  const getThreadShaft = (event, element) => {
+  const getThreadShaft = useCallback((event, element) => {
     const rect = element.getBoundingClientRect()
     const y = event.clientY - rect.top
     const x = 0 - (event.clientX - rect.right)
     const shaft = warp.shafts - parseInt(y / baseSize)
     const thread = parseInt(x / baseSize)
     return { shaft, thread }
-  }
+  }, [warp, baseSize])
 
-  const mouseClickColourway = event => {
+  const mouseClickColourway = useCallback(event => {
     const newWarp = Object.assign({}, warp)
     const { thread } = getThreadShaft(event, colourwayRef.current)
     if (thread >= warp.threading.length) fillUpTo(newWarp, thread)
     newWarp.threading[thread].colour = editor.colour
     updatePattern({ warp: newWarp })
-  }
-  const mouseDownColourway = event => {
+  }, [warp, editor.colour, getThreadShaft, updatePattern])
+  const mouseDownColourway = useCallback(event => {
     event.preventDefault()
     setDraggingColourway(true)
-  }
-  const mouseUpColourway = event => setDraggingColourway(false)
-  const mouseMoveColourway = (event) => {
+  }, [])
+  const mouseUpColourway = useCallback(event => setDraggingColourway(false), [])
+  const mouseMoveColourway = useCallback((event) => {
     if (draggingColourway) {
       const newWarp = Object.assign({}, warp)
       const { thread } = getThreadShaft(event, colourwayRef.current)
@@ -124,21 +124,21 @@ function Warp ({ baseSize, cellStyle, warp, weft, updatePattern }) {
       newWarp.threading[thread].colour = editor.colour
       updatePattern({ warp: newWarp })
     }
-  }
+  }, [draggingColourway, warp, editor.colour, getThreadShaft, updatePattern])
 
-  const mouseUp = event => {
+  const mouseUp = useCallback(event => {
     dragging = false
     setHoveredThread(null)
-  }
-  const mouseDown = (event) => {
+  }, [])
+  const mouseDown = useCallback((event) => {
     event.preventDefault()
     const { shaft, thread } = getThreadShaft(event, warpRef.current)
     startShaft = shaft
     startThread = thread
     dragging = true
     highlightMode = !warp?.threading[thread]?.isSelected
-  }
-  const mouseMove = (event) => {
+  }, [])
+  const mouseMove = useCallback((event) => {
     const { shaft, thread } = getThreadShaft(event, warpRef.current)
     if (!dragging && editor.tool) {
       setHoveredThread(thread)
@@ -195,8 +195,8 @@ function Warp ({ baseSize, cellStyle, warp, weft, updatePattern }) {
       }
       updatePattern({ warp: newWarp })
     }
-  }
-  const click = (event) => {
+  }, [warp, dragging, editor.tool, editor.colour, getThreadShaft, updatePattern])
+  const click = useCallback((event) => {
     const { thread, shaft } = getThreadShaft(event, warpRef.current)
     if (editor.tool === 'point' || editor.tool === 'straight') {
       const newWarp = Object.assign({}, warp)
@@ -221,9 +221,9 @@ function Warp ({ baseSize, cellStyle, warp, weft, updatePattern }) {
     if (editor.tool === 'insert') {
       dispatch(actions.objects.updateEditor({ insertType: 'warp', insertPoint: thread }))
     }
-  }
+  }, [warp, editor.tool, editor.colour, getThreadShaft, updatePattern, dispatch])
 
-  const fillUpTo = (w, limit) => {
+  const fillUpTo = useCallback((w, limit) => {
     if (!editor.autoExtend) return
     let i = warp.threading.length
     while (i <= limit) {
@@ -231,9 +231,9 @@ function Warp ({ baseSize, cellStyle, warp, weft, updatePattern }) {
       w.threads++
       i++
     }
-  }
+  }, [editor.autoExtend, warp.threading.length])
 
-  const getMarker = (size) => {
+  const getMarker = useCallback((size) => {
     if (markers[size]) return markers[size]
     const mCanvas = document.createElement('canvas')
     mCanvas.width = baseSize
@@ -243,8 +243,8 @@ function Warp ({ baseSize, cellStyle, warp, weft, updatePattern }) {
     mc.fillRect(0, 0, baseSize, baseSize)
     markers[size] = mCanvas
     return mCanvas
-  }
-  const getSelectedMarker = (size, height) => {
+  }, [baseSize])
+  const getSelectedMarker = useCallback((size, height) => {
     const mCanvas = document.createElement('canvas')
     mCanvas.width = baseSize + 1
     mCanvas.height = height
@@ -259,8 +259,8 @@ function Warp ({ baseSize, cellStyle, warp, weft, updatePattern }) {
     mc.strokeStyle = 'rgb(99,184,205)'
     mc.stroke()
     return mCanvas
-  }
-  const getHoveredMarker = (size, height) => {
+  }, [baseSize])
+  const getHoveredMarker = useCallback((size, height) => {
     const mCanvas = document.createElement('canvas')
     mCanvas.width = baseSize + 1
     mCanvas.height = height
@@ -275,9 +275,9 @@ function Warp ({ baseSize, cellStyle, warp, weft, updatePattern }) {
     mc.strokeStyle = 'rgb(99,184,205)'
     mc.stroke()
     return mCanvas
-  }
+  }, [baseSize])
 
-  const getSquare = (size, colour) => {
+  const getSquare = useCallback((size, colour) => {
     if (squares[size] && squares[size][colour]) return squares[size][colour]
     const mCanvas = document.createElement('canvas')
     mCanvas.width = baseSize
@@ -288,9 +288,9 @@ function Warp ({ baseSize, cellStyle, warp, weft, updatePattern }) {
     if (!squares[size]) squares[size] = {}
     squares[size][colour] = mCanvas
     return mCanvas
-  }
+  }, [baseSize])
 
-  const paintDrawdown = () => {
+  const paintDrawdown = useCallback(() => {
     const canvas = warpRef.current
     const colourway = colourwayRef.current
     const ctx = canvas.getContext('2d')// , { alpha: false });
@@ -337,7 +337,7 @@ function Warp ({ baseSize, cellStyle, warp, weft, updatePattern }) {
       const colourSquare = getSquare(baseSize, warp.threading[thread].colour || warp.defaultColour)
       ctx2.drawImage(colourSquare, canvas.width - ((thread + 1) * baseSize), 0)
     }
-  }
+  }, [baseSize, warp, hoveredThread, getMarker, getSelectedMarker, getHoveredMarker, getSquare])
 
   return (
     <WarpContainer treadles={weft.treadles} shafts={warp.shafts} baseSize={baseSize} tool={tool}>
