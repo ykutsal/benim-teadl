@@ -415,7 +415,9 @@ def copy_object_route(id, project_id):
 def objects_get_wif(args, id):
     return util.jsonify(
         objects.get_wif(
-            util.get_user(required=False), id, as_liftplan=args["asLiftPlan"]
+            util.get_user(required=False),
+            id,
+            as_liftplan=args.get("asLiftPlan") or False,
         )
     )
 
@@ -433,8 +435,8 @@ def objects_get_image(args, id):
         objects.get_image(
             util.get_user(required=False),
             id,
-            with_plan=args["withPlan"],
-            as_liftplan=args["asLiftPlan"],
+            with_plan=args.get("withPlan") or False,
+            as_liftplan=args.get("asLiftPlan") or False,
         )
     )
 

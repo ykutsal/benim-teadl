@@ -29,7 +29,10 @@ def colour_tuple(triplet):
     if not triplet:
         return None
     components = triplet.split(",")
-    return tuple(map(lambda c: int(c), components))
+    try:
+        return tuple(map(lambda c: int(c), components))
+    except Exception:
+        return None
 
 
 def darken_colour(c_tuple, val):
