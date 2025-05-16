@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState, useRef, useCallback } from 'react'
 import styled from 'styled-components'
 import { useDispatch, useSelector } from 'react-redux'
 import utils from '../../../../utils/utils.js'
@@ -96,28 +96,28 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
     weftTouchListeners.touchMove = onTouchMove
   }, [weftRef, tool, colour])
 
-  const getThreadTreadle = (event, element) => {
+  const getThreadTreadle = useCallback((event, element) => {
     const rect = element.getBoundingClientRect()
     const y = event.clientY - rect.top
     const x = (event.clientX - rect.left)
     const thread = parseInt(y / baseSize) + 1
     const treadle = parseInt(x / baseSize)
     return { treadle, thread }
-  }
+  }, [baseSize])
 
-  const mouseClickColourway = event => {
+  const mouseClickColourway = useCallback(event => {
     const newWeft = Object.assign({}, weft)
     const { thread } = getThreadTreadle(event, colourwayRef.current)
     if (thread >= weft.treadling.length) fillUpTo(newWeft, thread)
     newWeft.treadling[thread - 1].colour = editor.colour
     updatePattern({ weft: newWeft })
-  }
-  const mouseDownColourway = event => {
+  }, [weft, editor.colour, updatePattern, getThreadTreadle])
+  const mouseDownColourway = useCallback(event => {
     event.preventDefault()
     setDraggingColourway(true)
-  }
-  const mouseUpColourway = event => setDraggingColourway(false)
-  const mouseMoveColourway = (event) => {
+  }, [])
+  const mouseUpColourway = useCallback(event => setDraggingColourway(false), [])
+  const mouseMoveColourway = useCallback((event) => {
     if (draggingColourway) {
       const newWeft = Object.assign({}, weft)
       const { thread } = getThreadTreadle(event, colourwayRef.current)
@@ -125,21 +125,21 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
       newWeft.treadling[thread - 1].colour = editor.colour
       updatePattern({ weft: newWeft })
     }
-  }
+  }, [draggingColourway, weft, editor.colour, updatePattern, getThreadTreadle])
 
-  const mouseUp = event => {
+  const mouseUp = useCallback(event => {
     dragging = false
     setHoveredThread(null)
-  }
-  const mouseDown = (event) => {
+  }, [])
+  const mouseDown = useCallback((event) => {
     event.preventDefault()
     const { treadle, thread } = getThreadTreadle(event, weftRef.current)
     startTreadle = treadle
     startThread = thread
     dragging = true
     highlightMode = !weft?.treadling[thread - 1]?.isSelected
-  }
-  const mouseMove = (event) => {
+  }, [])
+  const mouseMove = useCallback((event) => {
     const { treadle, thread } = getThreadTreadle(event, weftRef.current)
     if (!dragging && editor.tool) {
       setHoveredThread(thread - 1)
@@ -196,8 +196,8 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
       }
       updatePattern({ weft: newWeft })
     }
-  }
-  const click = (event) => {
+  }, [dragging, weft, editor.tool, editor.colour, updatePattern, getThreadTreadle])
+  const click = useCallback((event) => {
     let { thread, treadle } = getThreadTreadle(event, weftRef.current)
     if (editor.tool === 'point' || editor.tool === 'straight') {
       treadle += 1
@@ -224,9 +224,9 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
     if (editor.tool === 'insert') {
       dispatch(actions.objects.updateEditor({ insertType: 'weft', insertPoint: thread - 1 }))
     }
-  }
+  }, [weft, editor.tool, editor.colour, updatePattern, dispatch, getThreadTreadle])
 
-  const fillUpTo = (weft, limit) => {
+  const fillUpTo = useCallback((weft, limit) => {
     if (!editor.autoExtend) return
     let i = weft.treadling.length
     while (i <= limit) {
@@ -234,9 +234,9 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
       weft.threads++
       i++
     }
-  }
+  }, [editor.autoExtend])
 
-  const getMarker = (size) => {
+  const getMarker = useCallback((size) => {
     if (markers[size]) return markers[size]
     const mCanvas = document.createElement('canvas')
     mCanvas.width = baseSize
@@ -246,8 +246,8 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
     mc.fillRect(0, 0, baseSize, baseSize)
     markers[size] = mCanvas
     return mCanvas
-  }
-  const getSelectedMarker = (size, width) => {
+  }, [baseSize])
+  const getSelectedMarker = useCallback((size, width) => {
     const mCanvas = document.createElement('canvas')
     mCanvas.width = width + 1
     mCanvas.height = baseSize
@@ -262,8 +262,8 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
     mc.strokeStyle = 'rgb(99,184,205)'
     mc.stroke()
     return mCanvas
-  }
-  const getHoveredMarker = (size, width) => {
+  }, [baseSize])
+  const getHoveredMarker = useCallback((size, width) => {
     const mCanvas = document.createElement('canvas')
     mCanvas.width = width + 1
     mCanvas.height = baseSize
@@ -278,9 +278,9 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
     mc.strokeStyle = 'rgb(99,184,205)'
     mc.stroke()
     return mCanvas
-  }
+  }, [baseSize])
 
-  const getSquare = (size, colour) => {
+  const getSquare = useCallback((size, colour) => {
     if (squares[size] && squares[size][colour]) return squares[size][colour]
     const mCanvas = document.createElement('canvas')
     mCanvas.width = 10
@@ -291,9 +291,9 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
     if (!squares[size]) squares[size] = {}
     squares[size][colour] = mCanvas
     return mCanvas
-  }
+  }, [baseSize])
 
-  const paintDrawdown = () => {
+  const paintDrawdown = useCallback(() => {
     const canvas = weftRef.current
     const colourway = colourwayRef.current
     const ctx = canvas.getContext('2d')// , { alpha: false });
@@ -340,7 +340,7 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
       const colourSquare = getSquare(baseSize, weft.treadling[thread].colour || weft.defaultColour)
       ctx2.drawImage(colourSquare, 0, (thread * baseSize))
     }
-  }
+  }, [baseSize, hoveredThread, getMarker, getSelectedMarker, getHoveredMarker, getSquare])
 
   const threadCount = weft.treadling?.length || 0
   return (

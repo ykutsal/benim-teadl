@@ -49,15 +49,13 @@ def is_root(user):
 def can_view_project(user, project):
     if not project:
         return False
+    if can_edit_project(user, project):
+        return True
     if project.get("visibility") == "public":
         return True
-    if not user:
+    if not user:  # project must be private here
         return False
-    if project.get("visibility") == "private" and can_edit_project(user, project):
-        return True
     if set(user.get("groups", [])).intersection(project.get("groupVisibility", [])):
-        return True
-    if "root" in user.get("roles", []):
         return True
     return False
 

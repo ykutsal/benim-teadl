@@ -408,14 +408,16 @@ def copy_object_route(id, project_id):
 @app.route("/objects/<id>/wif", methods=["GET"])
 @use_args(
     {
-        "asLiftPlan": fields.Bool(missing=False),
+        "asLiftPlan": fields.Bool(),
     },
     location="query",
 )
 def objects_get_wif(args, id):
     return util.jsonify(
         objects.get_wif(
-            util.get_user(required=False), id, as_liftplan=args["asLiftPlan"]
+            util.get_user(required=False),
+            id,
+            as_liftplan=args.get("asLiftPlan") or False,
         )
     )
 
@@ -423,8 +425,8 @@ def objects_get_wif(args, id):
 @app.route("/objects/<id>/image", methods=["GET"])
 @use_args(
     {
-        "withPlan": fields.Bool(missing=False),
-        "asLiftPlan": fields.Bool(missing=False),
+        "withPlan": fields.Bool(),
+        "asLiftPlan": fields.Bool(),
     },
     location="query",
 )
@@ -433,15 +435,10 @@ def objects_get_image(args, id):
         objects.get_image(
             util.get_user(required=False),
             id,
-            with_plan=args["withPlan"],
-            as_liftplan=args["asLiftPlan"],
+            with_plan=args.get("withPlan") or False,
+            as_liftplan=args.get("asLiftPlan") or False,
         )
     )
-
-
-@app.route("/objects/<id>/pdf", methods=["GET"])
-def objects_get_pdf(id):
-    return util.jsonify(objects.get_pdf(util.get_user(required=False), id))
 
 
 @app.route("/objects/<id>/comments", methods=["GET"])
