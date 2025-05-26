@@ -147,6 +147,7 @@ export default function NavBar () {
                       {utils.isRoot(user) &&
                         <Dropdown.Item as={Link} to='/root'>Root</Dropdown.Item>}
                       <Dropdown.Item as={Link} to='/docs'>Help</Dropdown.Item>
+                      <Dropdown.Item as='a' href={`mailTo:${import.meta.env.VITE_CONTACT_EMAIL}`}>Email support</Dropdown.Item>
                       <Dropdown.Item onClick={e => dispatch(actions.app.openHelpModal(true))}>About {utils.appName()}</Dropdown.Item>
                       <Dropdown.Item onClick={logout}>Logout</Dropdown.Item>
                     </Dropdown.Menu>
