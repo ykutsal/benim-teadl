@@ -1,6 +1,7 @@
 import React from 'react'
 import { Helmet } from 'react-helmet'
-import { Divider, Grid, Button, Container, Card } from 'semantic-ui-react'
+import { Grid } from 'semantic-ui-react'
+import { Button, Container } from '@/components/lib'
 import { Link } from 'react-router'
 import { useDispatch, useSelector } from 'react-redux'
 import styled from 'styled-components'
@@ -31,16 +32,15 @@ function MarketingHome () {
       <Helmet title='Home' />
       <StyledHero>
         <Container>
-          <Grid stackable verticalAlign='middle'>
-            <Grid.Column computer={6} tablet={8}>
+          <div class="md:flex justify-between items-center space-x-10">
+            <div class="md:w-1/3">
               <h1>The perfect <span role='img' aria-label='house'>🏠</span> home for your weaving projects
               </h1>
               <h4>Use {utils.appName()} to host your projects, draft your weaving patterns using our fab draft editor, and join weaving communities to discover what others are making.</h4>
-              <Divider hidden />
 
               <h2 style={{ marginBottom: 0 }}>Get started today</h2>
               <p>It takes less than 30 seconds to sign-up.</p>
-              <Button size='large' color='teal' onClick={() => dispatch(actions.auth.openRegister())} style={{ marginBottom: '20px' }}>Create your free account</Button>
+              <Button size='lg' kind='primary' onClick={() => dispatch(actions.auth.openRegister())} style={{ marginBottom: '20px' }}>Create your free account</Button>
               <div style={{
                 borderRadius: 4, boxShadow: 'inset 0px 0px 5px rgba(0,0,0,0.1)', backgroundColor: 'rgba(250,250,250,0.1)', padding: 10
               }}
@@ -50,9 +50,9 @@ function MarketingHome () {
                 <h4><span role='img' aria-label='coder' style={{ marginRight: 10 }}>🧑‍💻</span> {utils.appName()} is open-source</h4>
                 <p>The code powering {utils.appName()} is <a href={import.meta.env.VITE_SOURCE_REPO_URL} target='_blank' rel='noopener noreferrer'>publicly available</a>.</p>
               </div>
-            </Grid.Column>
+            </div>
 
-            <Grid.Column computer={10} tablet={8}>
+            <div class="md:w-2/3">
               <video
                 style={{
                   maxWidth: '100%', display: 'block', borderRadius: '6px', boxShadow: '0px 0px 10px rgba(0,0,0,0.2)'
@@ -61,8 +61,8 @@ function MarketingHome () {
               >
                 <source src='https://treadl.eu-central-1.linodeobjects.com/assets/intro.mp4' />
               </video>
-            </Grid.Column>
-          </Grid>
+            </div>
+          </div>
         </Container>
       </StyledHero>
 
@@ -70,9 +70,9 @@ function MarketingHome () {
         <Container>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h2>See what people have been creating</h2>
-            <Button size='large' as={Link} to='/explore' primary>Explore {utils.appName()}</Button>
+            <Button size='lg' kind='primary' as={Link} to='/explore'>Explore {utils.appName()}</Button>
           </div>
-          <Card.Group stackable doubling itemsPerRow={3} style={{ marginTop: 30 }}>
+          <div className="flex justify-center items-end gap-4">
             {objects?.length > 0 &&
               (objects?.filter(o => o.projectObject && o.userObject).sort(() => (Math.random() > 0.5) ? 1 : -1).slice(0, 3).map(object =>
                 <PatternCard key={object._id} object={object} project={object.projectObject} user={object.userObject} />
@@ -81,34 +81,31 @@ function MarketingHome () {
               <>
                 <PatternLoader count={3} />
               </>}
-          </Card.Group>
+          </div>
         </Container>
       </div>
 
       <Container style={{ marginTop: 50 }}>
-        <Grid stackable centered>
-          <Grid.Column computer={6} textAlign='right'>
+        <div class="sm:flex justify-between items-center space-x-10">
+          <div class="sm:w-1/2">
             <h2>
               <span role='img' aria-label='sharing hands'>👐</span> Host and share your projects
             </h2>
             <p>Use {utils.appName()} to organise your patterns into projects - along with images, text, and other files.</p>
             <p>Each project gets its own unique address, which you can use to share with others (or keep them private - it's up to you). Choose whether your projects are open-source, allowing visitors to export the source WIF files of your patterns for them to download and use in their own projects.</p>
             <p>Projects can contain any mixture of file types. Include images, text files, and other items amongst your patterns.</p>
-          </Grid.Column>
-          <Grid.Column computer={8}>
+          </div>
+          <div class="sm:w-1/2">
             <img alt='Project layout' src={projectImage} style={{ maxWidth: '100%', borderRadius: 4, boxShadow: '0px 5px 5px rgba(0,0,0,0.2)' }} />
-          </Grid.Column>
-        </Grid>
+          </div>
+        </div>
       </Container>
 
-      <Divider hidden section />
-      <Divider hidden section />
-
-      <Grid stackable centered style={{ background: 'rgb(245,245,245)', paddingBottom: 30 }}>
-        <Grid.Column computer={10} tablet={16}>
+      <div class="bg-base-100 sm:flex justify-between items-center space-x-10" style={{ paddingTop: 50, paddingBottom: 50 }}>
+        <div class="sm:w-1/2">
           <img alt='Lots of file types' src={filesImage} style={{ maxWidth: '100%', margin: '0px auto' }} />
-        </Grid.Column>
-        <Grid.Column computer={8} tablet={10} textAlign='center'>
+        </div>
+        <div class="sm:w-1/2">
           <h2>
             <span role='img' aria-label='people holding hands'>👭</span> {utils.appName()} fits into your workflow
           </h2>
@@ -116,11 +113,8 @@ function MarketingHome () {
           </p>
           <p>This means that if you use Fiberworks, pixeLoom, WeaveIt, or other software for developing your patterns or for interacting with your loom, then {utils.appName()} can be used to import and export patterns to easily fit into your workflow.</p>
           <p>Found a weaving draft online? Simply import it into your project and continue to edit it.</p>
-        </Grid.Column>
-      </Grid>
-
-      <Divider hidden section />
-      <Divider hidden section />
+        </div>
+      </div>
 
       <Container>
         <Grid stackable centered>
@@ -152,9 +146,6 @@ function MarketingHome () {
         </Grid>
       </Container>
 
-      <Divider hidden section />
-      <Divider hidden section />
-
       <Grid stackable centered style={{ background: 'rgb(245,245,245)', paddingTop: 40, paddingBottom: 40 }}>
         <Grid.Column computer={8} textAlign='center'>
           <h2>
@@ -163,9 +154,6 @@ function MarketingHome () {
           <p>We take your security and privacy very seriously. You can confidently use {utils.appName()} for storing and backing-up your weaving projects to the cloud.</p>
         </Grid.Column>
       </Grid>
-
-      <Divider hidden section />
-      <Divider hidden section />
 
       <Container>
         <Grid stackable centered>
@@ -196,8 +184,7 @@ function MarketingHome () {
           <Grid.Column computer={6}>
             <h2>Ready to get started?</h2>
             <p>See what it's all about. Signing-up only takes a few seconds, and we'd love to hear your feedback.</p>
-            <Divider hidden />
-            <Button size='large' color='teal' fluid onClick={() => dispatch(actions.auth.openRegister())}>Join us</Button>
+            <Button size='lg' kind='primary' onClick={() => dispatch(actions.auth.openRegister())}>Join us</Button>
           </Grid.Column>
         </Grid>
       </Container>

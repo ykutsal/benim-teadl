@@ -8,6 +8,8 @@ import * as Sentry from '@sentry/react'
 import 'react-toastify/dist/ReactToastify.css'
 import 'pell/dist/pell.min.css'
 
+import './main.css'
+
 import reducers from './reducers'
 
 import ErrorElement from './components/includes/ErrorElement'
