@@ -32,8 +32,8 @@ function MarketingHome () {
       <Helmet title='Home' />
       <StyledHero>
         <Container>
-          <div class="md:flex justify-between items-center space-x-10">
-            <div class="md:w-1/3">
+          <div className="md:flex justify-between items-center space-x-10">
+            <div className="md:w-1/3">
               <h1>The perfect <span role='img' aria-label='house'>🏠</span> home for your weaving projects
               </h1>
               <h4>Use {utils.appName()} to host your projects, draft your weaving patterns using our fab draft editor, and join weaving communities to discover what others are making.</h4>
@@ -52,7 +52,7 @@ function MarketingHome () {
               </div>
             </div>
 
-            <div class="md:w-2/3">
+            <div className="md:w-2/3">
               <video
                 style={{
                   maxWidth: '100%', display: 'block', borderRadius: '6px', boxShadow: '0px 0px 10px rgba(0,0,0,0.2)'
@@ -86,8 +86,8 @@ function MarketingHome () {
       </div>
 
       <Container style={{ marginTop: 50 }}>
-        <div class="sm:flex justify-between items-center space-x-10">
-          <div class="sm:w-1/2">
+        <div className="sm:flex justify-between items-center space-x-10">
+          <div className="sm:w-1/2">
             <h2>
               <span role='img' aria-label='sharing hands'>👐</span> Host and share your projects
             </h2>
@@ -95,17 +95,17 @@ function MarketingHome () {
             <p>Each project gets its own unique address, which you can use to share with others (or keep them private - it's up to you). Choose whether your projects are open-source, allowing visitors to export the source WIF files of your patterns for them to download and use in their own projects.</p>
             <p>Projects can contain any mixture of file types. Include images, text files, and other items amongst your patterns.</p>
           </div>
-          <div class="sm:w-1/2">
+          <div className="sm:w-1/2">
             <img alt='Project layout' src={projectImage} style={{ maxWidth: '100%', borderRadius: 4, boxShadow: '0px 5px 5px rgba(0,0,0,0.2)' }} />
           </div>
         </div>
       </Container>
 
-      <div class="bg-base-100 sm:flex justify-between items-center space-x-10" style={{ paddingTop: 50, paddingBottom: 50 }}>
-        <div class="sm:w-1/2">
+      <div className="bg-base-100 sm:flex justify-between items-center space-x-10" style={{ paddingTop: 50, paddingBottom: 50 }}>
+        <div className="sm:w-1/2">
           <img alt='Lots of file types' src={filesImage} style={{ maxWidth: '100%', margin: '0px auto' }} />
         </div>
-        <div class="sm:w-1/2">
+        <div className="sm:w-1/2">
           <h2>
             <span role='img' aria-label='people holding hands'>👭</span> {utils.appName()} fits into your workflow
           </h2>
