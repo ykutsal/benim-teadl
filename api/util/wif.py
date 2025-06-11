@@ -17,12 +17,17 @@ def normalise_colour(max_color, triplet):
 
 
 def denormalise_colour(max_color, triplet):
+    if not triplet:
+        return "0,0,0"
     color_factor = max_color / 256
     components = triplet.split(",")
     new_components = []
-    for component in components:
-        new_components.append(str(int(float(color_factor) * int(component))))
-    return ",".join(new_components)
+    try:
+        for component in components:
+            new_components.append(str(int(float(color_factor) * int(component))))
+        return ",".join(new_components)
+    except Exception:  # e.g. if we can't parse an int from the component
+        return "0,0,0"
 
 
 def colour_tuple(triplet):
@@ -36,6 +41,8 @@ def colour_tuple(triplet):
 
 
 def darken_colour(c_tuple, val):
+    if not c_tuple:
+        return None
     def darken(c):
         c = c * val
         if c < 0:
