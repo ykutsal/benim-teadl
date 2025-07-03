@@ -310,11 +310,14 @@ def send_verification_email(user):
     existing_token = user.get("tokens", {}).get("emailVerification")
     if existing_token:
         ten_mins_ago = datetime.datetime.utcnow() - datetime.timedelta(minutes=10)
-        decoded = jwt.decode(existing_token, jwt_secret, algorithms="HS256")
-        if datetime.datetime.fromtimestamp(decoded["iat"]) > ten_mins_ago:
-            raise util.errors.BadRequest(
-                "Email verifications can only be sent every 10 minutes. Remember to check your spam folder."
-            )
+        try:
+            decoded = jwt.decode(existing_token, jwt_secret, algorithms="HS256")
+            if datetime.datetime.fromtimestamp(decoded["iat"]) > ten_mins_ago:
+                raise util.errors.BadRequest(
+                    "Email verifications can only be sent every 10 minutes. Remember to check your spam folder."
+                )
+        except jwt.ExpiredSignatureError:
+            pass  # Token is expired, we can send a new one
 
     payload = {
         "exp": datetime.datetime.utcnow() + datetime.timedelta(days=30),

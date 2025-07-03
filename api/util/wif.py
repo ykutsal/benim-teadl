@@ -43,6 +43,7 @@ def colour_tuple(triplet):
 def darken_colour(c_tuple, val):
     if not c_tuple:
         return None
+
     def darken(c):
         c = c * val
         if c < 0:
