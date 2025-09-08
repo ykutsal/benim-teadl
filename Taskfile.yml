@@ -57,7 +57,7 @@ tasks:
     dir: 'api'
     cmds:
       - echo "[FLASK] Installing dependencies..."
-      - cmd: python3.12 -m venv .venv
+      - cmd: python3.13 -m venv .venv
         ignore_error: true
       - bash -c "source {{.VENV}} && pip install poetry"
       - bash -c "source {{.VENV}} && poetry install"
@@ -125,6 +125,11 @@ tasks:
   deploy-api:
     desc: Deploy API
     dir: 'api'
+    env:
+      VERSION:
+        sh: |
+          python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['tool']['poetry']['version'])"
     cmds:
-      - docker build -t wilw/treadl-api --platform linux/amd64 .
-      - docker push wilw/treadl-api
+      - docker build -t wilw/treadl-api:$VERSION -t wilw/treadl-api:latest --platform linux/amd64 .
+      - docker push wilw/treadl-api:$VERSION
+      - docker push wilw/treadl-api:latest

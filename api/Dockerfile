@@ -1,4 +1,4 @@
-FROM amd64/python:3.12-slim
+FROM python:3.13
 
 # set work directory
 WORKDIR /app

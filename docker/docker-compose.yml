@@ -30,4 +30,4 @@ services:
       - AWS_SECRET_ACCESS_KEY=
 
   mongo:
-    image: mongo:6
+    image: mongo:8
