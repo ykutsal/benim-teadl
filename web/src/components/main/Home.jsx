@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useEffect } from 'react'
 import { Helmet } from 'react-helmet'
 import { Divider, Button, Container, Segment, Grid, Card, Icon, List } from 'semantic-ui-react'
 import { Link } from 'react-router'
@@ -14,13 +14,11 @@ import UserChip from '../includes/UserChip'
 import HelpLink from '../includes/HelpLink'
 import ProjectCard from '../includes/ProjectCard'
 import PatternLoader from '../includes/PatternLoader'
-import Tour from '../includes/Tour'
 import Feed from '../includes/Feed'
 
 const GROUPS_ENABLED = import.meta.env.VITE_GROUPS_ENABLED === 'true'
 
 function Home () {
-  const [runJoyride, setRunJoyride] = useState(false)
   const dispatch = useDispatch()
   const { user, projects, groups, invitations, loadingProjects, loadingGroups } = useSelector(state => {
     const user = state.users.users.filter(u => state.auth.currentUserId === u._id)[0]
@@ -37,8 +35,6 @@ function Home () {
   }, [dispatch])
   useEffect(() => {
     api.users.getMyProjects(p => dispatch(actions.projects.receiveProjects(p)))
-    setTimeout(() =>
-      setRunJoyride(true), 2000)
   }, [dispatch])
 
   const declineInvite = (invite) => {
@@ -63,8 +59,6 @@ function Home () {
 
   return (
     <Container style={{ marginTop: '40px' }}>
-      <Tour id='home' run={runJoyride} />
-
       <Helmet title='Dashboard' />
       <Grid stackable>
         <Grid.Column computer={5}>
