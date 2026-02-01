@@ -54,47 +54,6 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
   const dispatch = useDispatch()
 
   useEffect(() => paintDrawdown())
-  useEffect(() => {
-    const canvas = weftRef.current
-    if (!canvas) return
-    document.body.addEventListener('touchstart', e => {
-      if (e.target === canvas) e.preventDefault()
-    }, false)
-    document.body.addEventListener('touchend', e => {
-      if (e.target === canvas) e.preventDefault()
-    }, false)
-    document.body.addEventListener('touchmove', e => {
-      if (e.target === canvas) e.preventDefault()
-    }, false)
-
-    const onTouchStart = e =>
-      mouseDown(new window.MouseEvent('mousedown', {
-        clientX: e.touches[0].clientX,
-        clientY: e.touches[0].clientY
-      }))
-    const onTouchEnd = e => {
-      canvas.dispatchEvent(new window.MouseEvent('mouseup', {}))
-    }
-    const onTouchMove = e => {
-      e.preventDefault()
-      mouseMove(new window.MouseEvent('mousemove', {
-        clientX: e.touches[0].clientX,
-        clientY: e.touches[0].clientY
-      }))
-    }
-
-    canvas.removeEventListener('touchstart', weftTouchListeners.touchStart)
-    canvas.addEventListener('touchstart', onTouchStart, false)
-    weftTouchListeners.touchStart = onTouchStart
-
-    canvas.removeEventListener('touchend', weftTouchListeners.touchEnd)
-    canvas.addEventListener('touchend', onTouchEnd, false)
-    weftTouchListeners.touchEnd = onTouchEnd
-
-    canvas.removeEventListener('touchmove', weftTouchListeners.touchMove)
-    canvas.addEventListener('touchmove', onTouchMove, false)
-    weftTouchListeners.touchMove = onTouchMove
-  }, [weftRef, tool, colour])
 
   const getThreadTreadle = useCallback((event, element) => {
     const rect = element.getBoundingClientRect()
@@ -138,7 +97,7 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
     startThread = thread
     dragging = true
     highlightMode = !weft?.treadling[thread - 1]?.isSelected
-  }, [])
+  }, [getThreadTreadle, weft])
   const mouseMove = useCallback((event) => {
     const { treadle, thread } = getThreadTreadle(event, weftRef.current)
     if (!dragging && editor.tool) {
@@ -199,6 +158,49 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
       updatePattern({ weft: newWeft })
     }
   }, [dragging, weft, editor.tool, editor.colour, updatePattern, getThreadTreadle])
+
+  useEffect(() => {
+    const canvas = weftRef.current
+    if (!canvas) return
+    document.body.addEventListener('touchstart', e => {
+      if (e.target === canvas) e.preventDefault()
+    }, false)
+    document.body.addEventListener('touchend', e => {
+      if (e.target === canvas) e.preventDefault()
+    }, false)
+    document.body.addEventListener('touchmove', e => {
+      if (e.target === canvas) e.preventDefault()
+    }, false)
+
+    const onTouchStart = e =>
+      mouseDown(new window.MouseEvent('mousedown', {
+        clientX: e.touches[0].clientX,
+        clientY: e.touches[0].clientY
+      }))
+    const onTouchEnd = e => {
+      canvas.dispatchEvent(new window.MouseEvent('mouseup', {}))
+    }
+    const onTouchMove = e => {
+      e.preventDefault()
+      mouseMove(new window.MouseEvent('mousemove', {
+        clientX: e.touches[0].clientX,
+        clientY: e.touches[0].clientY
+      }))
+    }
+
+    canvas.removeEventListener('touchstart', weftTouchListeners.touchStart)
+    canvas.addEventListener('touchstart', onTouchStart, false)
+    weftTouchListeners.touchStart = onTouchStart
+
+    canvas.removeEventListener('touchend', weftTouchListeners.touchEnd)
+    canvas.addEventListener('touchend', onTouchEnd, false)
+    weftTouchListeners.touchEnd = onTouchEnd
+
+    canvas.removeEventListener('touchmove', weftTouchListeners.touchMove)
+    canvas.addEventListener('touchmove', onTouchMove, false)
+    weftTouchListeners.touchMove = onTouchMove
+  }, [weftRef, tool, colour, mouseDown, mouseMove])
+
   const click = useCallback((event) => {
     let { thread, treadle } = getThreadTreadle(event, weftRef.current)
     if (editor.tool === 'point' || editor.tool === 'straight') {

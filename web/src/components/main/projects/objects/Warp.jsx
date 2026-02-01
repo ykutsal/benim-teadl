@@ -53,47 +53,6 @@ function Warp ({ baseSize, cellStyle, warp, weft, updatePattern }) {
   const dispatch = useDispatch()
 
   useEffect(() => paintDrawdown())
-  useEffect(() => {
-    const canvas = warpRef.current
-    if (!canvas) return
-    document.body.addEventListener('touchstart', e => {
-      if (e.target === canvas) e.preventDefault()
-    }, false)
-    document.body.addEventListener('touchend', e => {
-      if (e.target === canvas) e.preventDefault()
-    }, false)
-    document.body.addEventListener('touchmove', e => {
-      if (e.target === canvas) e.preventDefault()
-    }, false)
-
-    const onTouchStart = e =>
-      mouseDown(new window.MouseEvent('mousedown', {
-        clientX: e.touches[0].clientX,
-        clientY: e.touches[0].clientY
-      }))
-    const onTouchEnd = e => {
-      canvas.dispatchEvent(new window.MouseEvent('mouseup', {}))
-    }
-    const onTouchMove = e => {
-      e.preventDefault()
-      mouseMove(new window.MouseEvent('mousemove', {
-        clientX: e.touches[0].clientX,
-        clientY: e.touches[0].clientY
-      }))
-    }
-
-    canvas.removeEventListener('touchstart', warpTouchListeners.touchStart)
-    canvas.addEventListener('touchstart', onTouchStart, false)
-    warpTouchListeners.touchStart = onTouchStart
-
-    canvas.removeEventListener('touchend', warpTouchListeners.touchEnd)
-    canvas.addEventListener('touchend', onTouchEnd, false)
-    warpTouchListeners.touchEnd = onTouchEnd
-
-    canvas.removeEventListener('touchmove', warpTouchListeners.touchMove)
-    canvas.addEventListener('touchmove', onTouchMove, false)
-    warpTouchListeners.touchMove = onTouchMove
-  }, [warpRef, tool, colour])
 
   const getThreadShaft = useCallback((event, element) => {
     const rect = element.getBoundingClientRect()
@@ -137,7 +96,7 @@ function Warp ({ baseSize, cellStyle, warp, weft, updatePattern }) {
     startThread = thread
     dragging = true
     highlightMode = !warp?.threading[thread]?.isSelected
-  }, [])
+  }, [getThreadShaft, warp])
   const mouseMove = useCallback((event) => {
     const { shaft, thread } = getThreadShaft(event, warpRef.current)
     if (!dragging && editor.tool) {
@@ -189,13 +148,58 @@ function Warp ({ baseSize, cellStyle, warp, weft, updatePattern }) {
       }
       if (editor.tool === 'select') {
         while (x <= hX && x >= lX) {
-          newWarp.threading[x].isSelected = highlightMode
+          if (newWarp.threading[x]) {
+            newWarp.threading[x].isSelected = highlightMode
+          }
           x += xDirection
         }
       }
       updatePattern({ warp: newWarp })
     }
   }, [warp, dragging, editor.tool, editor.colour, getThreadShaft, updatePattern])
+
+  useEffect(() => {
+    const canvas = warpRef.current
+    if (!canvas) return
+    document.body.addEventListener('touchstart', e => {
+      if (e.target === canvas) e.preventDefault()
+    }, false)
+    document.body.addEventListener('touchend', e => {
+      if (e.target === canvas) e.preventDefault()
+    }, false)
+    document.body.addEventListener('touchmove', e => {
+      if (e.target === canvas) e.preventDefault()
+    }, false)
+
+    const onTouchStart = e =>
+      mouseDown(new window.MouseEvent('mousedown', {
+        clientX: e.touches[0].clientX,
+        clientY: e.touches[0].clientY
+      }))
+    const onTouchEnd = e => {
+      canvas.dispatchEvent(new window.MouseEvent('mouseup', {}))
+    }
+    const onTouchMove = e => {
+      e.preventDefault()
+      mouseMove(new window.MouseEvent('mousemove', {
+        clientX: e.touches[0].clientX,
+        clientY: e.touches[0].clientY
+      }))
+    }
+
+    canvas.removeEventListener('touchstart', warpTouchListeners.touchStart)
+    canvas.addEventListener('touchstart', onTouchStart, false)
+    warpTouchListeners.touchStart = onTouchStart
+
+    canvas.removeEventListener('touchend', warpTouchListeners.touchEnd)
+    canvas.addEventListener('touchend', onTouchEnd, false)
+    warpTouchListeners.touchEnd = onTouchEnd
+
+    canvas.removeEventListener('touchmove', warpTouchListeners.touchMove)
+    canvas.addEventListener('touchmove', onTouchMove, false)
+    warpTouchListeners.touchMove = onTouchMove
+  }, [warpRef, tool, colour, mouseDown, mouseMove])
+
   const click = useCallback((event) => {
     const { thread, shaft } = getThreadShaft(event, warpRef.current)
     if (editor.tool === 'point' || editor.tool === 'straight') {
@@ -215,8 +219,10 @@ function Warp ({ baseSize, cellStyle, warp, weft, updatePattern }) {
     if (editor.tool === 'select') {
       const newWarp = Object.assign({}, warp)
       const warpThread = newWarp.threading[thread]
-      warpThread.isSelected = highlightMode
-      updatePattern({ warp: newWarp })
+      if (warpThread) {
+        warpThread.isSelected = highlightMode
+        updatePattern({ warp: newWarp })
+      }
     }
     if (editor.tool === 'insert') {
       dispatch(actions.objects.updateEditor({ insertType: 'warp', insertPoint: thread }))
