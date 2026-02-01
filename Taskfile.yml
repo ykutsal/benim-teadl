@@ -31,7 +31,7 @@ tasks:
     ignore_error: true
     cmds:
       - echo "[DB] Starting database..."
-      - docker run --rm -d --name mongo -v ~/.mongo:/data/db -p 27017:27017 mongo:6
+      - podman run --rm -d --name mongo -v ~/.mongo:/data/db -p 27017:27017 mongo:6
 
   init:
     desc: Initialize project
@@ -102,7 +102,7 @@ tasks:
     desc: Build all-in-one Docker image
     cmds:
       - echo "Building Docker image..."
-      - docker build -f docker/Dockerfile -t wilw/treadl --platform linux/amd64,linux/arm64 .
+      - podman build -f docker/Dockerfile -t wilw/treadl --platform linux/amd64,linux/arm64 .
   
   deploy:
     desc: Deploy all
@@ -130,6 +130,6 @@ tasks:
         sh: |
           python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['tool']['poetry']['version'])"
     cmds:
-      - docker build -t wilw/treadl-api:$VERSION -t wilw/treadl-api:latest --platform linux/amd64 .
-      - docker push wilw/treadl-api:$VERSION
-      - docker push wilw/treadl-api:latest
+      - podman build -t wilw/treadl-api:$VERSION -t wilw/treadl-api:latest --platform linux/amd64 .
+      - podman push wilw/treadl-api:$VERSION
+      - podman push wilw/treadl-api:latest
