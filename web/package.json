@@ -5,28 +5,28 @@
   "type": "module",
   "dependencies": {
     "@pity/vite-plugin-react-markdown": "^0.1.1",
-    "@sentry/react": "^10.10.0",
+    "@sentry/react": "^10.38.0",
     "blurhash": "^2.0.5",
-    "boring-avatars": "^2.0.1",
+    "boring-avatars": "^2.0.4",
     "moment": "^2.30.1",
     "pell": "^1.0.6",
-    "rc-slider": "^11.1.8",
+    "rc-slider": "^11.1.9",
     "react": "^18.3.1",
     "react-color": "^2.19.3",
     "react-confirm": "0.5.0-1",
-    "react-content-loader": "^7.1.1",
+    "react-content-loader": "^7.1.2",
     "react-dom": "^18.3.1",
     "react-helmet": "^6.1.0",
     "react-joyride": "^2.9.3",
     "react-redux": "^9.2.0",
     "react-rewards": "^2.1.0",
-    "react-router": "^7.8.2",
+    "react-router": "^7.13.0",
     "react-toastify": "^11.0.5",
     "redux": "^5.0.1",
     "sanitize-html": "^2.17.0",
     "semantic-ui-react": "^2.1.5",
-    "styled-components": "^6.1.19",
-    "use-debounce": "^10.0.6"
+    "styled-components": "^6.3.8",
+    "use-debounce": "^10.1.0"
   },
   "browserslist": [
     ">0.2%",
@@ -34,8 +34,8 @@
     "not op_mini all"
   ],
   "devDependencies": {
-    "@vitejs/plugin-react": "^5.0.2",
+    "@vitejs/plugin-react": "^5.1.2",
     "standard": "^17.1.2",
-    "vite": "7.1.5"
+    "vite": "^7.3.1"
   }
 }
