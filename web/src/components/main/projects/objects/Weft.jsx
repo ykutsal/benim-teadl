@@ -190,7 +190,9 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
       }
       if (editor.tool === 'select') {
         while (y <= hY && y >= lY) {
-          newWeft.treadling[y - 1].isSelected = highlightMode
+          if (newWeft.treadling[y - 1]) {
+            newWeft.treadling[y - 1].isSelected = highlightMode
+          }
           y += yDirection
         }
       }
@@ -218,8 +220,10 @@ function Weft ({ cellStyle, warp, weft, baseSize, updatePattern }) {
     if (editor.tool === 'select') {
       const newWeft = Object.assign({}, weft)
       const weftThread = newWeft.treadling[thread - 1]
-      weftThread.isSelected = highlightMode
-      updatePattern({ weft: newWeft })
+      if (weftThread) {
+        weftThread.isSelected = highlightMode
+        updatePattern({ weft: newWeft })
+      }
     }
     if (editor.tool === 'insert') {
       dispatch(actions.objects.updateEditor({ insertType: 'weft', insertPoint: thread - 1 }))

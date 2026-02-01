@@ -153,8 +153,8 @@ function Tools ({ object, pattern, warp, weft, unsaved, saving, baseSize, update
   }, [warp, weft])
   const onSaveSnippet = useCallback((snippet) => {
     setCreatingSnippet(null)
-    dispatch(actions.objects.receiveSnippet(snippet))
     if (snippet) {
+      dispatch(actions.objects.receiveSnippet(snippet))
       toast('📌 Snippet saved')
     }
   }, [dispatch])
