@@ -41,7 +41,7 @@ export default function SnippetChooser ({ type, isOpen, onComplete }) {
         }
     if (snippet) {
       const key = type === 'warp' ? 'threading' : 'treadling'
-      const baseArray = [...snippet[key]]
+      const baseArray = [...(snippet[key] || [])]
       const newArray = []
       for (let i = 0; i < count; i++) {
         baseArray.forEach(t => {
@@ -94,8 +94,8 @@ export default function SnippetChooser ({ type, isOpen, onComplete }) {
               : null}
 
             {typeSnippets.map(s => {
-              const shafts = type === 'warp' ? Math.max(...s.threading?.map(t => t.shaft)) : 0
-              const treadles = type === 'weft' ? Math.max(...s.treadling?.map(t => t.treadle)) : 0
+              const shafts = type === 'warp' ? Math.max(0, ...(s.threading?.map(t => t.shaft) || [])) : 0
+              const treadles = type === 'weft' ? Math.max(0, ...(s.treadling?.map(t => t.treadle) || [])) : 0
               return (
                 <Card
                   key={s._id}
