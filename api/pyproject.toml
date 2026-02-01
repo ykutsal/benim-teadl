@@ -8,25 +8,23 @@ authors = ["Will <will@treadl.com>"]
 [tool.poetry.dependencies]
 python = "^3.13"
 flask = "^3.1.2"
-bcrypt = "5.0.0"
-pyjwt = "^2.10.1"
-boto3 = "1.42.25"
-flask-cors = "6.0.2"
+bcrypt = "^5.0.0"
+pyjwt = "^2.11.0"
+boto3 = "^1.42.39"
+flask-cors = "^6.0.2"
 dnspython = "^2.8.0"
 requests = "^2.32.5"
-pymongo = "4.16.0"
-flask_limiter = "4.1.1"
+pymongo = "^4.16.0"
+flask_limiter = "^4.1.1"
 firebase-admin = "^7.1.0"
 blurhash-python = "^1.2.2"
-gunicorn = "^23.0.0"
-sentry-sdk = {extras = ["flask"], version = "^2.49.0"}
-pyOpenSSL = "25.3.0"
-webargs = "8.7.1"
-
-[tool.poetry.dev-dependencies]
+gunicorn = "^24.1.1"
+sentry-sdk = {extras = ["flask"], version = "^2.51.0"}
+pyOpenSSL = "^25.3.0"
+webargs = "^8.7.1"
 
 [tool.poetry.group.dev.dependencies]
-ruff = "^0.12.2"
+ruff = "^0.14.14"
 
 [build-system]
 requires = ["poetry>=2.1.4"]
